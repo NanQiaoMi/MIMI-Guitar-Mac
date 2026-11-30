@@ -445,9 +445,12 @@ struct HomeView: View {
 
             // Bottom Key Families & Style Classification
             HStack(alignment: .top, spacing: 16) {
-                keyFamilyPanel.frame(maxWidth: .infinity)
-                stylePanel.frame(maxWidth: .infinity)
+                keyFamilyPanel
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                stylePanel
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -475,9 +478,11 @@ struct HomeView: View {
                     }
                 }
             }
+
+            Spacer(minLength: 0)
         }
         .padding(20)
-        .frame(minHeight: 224, alignment: .top)
+        .frame(maxWidth: .infinity, minHeight: 224, maxHeight: .infinity, alignment: .top)
         .background(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(
@@ -538,7 +543,7 @@ struct HomeView: View {
             Spacer(minLength: 4)
 
             // Custom Tab Submission Callout
-            HStack(spacing: 12) {
+            HStack(alignment: .center, spacing: 10) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(MIMITheme.darkGold)
@@ -550,30 +555,41 @@ struct HomeView: View {
                     Text("支持导入 GP / IBE / XHE 格式，也可在制谱工坊自由编配。")
                         .font(MIMITheme.bodyFont(size: 10.5))
                         .foregroundStyle(MIMITheme.mutedInk)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer()
+                Spacer(minLength: 6)
                 HStack(spacing: 8) {
-                    Button("上传自制谱") {
+                    Button {
                         model.navigate(.upload)
+                    } label: {
+                        Text("上传自制谱")
+                            .font(MIMITheme.bodyFont(size: 11, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .padding(.horizontal, 12)
+                            .frame(height: 28)
+                            .background(MIMITheme.ink, in: Capsule())
+                            .contentShape(Capsule())
                     }
-                    .font(MIMITheme.bodyFont(size: 11, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .frame(height: 28)
-                    .background(MIMITheme.ink, in: Capsule())
                     .buttonStyle(.plain)
+                    .fixedSize()
 
-                    Button("制谱工坊 PRO") {
+                    Button {
                         model.navigate(.studio)
+                    } label: {
+                        Text("制谱工坊 PRO")
+                            .font(MIMITheme.bodyFont(size: 11, weight: .semibold))
+                            .foregroundStyle(MIMITheme.darkGold)
+                            .lineLimit(1)
+                            .padding(.horizontal, 12)
+                            .frame(height: 28)
+                            .background(Color.dynamic(lightHex: 0xFFFFFF, darkHex: 0x2A2520), in: Capsule())
+                            .overlay(Capsule().stroke(MIMITheme.warmGold.opacity(0.4), lineWidth: 1))
+                            .contentShape(Capsule())
                     }
-                    .font(MIMITheme.bodyFont(size: 11, weight: .semibold))
-                    .foregroundStyle(MIMITheme.darkGold)
-                    .padding(.horizontal, 12)
-                    .frame(height: 28)
-                    .background(Color.dynamic(lightHex: 0xFFFFFF, darkHex: 0x2A2520), in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.warmGold.opacity(0.4), lineWidth: 1))
                     .buttonStyle(.plain)
+                    .fixedSize()
                 }
             }
             .padding(12)
@@ -587,7 +603,7 @@ struct HomeView: View {
             )
         }
         .padding(20)
-        .frame(minHeight: 224, alignment: .top)
+        .frame(maxWidth: .infinity, minHeight: 224, maxHeight: .infinity, alignment: .top)
         .background(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(
