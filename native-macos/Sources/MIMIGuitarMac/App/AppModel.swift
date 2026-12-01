@@ -90,6 +90,10 @@ final class AppModel: ObservableObject {
     @Published private(set) var contentRoot: URL?
     @Published private(set) var userDataDirectory: URL?
     @Published private(set) var catalogCount = 0
+    /// Number of completed real bootstrap steps (0...AppModel.bootstrapStepCount). Drives the launch overlay.
+    @Published private(set) var bootstrapCompletedSteps = 0
+    /// Index of the bootstrap step that failed, if any.
+    @Published private(set) var bootstrapFailedStep: Int?
     @Published private(set) var items: [CatalogItem] = []
     @Published private(set) var totalMatches = 0
     @Published private(set) var homeFeatured: [CatalogItem] = []
@@ -277,20 +281,28 @@ final class AppModel: ObservableObject {
         guard !didStartBootstrap else { return }
         didStartBootstrap = true
         bootstrapMessage = nil
+        bootstrapCompletedSteps = 0
+        bootstrapFailedStep = nil
         Task.detached(priority: .userInitiated) { [weak self] in
+            var step = 0
             do {
                 guard let root = AppPaths.contentRoot() else {
-                    await self?.finishBootstrap(error: "未找到应用曲谱资源。开发运行时请设置 MIMI_CONTENT_ROOT，或打开已打包的应用。")
+                    await self?.finishBootstrap(error: "未找到应用曲谱资源。开发运行时请设置 MIMI_CONTENT_ROOT，或打开已打包的应用。", failedStep: step)
                     return
                 }
+                step = await self?.reportBootstrapStep(1) ?? 1
                 let catalog = try CatalogStore(databaseURL: AppPaths.catalogURL(contentRoot: root))
+                step = await self?.reportBootstrapStep(2) ?? 2
                 let directory = try AppPaths.userDataDirectory()
+                step = await self?.reportBootstrapStep(3) ?? 3
                 let personal = try PersonalStore(directory: directory)
+                step = await self?.reportBootstrapStep(4) ?? 4
                 let count = try await catalog.count()
+                step = await self?.reportBootstrapStep(5) ?? 5
                 let snapshot = try await personal.snapshot()
                 await self?.finishBootstrap(contentRoot: root, dataDirectory: directory, catalog: catalog, personal: personal, count: count, snapshot: snapshot)
             } catch {
-                await self?.finishBootstrap(error: error.localizedDescription)
+                await self?.finishBootstrap(error: error.localizedDescription, failedStep: step)
             }
         }
     }
@@ -298,6 +310,18 @@ final class AppModel: ObservableObject {
     func retryBootstrap() {
         didStartBootstrap = false
         bootstrap()
+    }
+
+    /// Real bootstrap steps, in order. The launch overlay draws one ribbon per completed step.
+    static let bootstrapStepNames = ["定位曲谱资源包", "打开曲库", "准备用户数据目录", "打开个人资料库", "统计曲谱数量", "读取个人快照"]
+    static var bootstrapStepCount: Int { bootstrapStepNames.count }
+
+    var isBootstrapComplete: Bool { bootstrapCompletedSteps >= Self.bootstrapStepCount }
+
+    @discardableResult
+    private func reportBootstrapStep(_ completed: Int) -> Int {
+        bootstrapCompletedSteps = max(bootstrapCompletedSteps, min(completed, Self.bootstrapStepCount))
+        return completed
     }
 
 #if MIMI_RUNTIME_DIAGNOSTICS
@@ -320,6 +344,8 @@ final class AppModel: ObservableObject {
         catalogCount = count
         apply(snapshot)
         bootstrapMessage = nil
+        bootstrapFailedStep = nil
+        bootstrapCompletedSteps = Self.bootstrapStepCount
 
         if let pending = pendingImportFileURL {
             pendingImportFileURL = nil
@@ -344,8 +370,9 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func finishBootstrap(error: String) {
+    private func finishBootstrap(error: String, failedStep: Int? = nil) {
         bootstrapMessage = error
+        bootstrapFailedStep = failedStep ?? bootstrapCompletedSteps
         isLoading = false
         isLoadingHome = false
         articleListIsLoading = false

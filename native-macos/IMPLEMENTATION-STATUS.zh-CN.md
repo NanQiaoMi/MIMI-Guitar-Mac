@@ -4,6 +4,13 @@
 
 本文件记录代码范围和已取得的检查证据。**完整迁移尚未验收完成**。用户在 0.2.1 实际使用中报告曲谱无法播放，并出现“导入谱面路径无效，必须先复制到应用的 Imports 目录”，首页、曲库和工坊均有卡顿。旧 `outputs/Native-Mac-Full/MIMI Guitar.app` 是这一失败版本；它的编译、资源、签名与 DMG 校验不能作为功能通过的依据，也不代表当前工作树。0.2.2 的修复与构建记录保留在下方历史。逐项页面和功能状态见 `FULL-PARITY-MATRIX.zh-CN.md`。
 
+## 未发布：冷启动「流光丝带」开场动画（2026-12-02）
+
+- **实现**：新增 `Sources/MIMIGuitarMac/Views/Launch/LaunchOverlayView.swift`。五条 Logo 配色丝带从两侧汇聚，推进只由 `AppModel.bootstrap()` 的 6 个真实步骤驱动（新增 `bootstrapCompletedSteps` / `bootstrapFailedStep` / `bootstrapStepNames`）；全部完成后 Logo 去模糊浮现、扫光、字标逐字出现，再淡出到首页。常规速度全程约 2 秒。
+- **行为边界**：每个进程只播放一次；点击或任意键跳过（出错时除外）；超过 2.5 秒显示当前步骤名；出错时显示失败步骤与原因，提供“重新加载”（`retryBootstrap()`）和“仍然进入”。`MIMIMotionPolicy.gentle` 只保留 Logo 淡入，`.off` 不显示。`MIMI_RUNTIME_DIAGNOSTICS` 构建与环境变量 `MIMI_DISABLE_LAUNCH_ANIMATION` 下不显示，避免干扰诊断与自动化截图。`TimelineView` 只在遮罩存在期间运行，结束后整个视图移除。
+- **已验证**：`verify_macos_compile.sh --arch universal` 双架构通过。x86_64 本机以临时空曲库与隔离个人数据目录（`CFFIXED_USER_HOME`）实际启动：成功路径逐帧截取到丝带汇聚 → Logo/字标 → 进入首页；无曲库资源时的出错路径显示失败原因与两个按钮。
+- **未验证**：完整离线曲库下的真实耗时观感、Apple Silicon 真机、柔和/关闭档位、暗色纸张主题、键盘跳过与 VoiceOver 实机表现。
+
 ## 0.2.6 编译验证与首页视觉更新（2026-11-23）
 
 本轮在 `v0.2.5` 基础上收口 11 月 8 日的首页视觉改版，并补齐不依赖离线大文件曲库的纯源码双架构编译校验入口。
