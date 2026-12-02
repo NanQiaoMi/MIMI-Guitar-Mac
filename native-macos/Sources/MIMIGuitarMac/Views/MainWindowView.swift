@@ -10,6 +10,7 @@ struct MainWindowView: View {
     @State private var isDropTargeted = false
     @State private var contentViewportHeight: CGFloat = 0
     @State private var navCoordinator = NavigationGestureCoordinator()
+    @State private var showLaunchOverlay = LaunchOverlayGate.shouldPresent
 
     private var motionPolicy: MIMIMotionPolicy {
         .resolve(preference: motionPreference, reduceMotion: reduceMotion)
@@ -75,6 +76,11 @@ struct MainWindowView: View {
             Text(model.alertMessage)
         }
         .onAppear {
+            if motionPolicy == .off {
+                // Decorative motion is off for this launch: never show the overlay later in the session.
+                showLaunchOverlay = false
+                LaunchOverlayGate.hasPlayed = true
+            }
             model.setRouteTransitionCaptureHandler { }
             navCoordinator.start(model: model)
         }
@@ -90,6 +96,14 @@ struct MainWindowView: View {
         }
         .animation(motionPolicy.controlAnimation, value: isDropTargeted)
         .environment(\.mimiFooterNavigate) { route in model.navigate(route) }
+        .overlay {
+            if showLaunchOverlay, motionPolicy != .off {
+                LaunchOverlayView(motionPolicy: motionPolicy) {
+                    showLaunchOverlay = false
+                }
+                .environmentObject(model)
+            }
+        }
     }
 
     private var pageContainer: some View {
