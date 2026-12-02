@@ -450,6 +450,8 @@ struct KeyFamilyButton: View {
                     Text(key.title)
                         .font(MIMITheme.displayFont(size: 13, weight: .bold))
                         .foregroundStyle(MIMITheme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
 
                     Spacer(minLength: 0)
 
@@ -463,24 +465,30 @@ struct KeyFamilyButton: View {
                     .font(MIMITheme.bodyFont(size: 9.5, weight: .regular))
                     .foregroundStyle(MIMITheme.mutedInk)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
 
                 HStack(spacing: 3) {
                     Text("走向")
                         .font(MIMITheme.bodyFont(size: 8.5, weight: .medium))
                         .foregroundStyle(MIMITheme.mutedInk.opacity(0.8))
+                        .fixedSize()
                     Text(key.chords)
                         .font(.system(size: 8.5, weight: .bold, design: .monospaced))
                         .foregroundStyle(isHovered ? key.color : MIMITheme.bodyInk)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .allowsTightening(true)
                 }
-                .lineLimit(1)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 5)
                 .padding(.vertical, 2.5)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     Color.dynamic(lightHex: 0xF2ECE2, darkHex: 0x2D2721),
                     in: RoundedRectangle(cornerRadius: 5, style: .continuous)
                 )
             }
-            .padding(10)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
