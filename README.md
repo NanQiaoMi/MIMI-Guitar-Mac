@@ -91,6 +91,66 @@
       <sub><b>制谱工坊 (Score Studio)</b> · 24 品实况指板录谱、和弦速选与小节实时校验</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/ukulele-catalog.png" alt="尤克里里曲库与筛选" />
+      <br />
+      <sub><b>尤克里里曲库</b> · 独立 4 弦 GCEA 曲谱库、难度与谱型多维筛选</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/global-search.png" alt="全局曲谱检索" />
+      <br />
+      <sub><b>全局曲谱检索</b> · 跨吉他、尤克里里与专栏文章的即时搜索与分类统计</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/capo-transpose-menu.png" alt="变调夹与移调设置" />
+      <br />
+      <sub><b>变调夹与移调</b> · 支持 Capo 1–6 品、降半调调弦与实时移调运算</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/chord-diagrams-inscore.png" alt="谱面和弦指法图" />
+      <br />
+      <sub><b>谱面和弦指法图</b> · 在六线谱上方同步渲染自定义和弦指法与按弦品位</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/multitrack-mixer.png" alt="多音轨分层混音" />
+      <br />
+      <sub><b>多音轨分层混音</b> · 各声部独立开关、静音（Mute）、独奏（Solo）与音量调节</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/xhe-chord-sheet.png" alt="弹唱和弦节奏谱" />
+      <br />
+      <sub><b>弹唱和弦节奏谱 (.xhe)</b> · 清晰标注扫弦节奏型、分段标记与和弦图谱</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/practice-speed-trainer.jpg" alt="A-B 循环与渐进提速训练器" />
+      <br />
+      <sub><b>A-B 循环与渐进提速</b> · 设定起止小节、步进 BPM 与每级圈数，科学攻克难点</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/player-fullscreen.png" alt="全屏沉浸演练模式" />
+      <br />
+      <sub><b>全屏沉浸演练</b> · 隐藏冗余导航，高对比度实时高亮当前小节与演奏光标</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/studio-instrument-create.jpg" alt="制谱工坊多乐器新建" />
+      <br />
+      <sub><b>多乐器制谱新建</b> · 一键创建 6 弦民谣吉他、4 弦尤克里里与 4 弦电贝斯工程</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/studio-lyrics-align.jpg" alt="歌词智能吸附与对齐" />
+      <br />
+      <sub><b>歌词智能吸附对齐</b> · 自动按字分词对齐音符节拍，内置修订冲突保护</sub>
+    </td>
+  </tr>
 </table>
 
 ---
