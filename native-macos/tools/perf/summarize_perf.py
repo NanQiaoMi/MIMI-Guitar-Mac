@@ -51,6 +51,7 @@ def summarize(runs_dir: Path, catalog_kind: str) -> dict:
         entry = scenarios.setdefault(name, {"valid": [], "invalid": []})
         if run.get("ok"):
             entry["valid"].append(flatten(run))
+            entry.setdefault("byAction", []).append(run.get("byAction", {}))
             environment = environment or run.get("environment")
         else:
             entry["invalid"].append({"file": path.name, "error": run.get("error", "")})
@@ -60,7 +61,14 @@ def summarize(runs_dir: Path, catalog_kind: str) -> dict:
         for key, _ in METRICS:
             values = [v[key] for v in entry["valid"] if v.get(key) is not None]
             medians[key] = statistics.median(values) if values else None
-        result["scenarios"][name] = {"validRuns": len(entry["valid"]), "invalidRuns": entry["invalid"], "median": medians}
+        by_action = {}
+        for runs_actions in entry.get("byAction", []):
+            for label, stats in runs_actions.items():
+                bucket = by_action.setdefault(label, {"cpuSeconds": [], "maxMs": [], "over100Ms": [], "modelChanges": []})
+                for key in bucket:
+                    bucket[key].append(stats.get(key, 0))
+        action_medians = {label: {k: statistics.median(v) for k, v in b.items()} for label, b in by_action.items()}
+        result["scenarios"][name] = {"validRuns": len(entry["valid"]), "invalidRuns": entry["invalid"], "median": medians, "byAction": action_medians}
     return result
 
 
@@ -84,6 +92,14 @@ def print_table(summary: dict) -> None:
     for key, label in METRICS:
         print(f"| {label} | " + " | ".join(fmt(summary["scenarios"][n]["median"].get(key)) for n in names) + " |")
     print("| 有效 / 无效轮数 | " + " | ".join(f"{summary['scenarios'][n]['validRuns']} / {len(summary['scenarios'][n]['invalidRuns'])}" for n in names) + " |")
+    for n in names:
+        actions = summary["scenarios"][n].get("byAction") or {}
+        if len(actions) > 1:
+            print(f"\n{n} 按动作（每轮合计，取各轮中位数）")
+            print("| 动作 | CPU 秒 | 最长卡顿 ms | 超 100ms | 模型变更通知 |")
+            print("|---|---|---|---|---|")
+            for label, m in actions.items():
+                print(f"| {label} | {fmt(m['cpuSeconds'])} | {fmt(m['maxMs'])} | {fmt(m['over100Ms'])} | {fmt(m.get('modelChanges'))} |")
     for n in names:
         for bad in summary["scenarios"][n]["invalidRuns"]:
             print(f"  无效：{bad['file']} — {bad['error']}")

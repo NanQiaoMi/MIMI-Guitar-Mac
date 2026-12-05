@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import Darwin
 import Foundation
 
@@ -43,6 +44,20 @@ final class PerfProbe: NSObject {
     private var windowCPUStart: Double = 0
     private var actionCount = 0
     private var occludedDuringWindow = false
+    /// Per-action attribution: each heartbeat's lateness and CPU go to the action that ran last.
+    private struct ActionStats {
+        var count = 0
+        var cpuSeconds = 0.0
+        var maxMs = 0.0
+        var over100Ms = 0
+        /// `AppModel.objectWillChange` emissions; each one invalidates every view observing the model.
+        var modelChanges = 0
+    }
+    private var modelChangeSubscription: AnyCancellable?
+    private var actionStats: [String: ActionStats] = [:]
+    private var actionOrder: [String] = []
+    private var currentAction: String?
+    private var currentActionCPUStart = 0.0
     private var activity: NSObjectProtocol?
 
     var isEnabled: Bool { outputURL != nil }
@@ -80,6 +95,10 @@ final class PerfProbe: NSObject {
         didStart = true
         armTimeout()
         self.model = model
+        modelChangeSubscription = model.objectWillChange.sink { [weak self] _ in
+            guard let self, let action = self.currentAction else { return }
+            self.actionStats[action]?.modelChanges += 1
+        }
         mark("windowTask")
         guard let scenario else {
             finish(error: "未知场景 \(scenarioName)；可选：\(Scenario.allCases.map(\.rawValue).joined(separator: ", "))")
@@ -122,6 +141,7 @@ final class PerfProbe: NSObject {
         switch scenario {
         case .launch:
             beginWindow()
+            beginAction("静置")
             await sleep(5)
         case .searchTyping:
             model?.navigate(.catalog(.all))
@@ -129,21 +149,28 @@ final class PerfProbe: NSObject {
             await sleep(1.0)
             beginWindow()
             for character in "晴空山海" + "风月星河" {
+                beginAction("输入")
                 model?.searchText.append(character)
                 actionCount += 1
                 await sleep(0.15)
             }
             for _ in 0..<8 {
+                beginAction("删除")
                 if model?.searchText.isEmpty == false { model?.searchText.removeLast() }
                 actionCount += 1
                 await sleep(0.15)
             }
+            beginAction("停顿")
             await sleep(1.0)
         case .routeCycle:
             beginWindow()
-            let routes: [NativeRoute] = [.catalog(.all), .library, .articles, .practice(scoreID: nil), .home]
+            let routes: [(String, NativeRoute)] = [
+                ("曲库", .catalog(.all)), ("个人曲库", .library), ("文章", .articles),
+                ("练习室", .practice(scoreID: nil)), ("首页", .home),
+            ]
             for _ in 0..<3 {
-                for route in routes {
+                for (label, route) in routes {
+                    beginAction(label)
                     model?.navigate(route)
                     actionCount += 1
                     await sleep(0.8)
@@ -172,6 +199,25 @@ final class PerfProbe: NSObject {
         // Re-anchor on the actual fire so one long stall counts once, not as a cascade.
         heartbeatExpected = now + Self.heartbeatInterval
         if model?.isWindowOccluded == true { occludedDuringWindow = true }
+        if let currentAction {
+            let lateness = heartbeatLateness[heartbeatLateness.count - 1]
+            actionStats[currentAction, default: ActionStats()].maxMs = max(actionStats[currentAction]?.maxMs ?? 0, lateness)
+            if lateness > 100 { actionStats[currentAction]?.over100Ms += 1 }
+        }
+    }
+
+    private func beginAction(_ label: String) {
+        endAction()
+        currentAction = label
+        currentActionCPUStart = Self.processCPUSeconds()
+        if actionStats[label] == nil { actionOrder.append(label) }
+        actionStats[label, default: ActionStats()].count += 1
+    }
+
+    private func endAction() {
+        guard let currentAction else { return }
+        actionStats[currentAction]?.cpuSeconds += Self.processCPUSeconds() - currentActionCPUStart
+        self.currentAction = nil
     }
 
     private func finish(error: String?) {
@@ -179,6 +225,7 @@ final class PerfProbe: NSObject {
         didFinish = true
         heartbeatTimer?.invalidate()
         heartbeatTimer = nil
+        endAction()
         mark("finished")
 
         var result: [String: Any] = [
@@ -210,6 +257,18 @@ final class PerfProbe: NSObject {
                     "over100Ms": sorted.filter { $0 > 100 }.count,
                 ] as [String: Any],
             ] as [String: Any]
+            var actions: [String: Any] = [:]
+            for label in actionOrder {
+                guard let stats = actionStats[label] else { continue }
+                actions[label] = [
+                    "count": stats.count,
+                    "cpuSeconds": stats.cpuSeconds,
+                    "maxMs": stats.maxMs,
+                    "over100Ms": stats.over100Ms,
+                    "modelChanges": stats.modelChanges,
+                ] as [String: Any]
+            }
+            result["byAction"] = actions
             if occludedDuringWindow {
                 result["ok"] = false
                 result["error"] = error ?? "测量期间窗口被遮挡，应用会休眠节流，本轮无效"
