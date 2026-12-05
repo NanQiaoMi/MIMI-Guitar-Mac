@@ -4,6 +4,12 @@
 
 本文件记录代码范围和已取得的检查证据。**完整迁移尚未验收完成**。用户在 0.2.1 实际使用中报告曲谱无法播放，并出现“导入谱面路径无效，必须先复制到应用的 Imports 目录”，首页、曲库和工坊均有卡顿。旧 `outputs/Native-Mac-Full/MIMI Guitar.app` 是这一失败版本；它的编译、资源、签名与 DMG 校验不能作为功能通过的依据，也不代表当前工作树。0.2.2 的修复与构建记录保留在下方历史。逐项页面和功能状态见 `FULL-PARITY-MATRIX.zh-CN.md`。
 
+## 未发布：性能测量基线（2026-12-05）
+
+- **实现**：新增 `tools/perf/run_perf_baseline.sh`（编译、组装独立的 `MIMI Perf.app`、逐轮隔离启动、汇总中位数）、`tools/perf/generate_synthetic_catalog.py`（16,233 首确定性合成曲库）、`tools/perf/summarize_perf.py`（汇总与前后对比）和应用内 `PerfProbe`（仅在设置 `MIMI_PERF_OUTPUT` 时启用）。`verify_macos_compile.sh` 新增 `--output`。用法与指标含义见 `PERF-BASELINE.zh-CN.md`。
+- **已验证**：x86_64 本机完整跑通 3 场景 × 3 轮，9 轮全部有效。基线：启动完成约 2.3 秒；首页静置几乎零开销；搜索输入每字主线程卡顿约 100–120 ms；循环切页 12 秒用掉约 8.8 秒 CPU，每轮出现 1.5 秒以上的卡死。
+- **未验证**：Apple Silicon 真机、真实离线曲库（含封面与播放）下的数字；WebKit 子进程与 GPU 开销不在统计范围内。
+
 ## 未发布：冷启动「流光丝带」开场动画（2026-12-02）
 
 - **实现**：新增 `Sources/MIMIGuitarMac/Views/Launch/LaunchOverlayView.swift`。五条 Logo 配色丝带从两侧汇聚，推进只由 `AppModel.bootstrap()` 的 6 个真实步骤驱动（新增 `bootstrapCompletedSteps` / `bootstrapFailedStep` / `bootstrapStepNames`）；全部完成后 Logo 去模糊浮现、扫光、字标逐字出现，再淡出到首页。常规速度全程约 2 秒。
