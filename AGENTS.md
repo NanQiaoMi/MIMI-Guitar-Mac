@@ -64,6 +64,12 @@ MIMI-Guitar-Mac/
   bash native-macos/tools/verify_macos_compile.sh --arch universal
   ```
   - 支持 `--arch x86_64|arm64|universal`（默认 `universal`），`MIMI_MAC_BUILD_JOBS` 默认为 `4`。
+  - `--output <dir>` 把每个架构的 `MIMIGuitarMac` 可执行文件复制到 `<dir>/<arch>/`（性能基线脚本使用）。
+- 性能基线（合成曲库 + 隔离目录 + 独立 bundle id，约 15 分钟，运行时保持窗口可见；说明见 `native-macos/PERF-BASELINE.zh-CN.md`）：
+  ```sh
+  bash native-macos/tools/perf/run_perf_baseline.sh
+  python3 -I native-macos/tools/perf/summarize_perf.py --compare <before>/summary.json <after>/summary.json
+  ```
 - 重新生成主谱渲染 bundle（修改播放器/渲染入口或共享依赖后执行）：
   ```sh
   node native-macos/tools/build_score_rendering_bundle.mjs
