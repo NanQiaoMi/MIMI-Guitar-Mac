@@ -206,6 +206,9 @@ final class AppModel: ObservableObject {
     private var didStartBootstrap = false
     private var queryGeneration = 0
     private var homeGeneration = 0
+    /// True once Home data loaded successfully for the current catalog store.
+    private var homeDataIsLoaded = false
+    private var didPickInitialHero = false
     private var articleGeneration = 0
     private var articleDetailGeneration = 0
     private var scoreLoadGeneration = 0
@@ -340,6 +343,7 @@ final class AppModel: ObservableObject {
         userDataDirectory = dataDirectory
         publicationCache = PublishedArticleCache(directory: dataDirectory)
         catalogStore = catalog
+        homeDataIsLoaded = false
         personalStoreValue = personal
         catalogCount = count
         apply(snapshot)
@@ -786,7 +790,7 @@ final class AppModel: ObservableObject {
     private func activate(_ next: NativeRoute) {
         guard catalogStore != nil else { return }
         switch next {
-        case .home: loadHome()
+        case .home: loadHomeIfNeeded()
         case .catalog, .catalogQuery: scheduleSearch(immediately: true)
         case .search(_, let domain):
             scheduleSearch(immediately: true)
@@ -1054,29 +1058,56 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Loads Home data once per catalog store. Revisiting Home reuses the cached
+    /// rows instead of re-querying, so route switches don't republish four arrays.
+    private func loadHomeIfNeeded() {
+        guard !homeDataIsLoaded, !isLoadingHome else { return }
+        loadHome()
+    }
+
     private func loadHome() {
         guard let catalogStore else { return }
         homeGeneration += 1
         let generation = homeGeneration
-        isLoadingHome = true
+        let period = rankingPeriod
+        if !isLoadingHome { isLoadingHome = true }
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
                 async let popularPage = catalogStore.search(CatalogQuery(sort: .popular, limit: 12, offset: 0))
                 async let masterpiecePage = catalogStore.search(CatalogQuery(ids: self.masterpieceIDs, sort: .providedOrder, limit: 30, offset: 0))
-                let (popular, masterpieces) = try await (popularPage, masterpiecePage)
+                async let rankingRows = catalogStore.rankings(period: Self.catalogRankingPeriod(for: period))
+                let (popular, masterpieces, rankings) = try await (popularPage, masterpiecePage, rankingRows)
                 guard generation == self.homeGeneration else { return }
+                let map = Dictionary(uniqueKeysWithValues: masterpieces.items.map { ($0.id, $0) })
+                // Publish everything in one synchronous block so SwiftUI coalesces it into one update.
                 self.homeFeatured = Array(popular.items.prefix(4))
                 self.homeCurated = Array(popular.items.dropFirst(4).prefix(4))
-                let map = Dictionary(uniqueKeysWithValues: masterpieces.items.map { ($0.id, $0) })
                 self.homeMasterpieces = self.masterpieceIDs.compactMap { map[$0] }
-                self.homeRankings = try await catalogStore.rankings(period: .today)
+                if self.rankingPeriod == period { self.homeRankings = rankings }
                 self.isLoadingHome = false
+                self.homeDataIsLoaded = true
             } catch {
                 guard generation == self.homeGeneration else { return }
                 self.isLoadingHome = false
+                self.homeDataIsLoaded = false
                 self.bootstrapMessage = error.localizedDescription
             }
+        }
+    }
+
+    /// Picks the Home hero once per app run; revisiting Home keeps the same hero.
+    func pickInitialHeroIfNeeded(count: Int) {
+        guard !didPickInitialHero, count > 0 else { return }
+        didPickInitialHero = true
+        heroIndex = Int.random(in: 0..<count)
+    }
+
+    private static func catalogRankingPeriod(for period: RankingPeriod) -> CatalogRankingPeriod {
+        switch period {
+        case .today: return .today
+        case .week: return .week
+        case .month: return .month
         }
     }
 
@@ -1085,13 +1116,7 @@ final class AppModel: ObservableObject {
         guard let catalogStore else { return }
         Task { @MainActor [weak self] in
             do {
-                let apiPeriod: CatalogRankingPeriod
-                switch period {
-                case .today: apiPeriod = .today
-                case .week: apiPeriod = .week
-                case .month: apiPeriod = .month
-                }
-                let rows = try await catalogStore.rankings(period: apiPeriod)
+                let rows = try await catalogStore.rankings(period: Self.catalogRankingPeriod(for: period))
                 guard self?.rankingPeriod == period else { return }
                 self?.homeRankings = rows
             } catch { self?.loadMessage = error.localizedDescription }
