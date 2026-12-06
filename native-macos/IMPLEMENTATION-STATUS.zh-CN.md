@@ -4,6 +4,12 @@
 
 本文件记录代码范围和已取得的检查证据。**完整迁移尚未验收完成**。用户在 0.2.1 实际使用中报告曲谱无法播放，并出现“导入谱面路径无效，必须先复制到应用的 Imports 目录”，首页、曲库和工坊均有卡顿。旧 `outputs/Native-Mac-Full/MIMI Guitar.app` 是这一失败版本；它的编译、资源、签名与 DMG 校验不能作为功能通过的依据，也不代表当前工作树。0.2.2 的修复与构建记录保留在下方历史。逐项页面和功能状态见 `FULL-PARITY-MATRIX.zh-CN.md`。
 
+## 未发布：首页回访不再重复加载（2026-12-06）
+
+- **实现**：`AppModel` 新增 `homeDataIsLoaded`。首页数据对同一曲库只成功加载一次，回到首页时直接复用；只在首次、上次失败或重新引导（`bootstrap` / `retryBootstrap` 换新曲库）后才查询。热门、名作和排行三组查询并行完成后在同一同步块内写入；排行改为按当前 `rankingPeriod` 加载（原来固定为“今日”）。首页主视觉的随机选择移入 `AppModel.pickInitialHeroIfNeeded`，每次运行只选一次，回访不再重新随机。
+- **已验证**：x86_64 合成曲库 `route-cycle` 三轮中位数，同一次会话内修复前后对照：首页 CPU 3.94 → 3.07 秒，最长卡顿 1375 → 963 ms，超 100 ms 次数 3 → 2，模型变更通知 57 → 51；整轮 CPU 10.0 → 9.3 秒。`verify_macos_compile.sh --arch universal` 双架构通过。
+- **未验证**：完整离线曲库实机观感、Apple Silicon 真机。其他页面切换的卡顿（曲库、个人曲库）不在本次范围内；单次最长卡顿在不同轮之间波动较大。
+
 ## 未发布：冷启动「流光丝带」开场动画（2026-12-02）
 
 - **实现**：新增 `Sources/MIMIGuitarMac/Views/Launch/LaunchOverlayView.swift`。五条 Logo 配色丝带从两侧汇聚，推进只由 `AppModel.bootstrap()` 的 6 个真实步骤驱动（新增 `bootstrapCompletedSteps` / `bootstrapFailedStep` / `bootstrapStepNames`）；全部完成后 Logo 去模糊浮现、扫光、字标逐字出现，再淡出到首页。常规速度全程约 2 秒。
