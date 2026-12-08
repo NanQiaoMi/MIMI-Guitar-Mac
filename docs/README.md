@@ -11,6 +11,7 @@
 | --- | --- |
 | [`mac-development-handoff.md`](mac-development-handoff.md) | Mac 本地开发接续指南（从 Windows 迁移至 macOS） |
 | [`mac-next-development-backlog.md`](mac-next-development-backlog.md) | Mac 接续开发 Backlog 与后续待办 |
+| [`stability-repair-audit-2026-12-08.md`](stability-repair-audit-2026-12-08.md) | 功能稳固与修复检查报告（2026-12-08，静态审计快照） |
 | [`local-catalog-startup.md`](local-catalog-startup.md) | 已有本机曲库的启动与诊断（Node.js 24、数据库与音源就绪检查） |
 | [`score-studio-development.md`](score-studio-development.md) | 制谱工坊（Studio）功能、格式与维护说明 |
 | [`studio-format-and-hit-testing.md`](studio-format-and-hit-testing.md) | 工坊格式、练习版本与谱面定位（AlphaTab 1.8.4） |
