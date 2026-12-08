@@ -70,10 +70,82 @@ test('难度/谱型筛选与搜索叠加生效', { skip: !isDbAvailable }, async
   assert.ok(filtered.length <= base);
 });
 
-test('分页一致性：count 与 pageCount 公式匹配', { skip: !isDbAvailable }, async () => {
-  const where = { category: 'ukulele', title: { contains: '晴天', mode: 'insensitive' } };
-  const total = await db.tab.count({ where });
-  assert.equal(Math.max(1, Math.ceil(total / PAGE_SIZE)), Math.max(1, Math.ceil(total / PAGE_SIZE)));
-  assert.ok(total >= 0);
+test('分页一致性：count、页数与实际分页切片一致', { skip: !isDbAvailable }, async () => {
+  const guitarWhere = { category: 'guitar', title: { contains: '晴天', mode: 'insensitive' } };
+  const guitarTotal = await db.tab.count({ where: guitarWhere });
+  assert.ok(guitarTotal >= 1, '应有至少 1 条吉他谱用于分页一致性校验');
+
+  const pageCount = Math.max(1, Math.ceil(guitarTotal / PAGE_SIZE));
+  const firstPage = await db.tab.findMany({
+    where: guitarWhere,
+    orderBy: [{ heat: 'desc' }, { id: 'asc' }],
+    skip: 0,
+    take: PAGE_SIZE,
+  });
+  assert.equal(firstPage.length, Math.min(guitarTotal, PAGE_SIZE));
+
+  const lastPage = await db.tab.findMany({
+    where: guitarWhere,
+    orderBy: [{ heat: 'desc' }, { id: 'asc' }],
+    skip: (pageCount - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
+  });
+  assert.equal(lastPage.length, guitarTotal - (pageCount - 1) * PAGE_SIZE);
+
+  const pastEnd = await db.tab.findMany({
+    where: guitarWhere,
+    orderBy: [{ heat: 'desc' }, { id: 'asc' }],
+    skip: pageCount * PAGE_SIZE,
+    take: PAGE_SIZE,
+  });
+  assert.equal(pastEnd.length, 0);
+
+  if (guitarTotal > 2) {
+    const smallPageSize = 2;
+    const smallPageCount = Math.ceil(guitarTotal / smallPageSize);
+    const slice1 = await db.tab.findMany({
+      where: guitarWhere,
+      orderBy: [{ heat: 'desc' }, { id: 'asc' }],
+      skip: 0,
+      take: smallPageSize,
+    });
+    const slice2 = await db.tab.findMany({
+      where: guitarWhere,
+      orderBy: [{ heat: 'desc' }, { id: 'asc' }],
+      skip: smallPageSize,
+      take: smallPageSize,
+    });
+    const slicePastEnd = await db.tab.findMany({
+      where: guitarWhere,
+      orderBy: [{ heat: 'desc' }, { id: 'asc' }],
+      skip: smallPageCount * smallPageSize,
+      take: smallPageSize,
+    });
+    assert.equal(slice1.length, smallPageSize);
+    assert.equal(slice2.length, Math.min(smallPageSize, guitarTotal - smallPageSize));
+    assert.equal(slicePastEnd.length, 0);
+    const slice1Ids = new Set(slice1.map((t) => t.id));
+    for (const item of slice2) {
+      assert.equal(slice1Ids.has(item.id), false, `分页结果不应重复出现 ID: ${item.id}`);
+    }
+  }
+
+  const ukuleleWhere = { category: 'ukulele', title: { contains: '晴天', mode: 'insensitive' } };
+  const ukuleleTotal = await db.tab.count({ where: ukuleleWhere });
+  const ukulelePageCount = Math.max(1, Math.ceil(ukuleleTotal / PAGE_SIZE));
+  const ukuleleFirst = await db.tab.findMany({
+    where: ukuleleWhere,
+    orderBy: [{ heat: 'desc' }, { id: 'asc' }],
+    skip: 0,
+    take: PAGE_SIZE,
+  });
+  const ukulelePastEnd = await db.tab.findMany({
+    where: ukuleleWhere,
+    orderBy: [{ heat: 'desc' }, { id: 'asc' }],
+    skip: ukulelePageCount * PAGE_SIZE,
+    take: PAGE_SIZE,
+  });
+  assert.equal(ukuleleFirst.length, Math.min(ukuleleTotal, PAGE_SIZE));
+  assert.equal(ukulelePastEnd.length, 0);
 });
 

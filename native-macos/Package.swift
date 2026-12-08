@@ -24,5 +24,10 @@ let package = Package(
             dependencies: ["MIMICore"],
             path: "Sources/MIMIGuitarMac"
         ),
+        .testTarget(
+            name: "MIMICoreTests",
+            dependencies: ["MIMICore"],
+            path: "Tests/MIMICoreTests"
+        ),
     ]
 )

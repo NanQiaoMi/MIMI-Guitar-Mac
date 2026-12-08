@@ -8,6 +8,7 @@ export const REQUIRED_PRISMA_MIGRATIONS = [
   '20261015000000_tab_score_resources',
 ] as const;
 export const RESOURCE_SAMPLE_LIMIT = 20;
+export type ResourceVerificationMode = 'sampled' | 'full';
 const REQUIRED_SOUNDFONTS = [
   { key: 'generalMidi', file: 'soundfonts/sonivox.sf2', scope: 'public' },
   { key: 'ukulele', file: 'soundfonts/ukulele_fast.sf2', scope: 'storage' },
@@ -29,17 +30,25 @@ export interface ReadinessDatabase {
 
 export interface ReadinessResult {
   status: 'ready' | 'not_ready';
+  ready: boolean;
   process: 'alive';
   database: { status: 'ready' | 'unavailable'; code?: string };
   migrations: { status: 'ready' | 'pending' | 'failed' | 'source_mismatch' | 'unavailable'; required: number; applied: number; pending: number; failed: number };
   catalog: { status: 'ready' | 'empty' | 'unavailable'; tabs?: number; code?: string };
   resources: {
-    status: 'sampled' | 'incomplete' | 'unverified' | 'unconfigured' | 'unavailable';
+    status: 'full' | 'sampled' | 'incomplete' | 'unverified' | 'unconfigured' | 'unavailable';
+    verificationMode: ResourceVerificationMode;
     sampleLimitPerType: number;
     score: { catalogReferences: number; checked: number; present: number; missing: number; unsupported: number; unsampled: number };
     xhe: { catalogReferences: number; checked: number; present: number; missing: number; unsupported: number; unsampled: number };
     soundfonts: { status: 'ready' | 'incomplete'; required: number; present: number; missing: string[] };
   };
+}
+
+function parseRequireFullResourceEnv(value: string | undefined): boolean {
+  if (!value) return false;
+  const normalized = value.trim().toLowerCase();
+  return normalized === '1' || normalized === 'true';
 }
 
 function isInside(root: string, candidate: string): boolean {
@@ -65,8 +74,9 @@ async function inspectSamples(
   referenceCount: number,
   storageRoot: string,
   inspectFile: (filePath: string) => Promise<boolean>,
+  sampleLimit: number,
 ) {
-  const sample = rows.slice(0, RESOURCE_SAMPLE_LIMIT);
+  const sample = rows.slice(0, sampleLimit);
   let present = 0;
   let missing = 0;
   let unsupported = 0;
@@ -87,23 +97,38 @@ export interface ReadinessDependencies {
   migrationsRoot: string;
   inspectFile?: (filePath: string) => Promise<boolean>;
   listMigrationDirectories?: (path: string) => Promise<string[]>;
+  requireFullResourceCheck?: boolean;
+  sampleLimitPerType?: number;
 }
 
-/** Read-only startup/catalog probe. It deliberately samples, rather than traverses, the media library. */
+/**
+ * Read-only startup/catalog probe. By default it checks a bounded sample per resource type
+ * (`verificationMode: 'sampled'`). Set `requireFullResourceCheck: true` or
+ * `READINESS_REQUIRE_FULL_RESOURCES=1` to fail closed (`status: 'not_ready'`,
+ * `resources.status: 'incomplete'`) whenever any catalog reference remains unsampled.
+ */
 export async function evaluateCatalogReadiness(dependencies: ReadinessDependencies): Promise<ReadinessResult> {
+  const requireFullResourceCheck = dependencies.requireFullResourceCheck
+    ?? parseRequireFullResourceEnv(process.env.READINESS_REQUIRE_FULL_RESOURCES);
+  const verificationMode: ResourceVerificationMode = requireFullResourceCheck ? 'full' : 'sampled';
+  const sampleLimitPerType = Number.isInteger(dependencies.sampleLimitPerType) && (dependencies.sampleLimitPerType as number) > 0
+    ? (dependencies.sampleLimitPerType as number)
+    : RESOURCE_SAMPLE_LIMIT;
   const inspectFile = dependencies.inspectFile ?? (async (filePath: string) => {
     try { const metadata = await stat(filePath); return metadata.isFile() && metadata.size > 0; }
     catch { return false; }
   });
   const result: ReadinessResult = {
     status: 'not_ready',
+    ready: false,
     process: 'alive',
     database: { status: 'unavailable', code: 'database_unavailable' },
     migrations: { status: 'unavailable', required: REQUIRED_PRISMA_MIGRATIONS.length, applied: 0, pending: REQUIRED_PRISMA_MIGRATIONS.length, failed: 0 },
     catalog: { status: 'unavailable', code: 'catalog_unavailable' },
     resources: {
       status: 'unavailable',
-      sampleLimitPerType: RESOURCE_SAMPLE_LIMIT,
+      verificationMode,
+      sampleLimitPerType,
       score: { catalogReferences: 0, checked: 0, present: 0, missing: 0, unsupported: 0, unsampled: 0 },
       xhe: { catalogReferences: 0, checked: 0, present: 0, missing: 0, unsupported: 0, unsampled: 0 },
       soundfonts: { status: 'incomplete', required: REQUIRED_SOUNDFONTS.length, present: 0, missing: REQUIRED_SOUNDFONTS.map(({ key }) => key) },
@@ -165,18 +190,31 @@ export async function evaluateCatalogReadiness(dependencies: ReadinessDependenci
     const [scoreReferences, xheReferences, scoreRows, xheRows] = await Promise.all([
       dependencies.database.tab.count({ where: { scoreUrl: { not: null } } }),
       dependencies.database.tab.count({ where: { xheUrl: { not: null } } }),
-      dependencies.database.tab.findMany({ where: { scoreUrl: { not: null } }, select: { id: true, scoreUrl: true, xheUrl: true }, orderBy: { id: 'asc' }, take: RESOURCE_SAMPLE_LIMIT }),
-      dependencies.database.tab.findMany({ where: { xheUrl: { not: null } }, select: { id: true, scoreUrl: true, xheUrl: true }, orderBy: { id: 'asc' }, take: RESOURCE_SAMPLE_LIMIT }),
+      dependencies.database.tab.findMany({ where: { scoreUrl: { not: null } }, select: { id: true, scoreUrl: true, xheUrl: true }, orderBy: { id: 'asc' }, take: sampleLimitPerType }),
+      dependencies.database.tab.findMany({ where: { xheUrl: { not: null } }, select: { id: true, scoreUrl: true, xheUrl: true }, orderBy: { id: 'asc' }, take: sampleLimitPerType }),
     ]);
     result.catalog = catalogCount > 0 ? { status: 'ready', tabs: catalogCount } : { status: 'empty', tabs: 0 };
     const [score, xhe] = await Promise.all([
-      inspectSamples(scoreRows, 'scoreUrl', scoreReferences, dependencies.storageRoot, inspectFile),
-      inspectSamples(xheRows, 'xheUrl', xheReferences, dependencies.storageRoot, inspectFile),
+      inspectSamples(scoreRows, 'scoreUrl', scoreReferences, dependencies.storageRoot, inspectFile, sampleLimitPerType),
+      inspectSamples(xheRows, 'xheUrl', xheReferences, dependencies.storageRoot, inspectFile, sampleLimitPerType),
     ]);
     const referenceCount = scoreReferences + xheReferences;
+    const checkedCount = score.checked + xhe.checked;
+    const failedCount = score.missing + xhe.missing + score.unsupported + xhe.unsupported;
+    const unsampledCount = score.unsampled + xhe.unsampled;
+    const resourceStatus = referenceCount === 0
+      ? 'unconfigured'
+      : checkedCount === 0
+        ? 'unverified'
+        : failedCount > 0 || (requireFullResourceCheck && unsampledCount > 0)
+          ? 'incomplete'
+          : requireFullResourceCheck
+            ? 'full'
+            : 'sampled';
     result.resources = {
-      status: referenceCount === 0 ? 'unconfigured' : score.checked + xhe.checked === 0 ? 'unverified' : score.missing + xhe.missing + score.unsupported + xhe.unsupported > 0 ? 'incomplete' : 'sampled',
-      sampleLimitPerType: RESOURCE_SAMPLE_LIMIT,
+      status: resourceStatus,
+      verificationMode,
+      sampleLimitPerType,
       score,
       xhe,
       soundfonts: result.resources.soundfonts,
@@ -186,12 +224,14 @@ export async function evaluateCatalogReadiness(dependencies: ReadinessDependenci
   }
 
   const migrationsReady = result.migrations.status === 'ready';
-  const resourcesReady = result.resources.status === 'sampled' && result.resources.soundfonts.status === 'ready';
-  result.status = result.database.status === 'ready'
+  const resourcesVerified = requireFullResourceCheck
+    ? result.resources.status === 'full'
+    : result.resources.status === 'sampled';
+  const resourcesReady = resourcesVerified && result.resources.soundfonts.status === 'ready';
+  result.ready = result.database.status === 'ready'
     && migrationsReady
     && result.catalog.status === 'ready'
-    && resourcesReady
-    ? 'ready'
-    : 'not_ready';
+    && resourcesReady;
+  result.status = result.ready ? 'ready' : 'not_ready';
   return result;
 }

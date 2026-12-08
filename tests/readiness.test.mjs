@@ -47,10 +47,12 @@ test('readiness requires migrations, catalog rows, and reports read-only local r
     async inspectFile(path) { probedPaths.push(path); return true; },
   });
   assert.equal(result.status, 'ready');
+  assert.equal(result.ready, true);
   assert.equal(result.database.status, 'ready');
   assert.equal(result.migrations.status, 'ready');
   assert.equal(result.catalog.tabs, 2);
   assert.equal(result.resources.status, 'sampled');
+  assert.equal(result.resources.verificationMode, 'sampled');
   assert.equal(result.resources.score.present, 1);
   assert.equal(result.resources.xhe.present, 1);
   assert.equal(probedPaths.length, 4);
@@ -140,10 +142,99 @@ test('reports references outside the sample limit separately from unsupported sa
     async listMigrationDirectories() { return [...REQUIRED_PRISMA_MIGRATIONS]; },
     async inspectFile() { return true; },
   });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.ready, true);
   assert.equal(result.resources.status, 'sampled');
+  assert.equal(result.resources.verificationMode, 'sampled');
   assert.equal(result.resources.score.checked, 20);
   assert.equal(result.resources.score.unsupported, 0);
   assert.equal(result.resources.score.unsampled, 7);
+});
+
+test('strict full verification mode fails closed when unsampled references remain', async () => {
+  const scores = Array.from({ length: 20 }, (_, index) => ({
+    id: `score-${index}`,
+    scoreUrl: `/storage/scores/${index}.ibe`,
+    xheUrl: null,
+  }));
+  const result = await evaluateCatalogReadiness({
+    database: readyDatabase({ rows: appliedRows, scores, scoreReferenceCount: 27 }),
+    storageRoot: 'C:\\storage',
+    migrationsRoot: 'C:\\migrations',
+    requireFullResourceCheck: true,
+    async listMigrationDirectories() { return [...REQUIRED_PRISMA_MIGRATIONS]; },
+    async inspectFile() { return true; },
+  });
+  assert.equal(result.status, 'not_ready');
+  assert.equal(result.ready, false);
+  assert.equal(result.resources.verificationMode, 'full');
+  assert.equal(result.resources.status, 'incomplete');
+  assert.equal(result.resources.score.checked, 20);
+  assert.equal(result.resources.score.present, 20);
+  assert.equal(result.resources.score.unsampled, 7);
+});
+
+test('strict full verification mode reports ready and full status when all catalog references are verified', async () => {
+  const scores = Array.from({ length: 5 }, (_, index) => ({
+    id: `score-${index}`,
+    scoreUrl: `/storage/scores/${index}.ibe`,
+    xheUrl: null,
+  }));
+  const xhe = [{ id: 'xhe-1', scoreUrl: null, xheUrl: '/storage/xhe/one.xhe' }];
+  const result = await evaluateCatalogReadiness({
+    database: readyDatabase({ rows: appliedRows, total: 6, scores, xhe }),
+    storageRoot: 'C:\\storage',
+    migrationsRoot: 'C:\\migrations',
+    requireFullResourceCheck: true,
+    async listMigrationDirectories() { return [...REQUIRED_PRISMA_MIGRATIONS]; },
+    async inspectFile() { return true; },
+  });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.ready, true);
+  assert.equal(result.resources.verificationMode, 'full');
+  assert.equal(result.resources.status, 'full');
+  assert.equal(result.resources.score.unsampled, 0);
+  assert.equal(result.resources.xhe.unsampled, 0);
+});
+
+test('READINESS_REQUIRE_FULL_RESOURCES=1 enables strict full verification unless explicitly overridden', async () => {
+  const previous = process.env.READINESS_REQUIRE_FULL_RESOURCES;
+  process.env.READINESS_REQUIRE_FULL_RESOURCES = '1';
+  try {
+    const scores = Array.from({ length: 20 }, (_, index) => ({
+      id: `score-${index}`,
+      scoreUrl: `/storage/scores/${index}.ibe`,
+      xheUrl: null,
+    }));
+    const strictFromEnv = await evaluateCatalogReadiness({
+      database: readyDatabase({ rows: appliedRows, scores, scoreReferenceCount: 25 }),
+      storageRoot: 'C:\\storage',
+      migrationsRoot: 'C:\\migrations',
+      async listMigrationDirectories() { return [...REQUIRED_PRISMA_MIGRATIONS]; },
+      async inspectFile() { return true; },
+    });
+    assert.equal(strictFromEnv.status, 'not_ready');
+    assert.equal(strictFromEnv.ready, false);
+    assert.equal(strictFromEnv.resources.verificationMode, 'full');
+    assert.equal(strictFromEnv.resources.status, 'incomplete');
+    assert.equal(strictFromEnv.resources.score.unsampled, 5);
+
+    const explicitSampled = await evaluateCatalogReadiness({
+      database: readyDatabase({ rows: appliedRows, scores, scoreReferenceCount: 25 }),
+      storageRoot: 'C:\\storage',
+      migrationsRoot: 'C:\\migrations',
+      requireFullResourceCheck: false,
+      async listMigrationDirectories() { return [...REQUIRED_PRISMA_MIGRATIONS]; },
+      async inspectFile() { return true; },
+    });
+    assert.equal(explicitSampled.status, 'ready');
+    assert.equal(explicitSampled.ready, true);
+    assert.equal(explicitSampled.resources.verificationMode, 'sampled');
+    assert.equal(explicitSampled.resources.status, 'sampled');
+  } finally {
+    if (previous === undefined) delete process.env.READINESS_REQUIRE_FULL_RESOURCES;
+    else process.env.READINESS_REQUIRE_FULL_RESOURCES = previous;
+  }
 });
 
 test('missing required soundfont keeps readiness incomplete even when sampled scores exist', async () => {

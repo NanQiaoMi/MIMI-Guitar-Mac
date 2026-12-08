@@ -33,7 +33,7 @@ Environment:
   MIMI_MAC_SDK          SDK directory; defaults to the local Command Line Tools SDK.
   MIMI_MAC_VERSION      CFBundleShortVersionString; defaults to 0.2.6.
   MIMI_MAC_BUILD_NUMBER CFBundleVersion; defaults to the current UTC minute.
-  MIMI_MAC_OUTPUT_DIR   Output directory; defaults to outputs/Native-Mac-0.2.6.
+  MIMI_MAC_OUTPUT_DIR   Output directory; defaults to ../../Native-Mac-0.2.6 relative to the project.
 EOF
 }
 
