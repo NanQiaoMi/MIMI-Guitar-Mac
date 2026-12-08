@@ -105,6 +105,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var isLoadingHome = false
     @Published private(set) var isImporting = false
     @Published private(set) var bootstrapMessage: String?
+    @Published private(set) var corruptedPersonalDatabasePath: String?
+    @Published private(set) var isRecoveringPersonalDatabase = false
     @Published private(set) var loadMessage: String?
     @Published private(set) var personalSnapshot = PersonalData()
     @Published private(set) var personalState = PersonalState()
@@ -281,10 +283,12 @@ final class AppModel: ObservableObject {
         guard !didStartBootstrap else { return }
         didStartBootstrap = true
         bootstrapMessage = nil
+        corruptedPersonalDatabasePath = nil
         bootstrapCompletedSteps = 0
         bootstrapFailedStep = nil
         Task.detached(priority: .userInitiated) { [weak self] in
             var step = 0
+            var resolvedDirectory: URL?
             do {
                 guard let root = AppPaths.contentRoot() else {
                     await self?.finishBootstrap(error: "未找到应用曲谱资源。开发运行时请设置 MIMI_CONTENT_ROOT，或打开已打包的应用。", failedStep: step)
@@ -294,6 +298,7 @@ final class AppModel: ObservableObject {
                 let catalog = try CatalogStore(databaseURL: AppPaths.catalogURL(contentRoot: root))
                 step = await self?.reportBootstrapStep(2) ?? 2
                 let directory = try AppPaths.userDataDirectory()
+                resolvedDirectory = directory
                 step = await self?.reportBootstrapStep(3) ?? 3
                 let personal = try PersonalStore(directory: directory)
                 step = await self?.reportBootstrapStep(4) ?? 4
@@ -301,8 +306,26 @@ final class AppModel: ObservableObject {
                 step = await self?.reportBootstrapStep(5) ?? 5
                 let snapshot = try await personal.snapshot()
                 await self?.finishBootstrap(contentRoot: root, dataDirectory: directory, catalog: catalog, personal: personal, count: count, snapshot: snapshot)
+            } catch let error as PersonalStoreError {
+                let corruptedPath: String?
+                if case .corruptedDatabase(let path, _) = error {
+                    corruptedPath = path
+                } else {
+                    corruptedPath = nil
+                }
+                await self?.finishBootstrap(
+                    error: error.localizedDescription,
+                    failedStep: step,
+                    dataDirectory: resolvedDirectory,
+                    corruptedPersonalDatabasePath: corruptedPath
+                )
             } catch {
-                await self?.finishBootstrap(error: error.localizedDescription, failedStep: step)
+                await self?.finishBootstrap(
+                    error: error.localizedDescription,
+                    failedStep: step,
+                    dataDirectory: resolvedDirectory,
+                    corruptedPersonalDatabasePath: nil
+                )
             }
         }
     }
@@ -312,11 +335,74 @@ final class AppModel: ObservableObject {
         bootstrap()
     }
 
+    func revealPersonalDataDirectory() {
+        let fm = FileManager.default
+        if let corruptedPersonalDatabasePath {
+            let dbURL = URL(fileURLWithPath: corruptedPersonalDatabasePath)
+            if fm.fileExists(atPath: dbURL.path) {
+                NSWorkspace.shared.activateFileViewerSelecting([dbURL])
+                return
+            }
+            let parent = dbURL.deletingLastPathComponent()
+            if fm.fileExists(atPath: parent.path) {
+                NSWorkspace.shared.activateFileViewerSelecting([parent])
+                return
+            }
+        }
+        guard let directory = userDataDirectory ?? (try? AppPaths.userDataDirectory()) else {
+            presentAlert(title: "无法打开数据目录", message: "未能定位本机个人资料目录。")
+            return
+        }
+        let dbURL = PersonalStore.databaseURL(in: directory)
+        if fm.fileExists(atPath: dbURL.path) {
+            NSWorkspace.shared.activateFileViewerSelecting([dbURL])
+        } else {
+            NSWorkspace.shared.activateFileViewerSelecting([directory])
+        }
+    }
+
+    func quarantineCorruptedPersonalDatabaseAndRetry() {
+        guard !isRecoveringPersonalDatabase else { return }
+        let targetURL: URL?
+        if let corruptedPersonalDatabasePath {
+            targetURL = URL(fileURLWithPath: corruptedPersonalDatabasePath)
+        } else {
+            targetURL = userDataDirectory ?? (try? AppPaths.userDataDirectory())
+        }
+        guard let targetURL else {
+            bootstrapMessage = "隔离损坏的个人资料库失败：未能定位本机个人资料目录。"
+            return
+        }
+        isRecoveringPersonalDatabase = true
+        personalStoreValue = nil
+        Task.detached(priority: .userInitiated) { [weak self] in
+            do {
+                do {
+                    _ = try PersonalStore.quarantineAndResetDatabase(at: targetURL)
+                }
+                await self?.finishCorruptedPersonalDatabaseRecovery(error: nil)
+            } catch {
+                await self?.finishCorruptedPersonalDatabaseRecovery(error: error.localizedDescription)
+            }
+        }
+    }
+
+    private func finishCorruptedPersonalDatabaseRecovery(error: String?) {
+        isRecoveringPersonalDatabase = false
+        if let error {
+            bootstrapMessage = "隔离损坏的个人资料库失败：\(error)"
+            return
+        }
+        corruptedPersonalDatabasePath = nil
+        retryBootstrap()
+    }
+
     /// Real bootstrap steps, in order. The launch overlay draws one ribbon per completed step.
     static let bootstrapStepNames = ["定位曲谱资源包", "打开曲库", "准备用户数据目录", "打开个人资料库", "统计曲谱数量", "读取个人快照"]
     static var bootstrapStepCount: Int { bootstrapStepNames.count }
 
     var isBootstrapComplete: Bool { bootstrapCompletedSteps >= Self.bootstrapStepCount }
+    var isBootstrapCorruptedPersonalDatabase: Bool { corruptedPersonalDatabasePath != nil }
 
     @discardableResult
     private func reportBootstrapStep(_ completed: Int) -> Int {
@@ -344,6 +430,8 @@ final class AppModel: ObservableObject {
         catalogCount = count
         apply(snapshot)
         bootstrapMessage = nil
+        corruptedPersonalDatabasePath = nil
+        isRecoveringPersonalDatabase = false
         bootstrapFailedStep = nil
         bootstrapCompletedSteps = Self.bootstrapStepCount
 
@@ -370,7 +458,17 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func finishBootstrap(error: String, failedStep: Int? = nil) {
+    private func finishBootstrap(
+        error: String,
+        failedStep: Int? = nil,
+        dataDirectory: URL? = nil,
+        corruptedPersonalDatabasePath: String? = nil
+    ) {
+        if let dataDirectory {
+            userDataDirectory = dataDirectory
+        }
+        self.corruptedPersonalDatabasePath = corruptedPersonalDatabasePath
+        isRecoveringPersonalDatabase = false
         bootstrapMessage = error
         bootstrapFailedStep = failedStep ?? bootstrapCompletedSteps
         isLoading = false
@@ -1312,20 +1410,13 @@ final class AppModel: ObservableObject {
         guard score.source == "private", let store = personalStoreValue else { return }
         Task { @MainActor [weak self] in
             do {
-                var data = try await store.snapshot()
-                data.scores.removeAll { $0.id == score.id }
-                data.practiceItems.removeAll { $0.scoreId == score.id }
-                data.practiceFragments.removeAll { $0.scoreId == score.id }
-                data.resumes.removeAll { $0.scoreId == score.id }
-                data.sessions.removeAll { $0.scoreId == score.id }
-                data.favorites.removeAll { $0 == score.id }
-                if self?.personalSnapshot.projects.contains(where: { $0.id == score.projectId }) == true {
-                    // Keep project-linked score references intact; deleting it would orphan the project.
-                    self?.presentAlert(title: "无法删除个人谱", message: "这份曲谱与工坊工程关联。请在工坊中处理工程与谱件。")
-                    return
+                let updated = try await store.deletePrivateScore(id: score.id)
+                guard let self else { return }
+                if self.selectedPersonalScore?.id == score.id {
+                    self.selectedPersonalScore = nil
                 }
-                self?.apply(try await store.commit(data, expectedRevision: data.revision))
-                self?.navigate(.library)
+                self.apply(updated)
+                self.navigate(.library)
             } catch { self?.presentAlert(title: "无法删除个人谱", message: error.localizedDescription) }
         }
     }
