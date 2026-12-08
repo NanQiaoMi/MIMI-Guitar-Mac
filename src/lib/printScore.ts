@@ -158,7 +158,7 @@ function paginateScore(svgs: SVGElement[], watermark: string): string[] {
   return pages;
 }
 
-async function renderForPrint(score: model.Score, watermark: string, trackIndexes?: number[]): Promise<{ pages: string[]; api: AlphaTabApi | null; fontCss: string }> {
+async function renderForPrint(score: model.Score, watermark: string, trackIndexes?: number[], apiConstructor?: typeof AlphaTabApi): Promise<{ pages: string[]; api: AlphaTabApi | null; fontCss: string }> {
   if (!score || !Array.isArray(score.tracks) || score.tracks.length === 0) {
     throw new Error('乐谱尚未载入，无法生成打印文件。');
   }
@@ -176,7 +176,8 @@ async function renderForPrint(score: model.Score, watermark: string, trackIndexe
   let api: AlphaTabApi | null = null;
   try {
     const fontCss = await loadPrintFontCss();
-    api = new AlphaTabApi(scoreBox, settings);
+    const NativeOrModuleApi = apiConstructor ?? (window as typeof window & { alphaTab?: { AlphaTabApi?: typeof AlphaTabApi } }).alphaTab?.AlphaTabApi ?? AlphaTabApi;
+    api = new NativeOrModuleApi(scoreBox, settings);
     const renderer = api;
     await new Promise<void>((resolve, reject) => {
       let settled = false;
@@ -278,10 +279,34 @@ export async function downloadPdf(score: model.Score, title: string, author: str
   }
 }
 
-/** Export the rendered score, with explicit browser canvas limits. */
-export async function exportScoreToImage(sourceApi: AlphaTabApi, title: string): Promise<void> {
-  if (!sourceApi?.score) throw new Error('请等待谱面加载完成后再导出。');
-  const { pages, api, fontCss } = await renderForPrint(sourceApi.score, 'MIMI Guitar', sourceApi.tracks.map((track) => track.index));
+/** 原生端分页 PDF 导出：生成各页 JPEG Base64 与 A4 尺寸（pt） */
+export async function renderScorePdfPageImages(
+  score: model.Score,
+  author: string,
+  trackIndexes?: number[],
+  apiConstructor?: typeof AlphaTabApi,
+): Promise<{ widthPoints: number; heightPoints: number; pages: string[] }> {
+  const watermark = author ? `${author}@谱全了` : '@谱全了';
+  const { pages, api, fontCss } = await renderForPrint(score, watermark, trackIndexes, apiConstructor);
+  try {
+    const images: string[] = [];
+    for (let index = 0; index < pages.length; index++) {
+      const image = await svgToJpeg(pages[index], 2, fontCss);
+      if (!image?.imgData.startsWith('data:image/jpeg;base64,')) {
+        throw new Error(`第 ${index + 1} 页无法转换为 PDF 图像，未生成文件。`);
+      }
+      images.push(image.imgData.slice('data:image/jpeg;base64,'.length));
+    }
+    if (!images.length) throw new Error('没有生成可打印的谱面页面，未生成文件。');
+    return { widthPoints: 595.275590551, heightPoints: 841.88976378, pages: images };
+  } finally {
+    releasePrintResources(api);
+  }
+}
+
+async function renderLongImageBlob(score: model.Score, trackIndexes?: number[], apiConstructor?: typeof AlphaTabApi): Promise<Blob> {
+  if (!score) throw new Error('请等待谱面加载完成后再导出。');
+  const { pages, api, fontCss } = await renderForPrint(score, 'MIMI Guitar', trackIndexes, apiConstructor);
   try {
     const width = 794;
     const height = pages.length * 1123;
@@ -304,22 +329,48 @@ export async function exportScoreToImage(sourceApi: AlphaTabApi, title: string):
       await image.decode();
       context.drawImage(image, 0, index * 1123, width, 1123);
     }
-    const blob = await new Promise<Blob>((resolve, reject) => {
+    return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(value => value ? resolve(value) : reject(new Error('图片编码失败。')), 'image/png');
     });
-    const url = URL.createObjectURL(blob);
-    let anchor: HTMLAnchorElement | null = null;
-    try {
-      anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `${(title || 'score').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 160)}.png`;
-      document.body.appendChild(anchor);
-      anchor.click();
-    } finally {
-      anchor?.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }
   } finally {
     releasePrintResources(api);
+  }
+}
+
+async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 32768) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
+  }
+  return btoa(binary);
+}
+
+/** 原生播放器长图导出：返回 PNG Base64 */
+export async function renderScorePngData(sourceApi: AlphaTabApi): Promise<string> {
+  if (!sourceApi?.score) throw new Error('请等待谱面加载完成后再导出。');
+  return blobToBase64(await renderLongImageBlob(sourceApi.score, sourceApi.tracks.map((track) => track.index)));
+}
+
+/** 原生工坊长图导出：基于 Score 模型返回 PNG Base64 */
+export async function renderScorePngDataForScore(score: model.Score): Promise<string> {
+  return blobToBase64(await renderLongImageBlob(score, score.tracks.map((_track, index) => index), AlphaTabApi));
+}
+
+/** Export the rendered score, with explicit browser canvas limits. */
+export async function exportScoreToImage(sourceApi: AlphaTabApi, title: string): Promise<void> {
+  if (!sourceApi?.score) throw new Error('请等待谱面加载完成后再导出。');
+  const blob = await renderLongImageBlob(sourceApi.score, sourceApi.tracks.map((track) => track.index));
+  const url = URL.createObjectURL(blob);
+  let anchor: HTMLAnchorElement | null = null;
+  try {
+    anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${(title || 'score').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 160)}.png`;
+    document.body.appendChild(anchor);
+    anchor.click();
+  } finally {
+    anchor?.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 }
