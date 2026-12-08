@@ -601,9 +601,11 @@ export async function previewPersonalBackupVolumes(
     };
   } catch (error) {
     try { await clearPersonalRestoreStage(stagingSessionId); }
-    catch {
+    catch (cleanupError) {
       const message = error instanceof Error ? error.message : '分卷备份校验失败';
-      throw new BackupValidationError(`${message}；本次临时数据未能确认清理，请重新打开数据与备份页后重试`);
+      throw new BackupValidationError(`${message}；本次临时数据未能确认清理，请重新打开数据与备份页后重试`, {
+        cause: error ?? cleanupError,
+      });
     }
     throw error;
   }
@@ -643,14 +645,18 @@ export async function restorePersonalBackupVolumes(
     committed = true;
     return result;
   } catch (error) {
-    operationFailure = signal?.aborted ? new BackupValidationError('恢复已取消；当前资料保持不变') : error;
+    operationFailure = signal?.aborted
+      ? new BackupValidationError('恢复已取消；当前资料保持不变', { cause: error })
+      : error;
     throw operationFailure;
   } finally {
     if (!committed) {
       try { await clearPersonalRestoreStage(preview.stagingSessionId); }
-      catch {
+      catch (cleanupError) {
         const message = operationFailure instanceof Error ? operationFailure.message : '恢复没有提交；当前资料保持不变';
-        throw new BackupValidationError(`${message}；本次临时数据未能确认清理，请重新打开数据与备份页后重试`);
+        throw new BackupValidationError(`${message}；本次临时数据未能确认清理，请重新打开数据与备份页后重试`, {
+          cause: operationFailure ?? cleanupError,
+        });
       }
     }
   }
