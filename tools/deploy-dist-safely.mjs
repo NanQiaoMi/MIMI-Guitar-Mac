@@ -175,6 +175,7 @@ function deployScript(token) {
   const archive = `/tmp/mimi-guitar-dist-${token}.tar.gz`;
   const stage = `${remoteRoot}/.codex-deploy-staging/${token}`;
   const backup = `${remoteRoot}/.codex-deploy-backups/${token}`;
+  const readinessToken = (process.env.READINESS_TOKEN || '').trim();
   return `
 set -eu
 ROOT=${shellQuote(remoteRoot)}
@@ -182,10 +183,37 @@ SERVICE=${shellQuote(serviceName)}
 ARCHIVE=${shellQuote(archive)}
 STAGE=${shellQuote(stage)}
 BACKUP=${shellQuote(backup)}
+READINESS_TOKEN=${shellQuote(readinessToken)}
+if [ -z "$READINESS_TOKEN" ] && [ -f "$ROOT/.env" ]; then
+  READINESS_TOKEN=$(awk -F= '/^[[:space:]]*READINESS_TOKEN[[:space:]]*=/{sub(/^[^=]*=/,""); gsub(/^[[:space:]"\\047]+|[[:space:]"\\047]+$/,""); print; exit}' "$ROOT/.env" 2>/dev/null || true)
+fi
 old_server=0
 old_astro=0
 new_server=0
 new_astro=0
+check_endpoints() {
+  if command -v curl >/dev/null 2>&1; then
+    curl --fail --silent --show-error --max-time 2 http://127.0.0.1:4321/api/health >/dev/null 2>&1 || return 1
+    if [ -n "$READINESS_TOKEN" ]; then
+      curl --fail --silent --show-error --max-time 5 -H "Authorization: Bearer $READINESS_TOKEN" http://127.0.0.1:4321/api/readiness >/dev/null 2>&1 || return 1
+    else
+      curl --fail --silent --show-error --max-time 5 http://127.0.0.1:4321/api/readiness >/dev/null 2>&1 || return 1
+    fi
+    curl --fail --silent --show-error --max-time 2 http://127.0.0.1:4321/ >/dev/null 2>&1 || return 1
+    return 0
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q -T 2 -O /dev/null http://127.0.0.1:4321/api/health || return 1
+    if [ -n "$READINESS_TOKEN" ]; then
+      wget -q -T 5 --header="Authorization: Bearer $READINESS_TOKEN" -O /dev/null http://127.0.0.1:4321/api/readiness || return 1
+    else
+      wget -q -T 5 -O /dev/null http://127.0.0.1:4321/api/readiness || return 1
+    fi
+    wget -q -T 2 -O /dev/null http://127.0.0.1:4321/ || return 1
+    return 0
+  else
+    ss -lnt 2>/dev/null | grep -q '127.0.0.1:4321'
+  fi
+}
 rollback() {
   rc=$?
   trap - 0
@@ -237,13 +265,7 @@ while [ "$attempt" -le 30 ]; do
     systemctl status "$SERVICE" --no-pager -l >&2 || true
     exit 1
   fi
-  if command -v curl >/dev/null 2>&1; then
-    if curl --fail --silent --show-error --max-time 2 http://127.0.0.1:4321/ >/dev/null 2>&1; then healthy=1; break; fi
-  elif command -v wget >/dev/null 2>&1; then
-    if wget -q -O /dev/null http://127.0.0.1:4321/; then healthy=1; break; fi
-  else
-    if ss -lnt 2>/dev/null | grep -q '127.0.0.1:4321'; then healthy=1; break; fi
-  fi
+  if check_endpoints; then healthy=1; break; fi
   sleep 1
   attempt=$((attempt + 1))
 done
