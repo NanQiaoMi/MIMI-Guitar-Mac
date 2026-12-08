@@ -44,6 +44,7 @@ extension NativePlayerModel {
         scoreSource = "catalog"
         sourceError = nil
         playerError = nil
+        resetWebContentCrashRecoveryState()
         source = nil
         currentLoadID = nil
         tracks = []
@@ -170,6 +171,7 @@ extension NativePlayerModel {
         metadataArtist = score.artist
         sourceError = nil
         playerError = nil
+        resetWebContentCrashRecoveryState()
         source = nil
         currentLoadID = nil
         tracks = []

@@ -14,6 +14,7 @@ final class NativePlayerModel: ObservableObject {
     @Published var sourceError: String?
     @Published var playerRootError: String?
     @Published var playerError: String?
+    @Published var webContentRecoveryRequired = false
     @Published var statusMessage = "等待本地谱面引擎…"
     @Published var isLoading = false
     @Published var isLoadingSound = false
@@ -123,11 +124,17 @@ final class NativePlayerModel: ObservableObject {
     var hasExplicitTempoSelection = false
     var pendingAuditionPlay = false
     var onReady: (() -> Void)?
+    static let maxWebContentRecoveryAttempts = 2
+    var webContentCrashRetryCount = 0
+    var webContentRecoveryTask: Task<Void, Never>?
     var resumeDirty = false
     var lastResumeWriteUptime: TimeInterval?
     var lastTrackMixWriteUptime: TimeInterval?
     var lastTrackMixSignature: [String] = []
     var pendingResumeValue: PlayerResume?
+    var resumeWriteGeneration: UInt64 = 0
+    var pendingResumeSubmission: (value: PlayerResume, generation: UInt64)?
+    var resumePersistTask: Task<Void, Never>?
     var lastSaveRetry: (() -> Void)?
     weak var webView: WKWebView?
 
@@ -169,6 +176,7 @@ final class NativePlayerModel: ObservableObject {
             } catch { sourceError = error.localizedDescription }
         }
         if PlayerBundleAssets.rootURL() == nil { statusMessage = "未找到本地播放器资源" }
+        NativePlayerTerminationCoordinator.shared.register(self)
     }
 
     /// 曲目类别：播放器用它选择原谱音源（guitar / ukulele / bass）。

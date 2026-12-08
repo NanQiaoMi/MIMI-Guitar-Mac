@@ -24,7 +24,12 @@ final class PlayerResourceSchemeHandler: NSObject, WKURLSchemeHandler {
     private let ioQueue = DispatchQueue(label: "com.mimi.guitar.player-resource-io", qos: .userInitiated, attributes: .concurrent)
     private var activeTasks: [ObjectIdentifier: ActiveTask] = [:]
 
-    private static var staticDataCache: [String: (Data, String, String?)] = [:]
+    private struct StaticCacheKey: Hashable {
+        let rootPath: String
+        let path: String
+    }
+
+    private static var staticDataCache: [StaticCacheKey: (Data, String, String?)] = [:]
     private static let cacheLock = NSLock()
 
     init(playerRoot: URL, contentRoot: URL, source: NativePlayerSource) throws {
@@ -52,11 +57,12 @@ final class PlayerResourceSchemeHandler: NSObject, WKURLSchemeHandler {
             }
 
             let isDynamicSource = (path == "/source/current")
+            let cacheKey = self.staticCacheKey(for: path)
 
             // 1. Fast path: check in-memory static cache
             if !isDynamicSource {
                 Self.cacheLock.lock()
-                let cached = Self.staticDataCache[path]
+                let cached = Self.staticDataCache[cacheKey]
                 Self.cacheLock.unlock()
 
                 if let cached {
@@ -82,7 +88,7 @@ final class PlayerResourceSchemeHandler: NSObject, WKURLSchemeHandler {
                 // 2. Pre-cache static assets into memory on first read
                 if !isDynamicSource, let data = try? Data(contentsOf: fileURL, options: .mappedIfSafe) {
                     Self.cacheLock.lock()
-                    Self.staticDataCache[path] = (data, mimeType, textEncoding)
+                    Self.staticDataCache[cacheKey] = (data, mimeType, textEncoding)
                     Self.cacheLock.unlock()
 
                     let headers = [
@@ -127,6 +133,17 @@ final class PlayerResourceSchemeHandler: NSObject, WKURLSchemeHandler {
             state.cancelled = true
             if !state.readPending { try? state.fileHandle.close() }
         }
+    }
+
+    private func staticCacheKey(for path: String) -> StaticCacheKey {
+        let rootPath: String
+        switch path {
+        case "/soundfont/main", "/soundfonts/sonivox.sf2", "/storage/soundfonts/ukulele_fast.sf2":
+            rootPath = contentRoot.path
+        default:
+            rootPath = playerRoot.path
+        }
+        return StaticCacheKey(rootPath: rootPath, path: path)
     }
 
     private func resource(for path: String) throws -> (URL, String, String?) {
