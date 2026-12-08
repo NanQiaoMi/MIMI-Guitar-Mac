@@ -38,6 +38,85 @@ extension NativePlayerModel {
         cancelReadinessTimeout()
     }
 
+    func cancelWebContentRecoveryTask() {
+        webContentRecoveryTask?.cancel()
+        webContentRecoveryTask = nil
+    }
+
+    func resetWebContentCrashRecoveryState() {
+        cancelWebContentRecoveryTask()
+        webContentCrashRetryCount = 0
+        webContentRecoveryRequired = false
+    }
+
+    func webContentProcessDidTerminate(webView terminatedWebView: WKWebView) {
+        guard webView == nil || webView === terminatedWebView else { return }
+        cancelReadinessTimeout()
+        cancelWebContentRecoveryTask()
+        isPlaying = false
+        if audioFocusOwned {
+            audioFocusOwned = false
+            NativePlayerAudioFocus.release(self)
+        }
+        updatePracticeActivity()
+        playerPageReady = false
+        scoreReady = false
+        audioReady = false
+        isLoadingSound = false
+        currentLoadID = nil
+
+        guard source != nil else {
+            isLoading = false
+            webContentRecoveryRequired = true
+            playerError = "本地谱面渲染进程意外中断，请重新打开曲谱。"
+            statusMessage = playerError ?? "本地谱面渲染进程已中断"
+            return
+        }
+
+        if webContentCrashRetryCount < Self.maxWebContentRecoveryAttempts {
+            webContentCrashRetryCount += 1
+            let attempt = webContentCrashRetryCount
+            let backoffSeconds = Double(attempt) * 0.6
+            webContentRecoveryRequired = false
+            isLoading = true
+            playerError = nil
+            statusMessage = "本地谱面渲染进程意外中断，正在自动恢复（第 \(attempt)/\(Self.maxWebContentRecoveryAttempts) 次）…"
+            NSLog("[MIMIPlayer] Scheduling WebContent recovery attempt %d/%d in %.1fs", attempt, Self.maxWebContentRecoveryAttempts, backoffSeconds)
+            webContentRecoveryTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(backoffSeconds * 1_000_000_000))
+                guard !Task.isCancelled, let self, self.source != nil else { return }
+                self.webContentRecoveryTask = nil
+                self.reloadPlayerWebView()
+            }
+        } else {
+            isLoading = false
+            webContentRecoveryRequired = true
+            playerError = "本地谱面渲染进程多次意外中断，自动恢复未成功。请点击重新加载恢复谱面。"
+            statusMessage = playerError ?? "本地谱面渲染进程已中断"
+            NSLog("[MIMIPlayer] WebContent recovery exhausted after %d attempts; waiting for manual reload", Self.maxWebContentRecoveryAttempts)
+        }
+    }
+
+    func reloadAfterCrash() {
+        guard source != nil else { return }
+        resetWebContentCrashRecoveryState()
+        playerError = nil
+        statusMessage = "正在重新加载本地谱面引擎…"
+        reloadPlayerWebView()
+    }
+
+    private func reloadPlayerWebView() {
+        cancelReadinessTimeout()
+        playerPageReady = false
+        scoreReady = false
+        audioReady = false
+        isPlaying = false
+        isLoading = true
+        isLoadingSound = false
+        currentLoadID = nil
+        webViewIdentity = UUID()
+    }
+
     func pageDidBecomeReady() {
         guard let source else { return }
         playerPageReady = true
@@ -45,6 +124,7 @@ extension NativePlayerModel {
         let loadID = UUID().uuidString
         currentLoadID = loadID
         startReadinessTimeout()
+        webContentRecoveryRequired = false
         playerError = nil
         isLoading = true
         isLoadingSound = false
@@ -184,6 +264,7 @@ extension NativePlayerModel {
         case "seekSyncFailed":
             statusMessage = event["message"] as? String ?? "定位未能同步，请重试。"
         case "scoreReady":
+            resetWebContentCrashRecoveryState()
             scoreReady = true
             isLoading = false
             playerError = nil
@@ -192,6 +273,7 @@ extension NativePlayerModel {
             if audioReady { cancelReadinessTimeout() }
             notifyReadyIfPossible()
         case "xheReady":
+            resetWebContentCrashRecoveryState()
             isLoading = false
             isLoadingSound = false
             scoreReady = false

@@ -1,5 +1,65 @@
+import AppKit
 import Foundation
 import MIMICore
+
+@MainActor
+final class NativePlayerTerminationCoordinator: NSObject {
+    static let shared = NativePlayerTerminationCoordinator()
+
+    private struct WeakModel {
+        weak var value: NativePlayerModel?
+    }
+
+    private var models: [ObjectIdentifier: WeakModel] = [:]
+
+    override private init() {
+        super.init()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleApplicationWillTerminate(_:)),
+            name: NSApplication.willTerminateNotification,
+            object: nil
+        )
+    }
+
+    @objc private func handleApplicationWillTerminate(_ notification: Notification) {
+        flushAllSynchronously()
+    }
+
+    func register(_ model: NativePlayerModel) {
+        pruneReleasedModels()
+        models[ObjectIdentifier(model)] = WeakModel(value: model)
+    }
+
+    func flushAllSynchronously() {
+        pruneReleasedModels()
+        let activeModels = models.values.compactMap(\.value)
+        for model in activeModels {
+            model.flushResumeCheckpointSynchronously()
+        }
+    }
+
+    private func pruneReleasedModels() {
+        models = models.filter { $0.value.value != nil }
+    }
+}
+
+private final class ResumeSyncFlushResult: @unchecked Sendable {
+    private let lock = NSLock()
+    private var persisted = false
+
+    func markPersisted() {
+        lock.lock()
+        persisted = true
+        lock.unlock()
+    }
+
+    var isPersisted: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return persisted
+    }
+}
 
 extension NativePlayerModel {
     func restoreResume(_ value: PlayerResume) {
@@ -39,10 +99,18 @@ extension NativePlayerModel {
     }
 
     func scheduleResumeCheckpoint(explicit: Bool = false) {
-        guard mode == .practice, practiceJoined, practiceDataReady, scoreReady, scoreEndTick > 0,
-              scoreRevision.count == 64 else { return }
+        guard isEligibleForResumeCheckpoint else { return }
         let now = ProcessInfo.processInfo.systemUptime
         if !explicit, let lastResumeWriteUptime, now - lastResumeWriteUptime < 5 { return }
+        let value = makeResumeCheckpointValue(at: now)
+        enqueueResumeWrite(value)
+    }
+
+    private var isEligibleForResumeCheckpoint: Bool {
+        mode == .practice && practiceJoined && practiceDataReady && scoreReady && scoreEndTick > 0 && scoreRevision.count == 64
+    }
+
+    private func makeResumeCheckpointValue(at uptime: TimeInterval) -> PlayerResume {
         let mixes = tracks.map { track in
             PlayerTrackMix(
                 index: track.index,
@@ -56,11 +124,13 @@ extension NativePlayerModel {
         }
         let indexes = tracks.filter(\.show).map(\.index)
         let display = PlayerDisplaySettings(fontScale: zoom, chordMode: chordMode, scoreDisplayMode: displayMode, numberTab: numberTab, showFretboard: showFretboard)
-        let value = PlayerResume(
+        let rawTimeMs = isPlaying ? positionState.interpolatedTime(at: uptime) : currentTime
+        let clampedTimeMs = max(0, endTime > 0 ? min(endTime, rawTimeMs) : rawTimeMs)
+        return normalizedResume(PlayerResume(
             scoreId: scoreIdentity,
             scoreRevision: scoreRevision,
             tick: min(Double(scoreEndTick), max(0, currentTick)),
-            timeMs: max(0, currentTime),
+            timeMs: clampedTimeMs,
             speed: tempo,
             playbackRatio: sourceTempo > 0 ? tempo / sourceTempo : nil,
             trackMix: mixes,
@@ -72,17 +142,14 @@ extension NativePlayerModel {
             trackIndexes: indexes,
             metronome: metronome,
             countIn: countIn
-        )
-        pendingResumeValue = value
-        resumeWritePending = true
-        Task { [weak self] in await self?.persistResume(value) }
+        ))
     }
 
-    private func persistResume(_ value: PlayerResume) async {
-        var value = value
+    private func normalizedResume(_ value: PlayerResume) -> PlayerResume {
+        var normalized = value
         // 防御历史/异常数据：音量归一到 0...1，打击乐 program 不得越界（否则整份个人资料校验失败）。
-        if let mixes = value.trackMix {
-            value.trackMix = mixes.map { mix in
+        if let mixes = normalized.trackMix {
+            normalized.trackMix = mixes.map { mix in
                 var next = mix
                 next.volume = min(1, max(0, mix.volume))
                 if tracks.first(where: { $0.index == mix.index })?.percussion == true {
@@ -94,14 +161,48 @@ extension NativePlayerModel {
                 return next
             }
         }
+        return normalized
+    }
+
+    private func enqueueResumeWrite(_ value: PlayerResume) {
+        let normalized = normalizedResume(value)
+        resumeWriteGeneration &+= 1
+        let generation = resumeWriteGeneration
+        pendingResumeValue = normalized
+        pendingResumeSubmission = (normalized, generation)
+        resumeWritePending = true
+        if resumePersistTask == nil {
+            resumePersistTask = Task { @MainActor [weak self] in
+                await self?.drainResumePersistQueue()
+            }
+        }
+    }
+
+    private func drainResumePersistQueue() async {
+        while let next = pendingResumeSubmission {
+            pendingResumeSubmission = nil
+            await persistResume(next.value, generation: next.generation)
+        }
+        resumePersistTask = nil
+    }
+
+    private func persistResume(_ value: PlayerResume, generation: UInt64) async {
+        guard generation == resumeWriteGeneration else { return }
         do {
             for _ in 0..<4 {
+                guard generation == resumeWriteGeneration else { return }
                 var data = try await personalStore.snapshot()
-                guard scoreIdentity == value.scoreId, scoreRevision == value.scoreRevision else { return }
+                guard generation == resumeWriteGeneration else { return }
+                guard scoreIdentity == value.scoreId, scoreRevision == value.scoreRevision else {
+                    pendingResumeValue = nil
+                    resumeWritePending = false
+                    return
+                }
                 if let index = data.resumes.firstIndex(where: { $0.scoreId == value.scoreId }) { data.resumes[index] = value }
                 else { data.resumes.append(value) }
                 do {
                     _ = try await personalStore.commit(data, expectedRevision: data.revision)
+                    guard generation == resumeWriteGeneration else { return }
                     resume = value
                     pendingResumeValue = nil
                     resumeDirty = false
@@ -114,9 +215,69 @@ extension NativePlayerModel {
             }
             throw PersonalStoreError.storage("断点保存遇到连续版本冲突，请重试。")
         } catch {
+            guard generation == resumeWriteGeneration else { return }
             resumeWritePending = false
             saveError = error.localizedDescription
-            if let pendingResumeValue { lastSaveRetry = { [weak self] in self?.scheduleResumeCheckpoint(explicit: true); self?.pendingResumeValue = pendingResumeValue } }
+            lastSaveRetry = { [weak self] in
+                self?.enqueueResumeWrite(value)
+            }
+        }
+    }
+
+    func flushResumeCheckpointSynchronously() {
+        let now = ProcessInfo.processInfo.systemUptime
+        let checkpoint: PlayerResume
+        if isEligibleForResumeCheckpoint {
+            let fresh = makeResumeCheckpointValue(at: now)
+            guard resumeWritePending || resumeDirty || isPlaying || pendingResumeValue != nil || resume != fresh else {
+                return
+            }
+            checkpoint = fresh
+        } else if let pending = pendingResumeValue {
+            checkpoint = normalizedResume(pending)
+        } else {
+            return
+        }
+
+        // Advance generation so any superseded async checkpoint write cannot overwrite this final flush.
+        resumeWriteGeneration &+= 1
+        pendingResumeSubmission = nil
+        pendingResumeValue = checkpoint
+        resumeWritePending = true
+
+        let store = personalStore
+        let resultBox = ResumeSyncFlushResult()
+        let semaphore = DispatchSemaphore(value: 0)
+        Task.detached(priority: .userInitiated) {
+            defer { semaphore.signal() }
+            for _ in 0..<4 {
+                do {
+                    var data = try await store.snapshot()
+                    if let index = data.resumes.firstIndex(where: { $0.scoreId == checkpoint.scoreId }) {
+                        data.resumes[index] = checkpoint
+                    } else {
+                        data.resumes.append(checkpoint)
+                    }
+                    _ = try await store.commit(data, expectedRevision: data.revision)
+                    resultBox.markPersisted()
+                    return
+                } catch PersonalStoreError.revisionConflict {
+                    continue
+                } catch {
+                    NSLog("[MIMIPlayer] Synchronous checkpoint flush failed on termination: %@", error.localizedDescription)
+                    return
+                }
+            }
+        }
+
+        let waitResult = semaphore.wait(timeout: .now() + 2.5)
+        if waitResult == .success && resultBox.isPersisted {
+            resume = checkpoint
+            pendingResumeValue = nil
+            resumeDirty = false
+            lastResumeWriteUptime = ProcessInfo.processInfo.systemUptime
+            resumeWritePending = false
+            saveError = nil
         }
     }
 
@@ -514,6 +675,7 @@ extension NativePlayerModel {
     }
 
     func leavePlayerPane() {
+        cancelWebContentRecoveryTask()
         if isPlaying { pausePlayback() } else { releaseAudioFocus() }
         endPracticeSlice(interrupted: true)
         scheduleResumeCheckpoint(explicit: true)

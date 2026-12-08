@@ -59,9 +59,14 @@ struct NativePlayerWebView: NSViewRepresentable {
             webView.allowsBackForwardNavigationGestures = false
             webView.onScoreSpace = { [weak model] in model?.togglePlayback() }
             webView.onViewportLayout = { [weak model, weak webView] in
-                guard let model, let webView, let contentView = webView.window?.contentView else { return }
-                model.setPageViewportWidth(Double(contentView.bounds.width))
+                guard let model, let webView, let width = webView.effectiveViewportWidth else { return }
+                model.setPageViewportWidth(Double(width))
             }
+            webView.updateRecoveryOverlay(
+                isVisible: model.webContentRecoveryRequired,
+                message: model.playerError ?? "本地谱面渲染进程意外中断，请重新加载。",
+                onReload: { [weak model] in model?.reloadAfterCrash() }
+            )
             webView.underPageBackgroundColor = NSColor(calibratedWhite: 0.96, alpha: 1)
             context.coordinator.webView = webView
             model.connect(webView)
@@ -82,6 +87,13 @@ struct NativePlayerWebView: NSViewRepresentable {
     func updateNSView(_ webView: WKWebView, context: Context) {
         if let source = model.source {
             context.coordinator.schemeHandler?.updateSource(source)
+        }
+        if let focusedWebView = webView as? FocusedPlayerWebView {
+            focusedWebView.updateRecoveryOverlay(
+                isVisible: model.webContentRecoveryRequired,
+                message: model.playerError ?? "本地谱面渲染进程意外中断，请重新加载。",
+                onReload: { [weak model] in model?.reloadAfterCrash() }
+            )
         }
     }
 
@@ -157,8 +169,9 @@ struct NativePlayerWebView: NSViewRepresentable {
             withError error: Error
         ) {
             let message = error.localizedDescription
-            DispatchQueue.main.async { [weak self] in
-                self?.model?.pageNavigationFailed(message)
+            DispatchQueue.main.async { [weak self, weak webView] in
+                guard let self, let webView, self.webView === webView else { return }
+                self.model?.pageNavigationFailed(message)
             }
         }
 
@@ -168,8 +181,17 @@ struct NativePlayerWebView: NSViewRepresentable {
             withError error: Error
         ) {
             let message = error.localizedDescription
-            DispatchQueue.main.async { [weak self] in
-                self?.model?.pageNavigationFailed(message)
+            DispatchQueue.main.async { [weak self, weak webView] in
+                guard let self, let webView, self.webView === webView else { return }
+                self.model?.pageNavigationFailed(message)
+            }
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            NSLog("[MIMIPlayer] WKWebView WebContent process terminated unexpectedly")
+            DispatchQueue.main.async { [weak self, weak webView] in
+                guard let self, let webView, self.webView === webView else { return }
+                self.model?.webContentProcessDidTerminate(webView: webView)
             }
         }
 
@@ -184,20 +206,35 @@ struct NativePlayerWebView: NSViewRepresentable {
     }
 }
 
-private final class FocusedPlayerWebView: WKWebView {
+final class FocusedPlayerWebView: WKWebView {
     var onScoreSpace: (() -> Void)?
     var onViewportLayout: (() -> Void)?
     private var lastRecordedWidth: CGFloat = 0
+    private var recoveryOverlay: PlayerWebContentRecoveryOverlayView?
 
     override var acceptsFirstResponder: Bool { true }
 
+    var effectiveViewportWidth: CGFloat? {
+        if bounds.width.isFinite, bounds.width > 1 {
+            return bounds.width
+        }
+        if let superviewWidth = superview?.bounds.width, superviewWidth.isFinite, superviewWidth > 1 {
+            return superviewWidth
+        }
+        if let windowWidth = window?.contentView?.bounds.width, windowWidth.isFinite, windowWidth > 1 {
+            return windowWidth
+        }
+        return nil
+    }
+
     override func layout() {
         super.layout()
-        guard let width = window?.contentView?.bounds.width, abs(width - lastRecordedWidth) > 0.5 else { return }
-        lastRecordedWidth = width
-        DispatchQueue.main.async { [weak self] in
-            self?.onViewportLayout?()
-        }
+        notifyViewportWidthIfNeeded()
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        notifyViewportWidthIfNeeded()
     }
 
     override func viewDidMoveToWindow() {
@@ -215,9 +252,119 @@ private final class FocusedPlayerWebView: WKWebView {
     override func keyDown(with event: NSEvent) {
         let disallowedModifiers: NSEvent.ModifierFlags = [.command, .control, .option]
         if event.keyCode == 49 && event.modifierFlags.intersection(disallowedModifiers).isEmpty {
-            onScoreSpace?()
+            if MIMISpaceShortcutGuard.isTextInputResponder(window?.firstResponder) {
+                super.keyDown(with: event)
+                return
+            }
+            MIMISpaceShortcutGuard.isEditableElementFocused(in: self) { [weak self] isEditable in
+                guard let self else { return }
+                if isEditable {
+                    self.forwardKeyDownToSuper(event)
+                } else {
+                    self.onScoreSpace?()
+                }
+            }
             return
         }
         super.keyDown(with: event)
+    }
+
+    func forwardKeyDownToSuper(_ event: NSEvent) {
+        super.keyDown(with: event)
+    }
+
+    func updateRecoveryOverlay(isVisible: Bool, message: String, onReload: @escaping () -> Void) {
+        if !isVisible {
+            recoveryOverlay?.removeFromSuperview()
+            recoveryOverlay = nil
+            return
+        }
+        let overlay: PlayerWebContentRecoveryOverlayView
+        if let existing = recoveryOverlay {
+            overlay = existing
+        } else {
+            overlay = PlayerWebContentRecoveryOverlayView()
+            overlay.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(overlay)
+            NSLayoutConstraint.activate([
+                overlay.leadingAnchor.constraint(equalTo: leadingAnchor),
+                overlay.trailingAnchor.constraint(equalTo: trailingAnchor),
+                overlay.topAnchor.constraint(equalTo: topAnchor),
+                overlay.bottomAnchor.constraint(equalTo: bottomAnchor),
+            ])
+            recoveryOverlay = overlay
+        }
+        overlay.configure(message: message, onReload: onReload)
+    }
+
+    private func notifyViewportWidthIfNeeded() {
+        guard let width = effectiveViewportWidth, abs(width - lastRecordedWidth) > 0.5 else { return }
+        lastRecordedWidth = width
+        DispatchQueue.main.async { [weak self] in
+            self?.onViewportLayout?()
+        }
+    }
+}
+
+private final class PlayerWebContentRecoveryOverlayView: NSView {
+    private let messageLabel = NSTextField(wrappingLabelWithString: "")
+    private let reloadButton = NSButton(title: "重新加载谱面", target: nil, action: nil)
+    private var onReload: (() -> Void)?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.windowBackgroundColor.withAlphaComponent(0.95).cgColor
+
+        let iconView = NSImageView()
+        if let symbol = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil) {
+            iconView.image = symbol
+            iconView.symbolConfiguration = .init(pointSize: 28, weight: .regular)
+            iconView.contentTintColor = .systemOrange
+        }
+
+        let titleLabel = NSTextField(labelWithString: "本地谱面渲染进程已中断")
+        titleLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+        titleLabel.alignment = .center
+
+        messageLabel.font = .systemFont(ofSize: 13)
+        messageLabel.textColor = .secondaryLabelColor
+        messageLabel.alignment = .center
+        messageLabel.maximumNumberOfLines = 4
+        messageLabel.preferredMaxLayoutWidth = 420
+
+        reloadButton.bezelStyle = .rounded
+        reloadButton.controlSize = .large
+        reloadButton.target = self
+        reloadButton.action = #selector(handleReloadTapped)
+
+        let stack = NSStackView(views: [iconView, titleLabel, messageLabel, reloadButton])
+        stack.orientation = .vertical
+        stack.alignment = .centerX
+        stack.spacing = 12
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            stack.widthAnchor.constraint(lessThanOrEqualToConstant: 460),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 24),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -24),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func configure(message: String, onReload: @escaping () -> Void) {
+        messageLabel.stringValue = message
+        self.onReload = onReload
+    }
+
+    @objc private func handleReloadTapped() {
+        onReload?()
     }
 }
