@@ -81,7 +81,7 @@ public actor BackupCoordinator {
             assetRecords.append(["id": id, "mimeType": asset.mimeType, "size": asset.bytes.count, "base64": asset.bytes.base64EncodedString()])
         }
         let payload: [String: Any] = ["data": dataObject, "assets": assetRecords]
-        let payloadDigest = PersonalStore.sha256(personalCanonicalData(payload))
+        let payloadDigest = PersonalStore.sha256(try personalCanonicalData(payload))
         let manifest = PersonalBackupV1Manifest(
             formatVersion: preflightManifest.formatVersion,
             schemaVersion: preflightManifest.schemaVersion,
@@ -111,7 +111,7 @@ public actor BackupCoordinator {
         // Codable models. This preserves the web format's number/key semantics.
         guard let savedPayloadHash = manifestObject["payloadSha256"] as? String,
               PersonalDataValidator.isSHA256(savedPayloadHash),
-              PersonalStore.sha256(personalCanonicalData(payload)) == savedPayloadHash else {
+              PersonalStore.sha256(try personalCanonicalData(payload)) == savedPayloadHash else {
             throw PersonalBackupError.invalid("备份 payload SHA-256 校验失败。")
         }
         guard Self.int(manifestObject["formatVersion"]) == 1 else { throw PersonalBackupError.invalid("不支持的 JSON 备份版本。") }
@@ -155,7 +155,7 @@ public actor BackupCoordinator {
         guard Self.countsMatch(manifestObject["counts"], expected: backupDataCounts(data, assetCount: assets.count)) else { throw PersonalBackupError.invalid("manifest 实体计数不一致。") }
         let manifest = try Self.decode(PersonalBackupV1Manifest.self, from: manifestObject)
         let current = try await store.snapshot()
-        let dataFingerprint = PersonalStore.sha256(personalCanonicalData(try personalJSONObject(data)))
+        let dataFingerprint = PersonalStore.sha256(try personalCanonicalData(try personalJSONObject(data)))
         return PersonalBackupV1Preview(
             manifest: manifest,
             data: data,
@@ -174,7 +174,7 @@ public actor BackupCoordinator {
               preview.assets.allSatisfy({ PersonalStore.isValidMIMEType($0.mimeType) && $0.bytes.count <= PersonalBackupLimits.maximumAssetBytes && PersonalStore.sha256($0.bytes) == $0.id }) else {
             throw PersonalBackupError.invalid("备份预览资料或附件已变化；请重新预览。")
         }
-        let dataFingerprint = PersonalStore.sha256(personalCanonicalData(try personalJSONObject(preview.data)))
+        let dataFingerprint = PersonalStore.sha256(try personalCanonicalData(try personalJSONObject(preview.data)))
         let descriptors = preview.assets.map { PersonalBackupAssetDescriptor(id: $0.id, mimeType: $0.mimeType, size: $0.bytes.count) }.sorted { $0.id < $1.id }
         let manifestDescriptors = preview.manifest.assets.sorted { $0.id < $1.id }
         let assetBytes = preview.assets.reduce(0) { $0 + $1.bytes.count }
@@ -285,7 +285,7 @@ public actor BackupCoordinator {
             "volumes": try volumeDescriptors.map { try personalJSONObject($0) },
             "data": dataObject,
         ]
-        let snapshotHash = PersonalStore.sha256(personalCanonicalData(base))
+        let snapshotHash = PersonalStore.sha256(try personalCanonicalData(base))
         var complete = base
         complete["snapshotSha256"] = snapshotHash
         let wrapper: [String: Any] = ["format": PersonalBackupFormat.v2, "manifest": complete]
@@ -416,7 +416,7 @@ public actor BackupCoordinator {
             let verified = try Self.decodeV2Manifest(raw)
             try Self.validateV2Manifest(verified, raw: raw, manifestBytes: preview.rawManifest.count)
             guard verified == preview.manifest, preview.data == verified.data,
-                  PersonalStore.sha256(personalCanonicalData(Self.manifestDigestInput(raw))) == verified.snapshotSha256 else {
+                  PersonalStore.sha256(try personalCanonicalData(Self.manifestDigestInput(raw))) == verified.snapshotSha256 else {
                 throw PersonalBackupError.invalid("v2 预览资料或 manifest SHA-256 不匹配；请重新校验。")
             }
             let metadata = verified.assets.map { PersonalAssetMetadata(id: $0.id, size: $0.size, mimeType: $0.mimeType) }
@@ -492,7 +492,7 @@ public actor BackupCoordinator {
     }
 
     private static func decode<T: Decodable>(_ type: T.Type, from value: Any) throws -> T {
-        let data = Data(canonicalPersonalJSON(value).utf8)
+        let data = Data(try canonicalPersonalJSON(value).utf8)
         do { return try JSONDecoder().decode(type, from: data) }
         catch { throw PersonalBackupError.invalid("备份字段无法解码：\(error.localizedDescription)") }
     }
@@ -624,7 +624,7 @@ public actor BackupCoordinator {
               parseISO8601(manifest.generatedAt) != nil,
               PersonalDataValidator.isSHA256(manifest.snapshotSha256),
               manifest.data.schemaVersion == manifest.schemaVersion, manifest.data.revision == manifest.revision,
-              PersonalStore.sha256(personalCanonicalData(manifestDigestInput(raw))) == manifest.snapshotSha256 else {
+              PersonalStore.sha256(try personalCanonicalData(manifestDigestInput(raw))) == manifest.snapshotSha256 else {
             throw PersonalBackupError.invalid("v2 manifest 版本、时间、SHA-256 或资料版本无效。")
         }
         guard entityCount(manifest.data) <= PersonalBackupLimits.maximumEntityCount else { throw PersonalBackupError.invalid("个人资料实体总数超过 10,000 个上限。") }
