@@ -6,10 +6,40 @@ on:
     paths:
       - 'native-macos/**'
       - '.github/workflows/validate-macos.yml'
+      - 'src/lib/ibe.*'
+      - 'src/lib/xhe.*'
+      - 'src/lib/chords.*'
+      - 'src/lib/guitarSound.*'
+      - 'src/lib/gmInstruments.*'
+      - 'src/lib/keyName.*'
+      - 'src/lib/playerSettings.*'
+      - 'src/lib/printScore.*'
+      - 'src/lib/scoreDisplayMode.*'
+      - 'src/lib/scoreLyricsLayout.*'
+      - 'src/lib/player/**'
+      - 'src/lib/practice/**'
+      - 'src/lib/personal/**'
+      - 'src/lib/studio/**'
+      - 'src/lib/vendor/**'
   pull_request:
     paths:
       - 'native-macos/**'
       - '.github/workflows/validate-macos.yml'
+      - 'src/lib/ibe.*'
+      - 'src/lib/xhe.*'
+      - 'src/lib/chords.*'
+      - 'src/lib/guitarSound.*'
+      - 'src/lib/gmInstruments.*'
+      - 'src/lib/keyName.*'
+      - 'src/lib/playerSettings.*'
+      - 'src/lib/printScore.*'
+      - 'src/lib/scoreDisplayMode.*'
+      - 'src/lib/scoreLyricsLayout.*'
+      - 'src/lib/player/**'
+      - 'src/lib/practice/**'
+      - 'src/lib/personal/**'
+      - 'src/lib/studio/**'
+      - 'src/lib/vendor/**'
   workflow_dispatch:
 
 permissions:
@@ -33,7 +63,10 @@ jobs:
           native-macos/tools/build_macos_universal_app.sh
       - name: Show Swift & SDK toolchain
         run: |
+          swift --version
           swiftc --version
           xcrun --sdk macosx --show-sdk-path
+      - name: Run MIMICore SwiftPM unit tests
+        run: swift test --package-path native-macos
       - name: Verify universal Swift compile
         run: bash native-macos/tools/verify_macos_compile.sh --arch universal

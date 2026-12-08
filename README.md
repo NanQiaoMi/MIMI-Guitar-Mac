@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/NanQiaoMi/MIMI-Guitar-Mac/releases"><img src="https://img.shields.io/badge/Release-v0.2.4%20(Universal%202)-0969da.svg" alt="Latest Release" /></a>
+  <a href="https://github.com/NanQiaoMi/MIMI-Guitar-Mac/releases"><img src="https://img.shields.io/badge/Release-v0.2.6%20(Universal%202)-0969da.svg" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/macOS-13.0+-black.svg" alt="macOS 13.0+" />
   <img src="https://img.shields.io/badge/Architecture-Universal%202%20(Apple%20Silicon%20%2B%20Intel)-6f42c1.svg" alt="Universal 2" />
   <img src="https://img.shields.io/badge/Web-Astro%205%20%2B%20Svelte%205-1a7f37.svg" alt="Web Stack" />
@@ -251,7 +251,7 @@ cd project
 node native-macos/tools/build_score_rendering_bundle.mjs
 
 # 2. 编译 Universal 2 原生 App 与 DMG 镜像
-# 构建脚本直接调用 swiftc 交叉编译 x86_64 与 arm64，产物输出至 outputs/Native-Mac-<版本>/
+# 构建脚本直接调用 swiftc 交叉编译 x86_64 与 arm64，产物默认输出至工作区上层 ../../Native-Mac-0.2.6/（可用 MIMI_MAC_OUTPUT_DIR 覆盖）
 bash native-macos/tools/build_macos_universal_app.sh --replace
 ```
 

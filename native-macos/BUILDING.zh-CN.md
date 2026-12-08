@@ -1,6 +1,10 @@
 # 原生 macOS 构建与安装包
 
-## 0.2.4 当前交付
+## 0.2.6 当前源码目标
+
+当前打包脚本（`build_macos_app.sh` 与 `build_macos_universal_app.sh`）默认版本号为 `0.2.6`（可通过 `MIMI_MAC_VERSION` 覆盖），最低支持 macOS 13.0，默认输出目录为工作区上层 `../../Native-Mac-0.2.6/`（可通过 `MIMI_MAC_OUTPUT_DIR` 覆盖）。下方 0.2.4、0.2.3 与 0.2.2 章节保留为历史交付与验收档案，不代替当前源码版本的实机验收结果。
+
+## 0.2.4 历史交付（2026-10-26）
 
 输出目录为 `outputs/Native-Mac-0.2.4/`，包含 App、Universal 2 DMG、安装说明与验证记录。版本0.2.4（202610261557），最低macOS13，产品Core `-O`、App `-Osize`，未定义诊断宏。
 
@@ -32,6 +36,16 @@ bash native-macos/tools/verify_macos_compile.sh --arch universal
 
 支持 `--arch x86_64|arm64|universal`（默认 `universal`），并可通过 `MIMI_MAC_SDK` 与 `MIMI_MAC_BUILD_JOBS`（默认 `4`）覆盖 SDK 与并行数；临时编译产物会自动清理，不污染仓库目录。
 
+### MIMICore 单元测试（SwiftPM）
+
+`native-macos/Package.swift` 提供不依赖离线 `catalog.sqlite` 的 `MIMICoreTests` 单元测试目标（覆盖 `PersonalStore` 快照读写、revision CAS 冲突保护、附件 SHA-256 校验与 `PersonalBackup` v1/v2 导出/恢复/合并）：
+
+```sh
+swift test --package-path native-macos
+```
+
+> 说明：在安装了完整 Xcode 的 macOS 主机（含 GitHub Actions `macos-latest`）可直接运行上述命令；仅安装 Command Line Tools 的主机缺少 `XCTest.framework`，可使用上方的 `verify_macos_compile.sh` 校验纯代码编译。
+
 ### 完整离线安装包构建
 
 在 macOS 主机、仓库根目录运行 Universal 2 打包脚本（需提前就位 `native-macos/Data/catalog.sqlite` 与 `public/storage/`）。脚本当前默认版本为 0.2.6，默认输出目录为工作区上层相对路径 `../../Native-Mac-0.2.6`（可通过 `MIMI_MAC_OUTPUT_DIR` 覆盖）；上方 0.2.4 / 0.2.3 数字属于历史产物：
@@ -42,10 +56,16 @@ bash native-macos/tools/build_macos_universal_app.sh
 
 可用 `MIMI_MAC_BUILD_JOBS=4` 指定本机编译并行数；默认是 1。性能采样期间不运行编译器。
 
-0.2.4 的主谱页面使用 `score-rendering.bundle.js`，把原网页设置、显示模式、歌词处理、导出与 AlphaTab 1.8.4 放在同一模块运行时。修改相关入口或共享依赖后先运行：
+自 0.2.4 起，主谱页面使用 `score-rendering.bundle.js`，把原网页设置、显示模式、歌词处理、导出与 AlphaTab 1.8.4 放在同一模块运行时。修改相关入口或共享依赖后先运行：
 
 ```sh
 node native-macos/tools/build_score_rendering_bundle.mjs
+```
+
+如需检查随工程保存的原生 JS bundle 与共享 `src/lib/` 源码的新鲜度，可运行：
+
+```sh
+node native-macos/tools/check_bundle_freshness.mjs
 ```
 
 该脚本只使用已有本地 esbuild/AlphaTab 工具链，不安装依赖；保持 `keepNames: true`，以保留原项目和弦布局补丁依赖的构造器名称。打包脚本校验并复制已生成的 bundle。具体来源和输出 SHA 保存在 `native-macos/.build/score-rendering-build.json`。
@@ -99,9 +119,9 @@ Player 和 Studio 的音频合成使用本地 Blob Worker：页面先通过各�
 
 四个 JavaScript bundle 随工程保存。原生打包脚本复制并校验这些成品，不执行 npm 安装或在线构建。修改 `ibe-entry.ts`、`practice-runtime-entry.ts`、`guitar-audio-entry.ts`、`studio-runtime-entry.ts` 或其共享 TypeScript 依赖后，需要先重建对应 bundle。当前 IBE/Studio bundle 用 esbuild 0.27.7、browser/iife、ES2020、inline legal comments 构建；共享代码中的 `ar.es.js?raw` 用仅针对该文件的文本加载插件处理。PDF/PNG 的完整排版与限制来自 `src/lib/printScore.ts`；PDF 页面交给系统 CoreGraphics 合成为 A4 文件。
 
-## 本地安装（0.2.3）
+## 本地安装（0.2.6）
 
-打开 [0.2.3 DMG](../../../Native-Mac-0.2.3/MIMI-Guitar-macOS-universal2.dmg)，将 MIMI Guitar 拖到 Applications。更新前先保存并退出旧版，再从应用程序打开新版，版本应为 0.2.3。完整步骤及本轮改动见 [安装说明](../../../Native-Mac-0.2.3/安装说明.zh-CN.md)。打包脚本使用 ad-hoc 签名，没有 Developer ID 证书，也没有公证；本机包检查不等于已完成可公开分发的 Gatekeeper 安装流程。
+打开打包输出的 `../../Native-Mac-0.2.6/MIMI-Guitar-macOS-universal2.dmg`（历史 0.2.3 / 0.2.4 产物保留在各自版本目录），将 MIMI Guitar 拖到 Applications。更新前先保存并退出旧版，再从应用程序打开新版，版本应为 `0.2.6`（或构建时传入的 `MIMI_MAC_VERSION`）。打包脚本使用 ad-hoc 签名，没有 Developer ID 证书，也没有公证；本机包检查不等于已完成可公开分发的 Gatekeeper 安装流程。
 
 个人数据保存在 `~/Library/Application Support/com.mimi.guitar.mac/`。成功发布的文章正文另存于该目录的 `published-articles.json`，按已配置的服务地址隔离，以便成功发布后可以立即在原生版阅读。新安装的原生数据库为空；它不会读取网页 IndexedDB，也不会自动导入浏览器收藏、待练、片段、练习会话或备份。
 
@@ -112,5 +132,5 @@ Player 和 Studio 的音频合成使用本地 Blob Worker：页面先通过各�
 - 0.2.3 已复查代表性 IBE/GP5/MusicXML、实际 Player/Practice 播放、Studio 编辑/保存/试听，以及主要和次要页面快照。未覆盖全曲库、全部格式变体、全控件或物理设备听感；未恢复原网页服务用于同状态像素比较。
 - 性能结论来自独立 -Osize 诊断，和产品 Core -O / App -Osize 分开：曲库尾部延迟和工坊编辑有改善，首页没有测出整体改善。FPS、WebKit/GPU/WindowServer 全部开销、能耗和长期稳定未测。完整方法与逐轮数据见 [运行记录](RUNTIME-DIAGNOSTICS.zh-CN.md)。
 - Finder/拖入、原生保存/打印/分享面板、完整备份恢复、并发/中断/强制退出、睡眠恢复、Retina 和 Apple silicon 实机仍须逐项验收。源码诊断或 App 启动不能代替这些结果。
-- 构建脚本执行双架构编译、HTML 本地入口依赖、哈希/资源、Info.plist、只读 SQLite、codesign、lipo 和 hdiutil verify；未新增或运行自动化测试套件。
+- 构建脚本执行双架构编译、HTML 本地入口依赖、哈希/资源、Info.plist、只读 SQLite、codesign、lipo 和 hdiutil verify；`MIMICoreTests` 单元测试可通过 `swift test --package-path native-macos` 运行并已接入 macOS CI（UI/AppKit 交互验收仍须按矩阵实机执行）。
 - 本包为 ad-hoc 签名，未做 Developer ID 或 Apple 公证。字体再分发边界沿用 Design/Fonts/NOTICE-Fonts.zh-CN.md：其中 FZXiaoBiaoSong.TTF 的来源授权尚未证实，不能描述为已获公开发行许可。

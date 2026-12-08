@@ -26,14 +26,16 @@ MIMI-Guitar-Mac/
 ├── tests/                       # Node 内置测试（node --test tests/*.test.mjs）
 ├── tools/                       # 构建校验、资源检查、本地启动、数据库测试等 CLI
 ├── docs/                        # 架构计划、恢复文档与验收证据（docs/evidence/）
-├── .github/workflows/           # CI 工作流（validate.yml：Web 端；validate-macos.yml：macOS 编译）
+├── .github/workflows/           # CI 工作流（validate.yml：Web 端；validate-macos.yml：macOS 编译与测试）
 ├── native-macos/                # macOS 原生端（SwiftPM / swiftc 构建）
 │   ├── Sources/
 │   │   ├── MIMICore/            # 曲库 SQLite 读取、个人存储、IBE/核心模型
 │   │   ├── MIMIGuitarMac/       # SwiftUI/AppKit 窗口、菜单、播放器桥接与视图
 │   │   └── CSQLite/             # 系统 SQLite C 模块桥接
+│   ├── Tests/
+│   │   └── MIMICoreTests/       # MIMICore SwiftPM 单元测试（PersonalStore / PersonalBackup）
 │   ├── Resources/               # 原生端嵌入的 Player / Studio / Design / 字体资源
-│   └── tools/                   # macOS 原生构建与 bundle 生成脚本
+│   └── tools/                   # macOS 原生构建、编译校验与 bundle 检查/生成脚本
 ├── DEV_LOG.md                   # 历史开发里程碑与端到端验收记录
 └── package.json                 # Web 端脚本与依赖（要求 Node >=24.0.0 <25）
 ```
@@ -58,12 +60,20 @@ MIMI-Guitar-Mac/
 - 生产构建：`npm run build`
 - 检查静态曲谱资源完整性：`npm run resources:check`
 
-### macOS 原生端（仓库根目录执行，依赖 Xcode Command Line Tools / macOS SDK）
+### macOS 原生端（仓库根目录执行，依赖 Xcode / Command Line Tools 与 macOS SDK）
+- 运行 `MIMICore` 单元测试（SwiftPM，不依赖离线 `catalog.sqlite`，需完整 Xcode 工具链）：
+  ```sh
+  swift test --package-path native-macos
+  ```
 - 纯代码双架构编译校验（不依赖离线 `catalog.sqlite` / `public/storage/`）：
   ```sh
   bash native-macos/tools/verify_macos_compile.sh --arch universal
   ```
   - 支持 `--arch x86_64|arm64|universal`（默认 `universal`），`MIMI_MAC_BUILD_JOBS` 默认为 `4`。
+- 检查原生 JS bundle 新鲜度（比对提交的 bundle 与 `src/lib/` 共享源码）：
+  ```sh
+  node native-macos/tools/check_bundle_freshness.mjs
+  ```
 - 重新生成主谱渲染 bundle（修改播放器/渲染入口或共享依赖后执行）：
   ```sh
   node native-macos/tools/build_score_rendering_bundle.mjs
