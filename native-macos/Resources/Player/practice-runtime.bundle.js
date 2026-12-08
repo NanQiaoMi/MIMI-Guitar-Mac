@@ -1,14 +1,19 @@
 "use strict";
 (() => {
+  var __defProp = Object.defineProperty;
+  var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+
   // src/lib/practice/practiceProgress.ts
   var MIN_ALPHA_TAB_PLAYBACK_RATIO = 0.125;
   var MAX_ALPHA_TAB_PLAYBACK_RATIO = 8;
   function isValidPlaybackRatio(value) {
     return typeof value === "number" && Number.isFinite(value) && value >= MIN_ALPHA_TAB_PLAYBACK_RATIO && value <= MAX_ALPHA_TAB_PLAYBACK_RATIO;
   }
+  __name(isValidPlaybackRatio, "isValidPlaybackRatio");
   function isValidPracticeLoopRange(range, scoreEndTick) {
     return Number.isSafeInteger(scoreEndTick) && scoreEndTick > 0 && !!range && Number.isSafeInteger(range.startTick) && Number.isSafeInteger(range.endTick) && range.startTick >= 0 && range.endTick > range.startTick && range.endTick <= scoreEndTick;
   }
+  __name(isValidPracticeLoopRange, "isValidPracticeLoopRange");
   function normalizePracticeLoopSelection(input) {
     const { pointATick, pointABeatEndTick, currentTick, currentBeatEndTick, scoreEndTick } = input;
     if (!Number.isSafeInteger(scoreEndTick) || scoreEndTick <= 0) {
@@ -42,10 +47,11 @@
     }
     return range;
   }
+  __name(normalizePracticeLoopSelection, "normalizePracticeLoopSelection");
   function preparePracticeResumeSettings(resume, currentRevision, trackCount) {
     if (resume.scoreRevision !== currentRevision) throw new Error("\u7EC3\u4E60\u65AD\u70B9\u4E0E\u5F53\u524D\u8C31\u9762\u7248\u672C\u4E0D\u4E00\u81F4\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u66F2\u8C31");
     if (!Number.isSafeInteger(trackCount) || trackCount < 0) throw new RangeError("\u5F53\u524D\u8C31\u9762\u97F3\u8F68\u6570\u91CF\u65E0\u6548");
-    const validIndex = (index) => Number.isSafeInteger(index) && index >= 0 && index < trackCount;
+    const validIndex = /* @__PURE__ */ __name((index) => Number.isSafeInteger(index) && index >= 0 && index < trackCount, "validIndex");
     const visibleTrackIndexes = [...new Set((resume.trackIndexes ?? []).filter(validIndex))].sort((a, b) => a - b);
     const trackMix = (resume.trackMix ?? []).filter((mix) => validIndex(mix.index)).map((mix) => {
       if (mix.instrumentOverride !== void 0 && typeof mix.instrumentOverride !== "boolean") {
@@ -63,6 +69,7 @@
       display: display ? { ...display } : void 0
     };
   }
+  __name(preparePracticeResumeSettings, "preparePracticeResumeSettings");
   function createLoopLapProgress(generation, interruptionRevision, range) {
     return {
       generation,
@@ -72,6 +79,7 @@
       observedFromA: false
     };
   }
+  __name(createLoopLapProgress, "createLoopLapProgress");
   function observeLoopLapProgress(previous, input) {
     const next = createLoopLapProgress(input.generation, input.interruptionRevision, input.range);
     const identityMatches = previous.generation === next.generation && previous.interruptionRevision === next.interruptionRevision && previous.rangeKey === next.rangeKey;
@@ -90,6 +98,7 @@
       observedFromA: current.observedFromA || startsCompleteLoopLap(current.previousTick, input.tick, input.range, false)
     };
   }
+  __name(observeLoopLapProgress, "observeLoopLapProgress");
   function createPracticeSession(scoreId, scoreRevision, now = Date.now()) {
     return {
       id: crypto.randomUUID(),
@@ -103,10 +112,12 @@
       note: ""
     };
   }
+  __name(createPracticeSession, "createPracticeSession");
   function isResumeCheckpointDue(now, lastWrite, intervalMs = 5e3) {
     if (lastWrite === null || !Number.isFinite(lastWrite) || !Number.isFinite(now)) return true;
     return now < lastWrite || now - lastWrite >= intervalMs;
   }
+  __name(isResumeCheckpointDue, "isResumeCheckpointDue");
   function createSpeedPlan(revision, startBpm, targetBpm, stepBpm, lapsPerLevel, nativeAnchorBpm, loopRange) {
     if (![startBpm, targetBpm, stepBpm].every(Number.isFinite) || startBpm < 20 || targetBpm > 300 || targetBpm < startBpm || stepBpm <= 0 || !Number.isInteger(lapsPerLevel) || lapsPerLevel < 1) {
       throw new RangeError("Speed plan requires BPM values from 20 to 300, target >= start, and positive whole laps");
@@ -122,20 +133,24 @@
     }
     return { revision, nativeAnchorBpm, loopRange, startBpm, targetBpm, stepBpm, lapsPerLevel, currentBpm: startBpm, completedLaps: 0 };
   }
+  __name(createSpeedPlan, "createSpeedPlan");
   function isCompletedLoopLap(previousTick, currentTick, range, isSeek) {
     if (isSeek || previousTick === null || range.endTick <= range.startTick) return false;
     return previousTick < range.endTick && currentTick >= range.endTick;
   }
+  __name(isCompletedLoopLap, "isCompletedLoopLap");
   function canCountLoopCompletion(input) {
     const { event, range } = input;
     return input.playing && input.focused && input.visible && input.observedFromA && !!event && !!range && event.startTick === range.startTick && event.endTick === range.endTick;
   }
+  __name(canCountLoopCompletion, "canCountLoopCompletion");
   function startsCompleteLoopLap(previousTick, currentTick, range, isSeek) {
     if (range.endTick <= range.startTick || currentTick < range.startTick || currentTick >= range.endTick) return false;
     if (isSeek) return Math.abs(currentTick - range.startTick) <= 1;
     if (previousTick === null) return currentTick === range.startTick;
     return previousTick <= range.startTick;
   }
+  __name(startsCompleteLoopLap, "startsCompleteLoopLap");
   function advanceSpeedPlan(plan, lapId, seenLapIds) {
     if (!lapId || seenLapIds.has(lapId)) return { plan, changed: false };
     if (plan.currentBpm >= plan.targetBpm) {
@@ -155,6 +170,7 @@
       changed: true
     };
   }
+  __name(advanceSpeedPlan, "advanceSpeedPlan");
 
   // src/lib/scoreDisplayMode.mjs
   var SCORE_DISPLAY_MODES = {
@@ -168,12 +184,14 @@
     const t = stave?.stringTuning ?? stave?.stringtuning;
     return (t?.tunings?.length ?? 0) > 0;
   }
+  __name(hasTuning, "hasTuning");
   function isWholeRestBeat(b) {
     if (!b || typeof b !== "object") return false;
     if (b.duration !== 1) return false;
     if (b.isrest === true || b.isRest === true) return true;
     return Array.isArray(b.notes) ? b.notes.length === 0 : false;
   }
+  __name(isWholeRestBeat, "isWholeRestBeat");
   function replaceWholeRestsInSecondaryTracks(json) {
     const tracks = json?.tracks;
     if (!Array.isArray(tracks)) return 0;
@@ -219,6 +237,7 @@
     }
     return replaced;
   }
+  __name(replaceWholeRestsInSecondaryTracks, "replaceWholeRestsInSecondaryTracks");
   function resolveStaveDisplay(mode, trackIndex, firstTunedTrackIndex, staveHasTuning) {
     if (mode === SCORE_DISPLAY_MODES.ALL_TAB) {
       return { showTablature: !!staveHasTuning, showNumbered: !staveHasTuning };
@@ -226,6 +245,7 @@
     const asTab = staveHasTuning && trackIndex === firstTunedTrackIndex;
     return { showTablature: asTab, showNumbered: !asTab };
   }
+  __name(resolveStaveDisplay, "resolveStaveDisplay");
   function applyScoreDisplayMode(score, mode) {
     if (!score?.tracks) return;
     let firstTunedTrackIndex = -1;
@@ -244,6 +264,7 @@
       }
     }
   }
+  __name(applyScoreDisplayMode, "applyScoreDisplayMode");
 
   // src/lib/gmInstruments.ts
   var ALL_GM_INSTRUMENTS = [
@@ -421,6 +442,7 @@
     }
     return beatToBarIndex;
   }
+  __name(buildManuscriptBeatBarIndex, "buildManuscriptBeatBarIndex");
   function resolveManuscriptBarIndexForBeatGroup(classNames, beatToBarIndex) {
     const tokens = String(classNames ?? "").split(/\s+/).filter(Boolean);
     const resolvedBarIndices = /* @__PURE__ */ new Set();
@@ -434,6 +456,7 @@
     }
     return resolvedBarIndices.size === 1 ? [...resolvedBarIndices][0] : null;
   }
+  __name(resolveManuscriptBarIndexForBeatGroup, "resolveManuscriptBarIndexForBeatGroup");
 
   // native-macos/Resources/Player/practice-runtime-entry.ts
   var scope = globalThis;

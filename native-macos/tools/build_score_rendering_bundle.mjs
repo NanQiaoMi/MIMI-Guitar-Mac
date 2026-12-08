@@ -35,12 +35,15 @@ const result = await esbuild.build({
   plugins: [{
     name: 'local-ar-text',
     setup(build) {
-      build.onResolve({ filter: /ar\.es\.js\?raw$/ }, args => ({
-        path: path.resolve(args.resolveDir, args.path.slice(0, -4)),
-        namespace: 'raw-text',
-      }));
+      build.onResolve({ filter: /ar\.es\.js\?raw$/ }, args => {
+        const resolved = path.resolve(args.resolveDir, args.path.slice(0, -4));
+        return {
+          path: path.relative(root, resolved).split(path.sep).join('/'),
+          namespace: 'raw-text',
+        };
+      });
       build.onLoad({ filter: /.*/, namespace: 'raw-text' }, args => ({
-        contents: `export default ${JSON.stringify(fs.readFileSync(args.path, 'utf8'))};`,
+        contents: `export default ${JSON.stringify(fs.readFileSync(path.resolve(root, args.path), 'utf8'))};`,
         loader: 'js',
       }));
     },
