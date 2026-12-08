@@ -1,5 +1,28 @@
 import { readdir, stat } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { constantTimeTokenEqual } from './observability.ts';
+
+export function extractReadinessToken(request: Request): string | null {
+  const auth = request.headers.get('authorization');
+  if (auth) {
+    const match = auth.match(/^Bearer\s+(.+)$/i);
+    const bearer = match?.[1]?.trim();
+    if (bearer) return bearer;
+  }
+  const headerToken = request.headers.get('x-readiness-token')?.trim();
+  return headerToken || null;
+}
+
+export function isReadinessAuthorized(
+  request: Request,
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  const expected = env.READINESS_TOKEN?.trim();
+  if (!expected) return true;
+  const provided = extractReadinessToken(request);
+  if (!provided) return false;
+  return constantTimeTokenEqual(provided, expected);
+}
 
 export const REQUIRED_PRISMA_MIGRATIONS = [
   '20260812171354_init',
