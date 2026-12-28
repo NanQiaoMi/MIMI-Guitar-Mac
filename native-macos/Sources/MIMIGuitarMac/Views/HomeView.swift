@@ -4,7 +4,6 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @State private var heroIsVisible = false
-    @State private var didSelectInitialHero = false
     @State private var featuredLoadFailed = false
 
     private var currentMasterpiece: SourceMasterpiece? {
@@ -45,10 +44,7 @@ struct HomeView: View {
             if model.homeMasterpieces.isEmpty && model.catalogCount > 0 { featuredLoadFailed = true }
         }
         .onAppear {
-            if !didSelectInitialHero {
-                model.heroIndex = Int.random(in: 0..<HomeMasterpieceData.rows.count)
-                didSelectInitialHero = true
-            }
+            model.pickInitialHeroIfNeeded(count: HomeMasterpieceData.rows.count)
             heroIsVisible = true
         }
         .onDisappear {
