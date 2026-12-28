@@ -4,6 +4,10 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var model: AppModel?
 
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        PerfProbe.shared.applicationDidFinishLaunching()
+    }
+
     func application(_ sender: NSApplication, openFiles filenames: [String]) {
         guard let first = filenames.first else { return }
         let url = URL(fileURLWithPath: first)
@@ -40,6 +44,7 @@ struct MIMIGuitarMacApp: App {
                     appDelegate.model = model
                     MIMIFontRegistry.registerBundledFonts()
                     model.bootstrap()
+                    PerfProbe.shared.start(model: model)
                 }
         }
         .defaultSize(width: 1320, height: 820)
