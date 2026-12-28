@@ -7,16 +7,19 @@ SDK_DEFAULT="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
 MINIMUM_MACOS="13.0"
 ARCH_MODE="universal"
 BUILD_JOBS="${MIMI_MAC_BUILD_JOBS:-4}"
+OUTPUT_DIR=""
 
 usage() {
   cat <<'EOF'
-Usage: native-macos/tools/verify_macos_compile.sh [--arch x86_64|arm64|universal]
+Usage: native-macos/tools/verify_macos_compile.sh [--arch x86_64|arm64|universal] [--output DIR]
 
 Verify that MIMICore and MIMIGuitarMac Swift sources compile and link cleanly
 with swiftc without requiring unbundled offline catalog.sqlite or public/storage.
 
 Options:
   --arch <arch>  Target architecture: x86_64, arm64, or universal (default: universal).
+  --output <dir> Also copy each linked executable to <dir>/<arch>/MIMIGuitarMac
+                 (used by tools/perf/run_perf_baseline.sh). Compiler flags are unchanged.
   --help, -h     Show this help.
 
 Environment:
@@ -39,6 +42,18 @@ while (($# > 0)); do
       ;;
     --arch=*)
       ARCH_MODE="${1#*=}"
+      ;;
+    --output)
+      if (($# < 2)); then
+        printf 'Missing value for --output\n' >&2
+        usage >&2
+        exit 2
+      fi
+      OUTPUT_DIR="$2"
+      shift
+      ;;
+    --output=*)
+      OUTPUT_DIR="${1#*=}"
       ;;
     --help|-h)
       usage
@@ -155,6 +170,10 @@ for ARCH in "${ARCHES[@]}"; do
     -o "$ARCH_DIR/MIMIGuitarMac"
 
   file "$ARCH_DIR/libMIMICore.a" "$ARCH_DIR/MIMIGuitarMac"
+  if [[ -n "$OUTPUT_DIR" ]]; then
+    mkdir -p "$OUTPUT_DIR/$ARCH"
+    cp "$ARCH_DIR/MIMIGuitarMac" "$OUTPUT_DIR/$ARCH/MIMIGuitarMac"
+  fi
 done
 
 printf 'Compile verification passed for: %s\n' "${ARCHES[*]}"

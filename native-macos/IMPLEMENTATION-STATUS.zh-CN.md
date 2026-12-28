@@ -10,6 +10,12 @@
 - **已验证**：x86_64 合成曲库 `route-cycle` 三轮中位数，同一次会话内修复前后对照：首页 CPU 3.94 → 3.07 秒，最长卡顿 1375 → 963 ms，超 100 ms 次数 3 → 2，模型变更通知 57 → 51；整轮 CPU 10.0 → 9.3 秒。`verify_macos_compile.sh --arch universal` 双架构通过。
 - **未验证**：完整离线曲库实机观感、Apple Silicon 真机。其他页面切换的卡顿（曲库、个人曲库）不在本次范围内；单次最长卡顿在不同轮之间波动较大。
 
+## 未发布：性能测量基线（2026-12-05）
+
+- **实现**：新增 `tools/perf/run_perf_baseline.sh`（编译、组装独立的 `MIMI Perf.app`、逐轮隔离启动、汇总中位数）、`tools/perf/generate_synthetic_catalog.py`（16,233 首确定性合成曲库）、`tools/perf/summarize_perf.py`（汇总与前后对比）和应用内 `PerfProbe`（仅在设置 `MIMI_PERF_OUTPUT` 时启用）。`verify_macos_compile.sh` 新增 `--output`。用法与指标含义见 `PERF-BASELINE.zh-CN.md`。
+- **已验证**：x86_64 本机完整跑通 3 场景 × 3 轮，9 轮全部有效。基线：启动完成约 2.3 秒；首页静置几乎零开销；搜索输入每字主线程卡顿约 100–120 ms；循环切页 12 秒用掉约 8.8 秒 CPU，每轮出现 1.5 秒以上的卡死。
+- **未验证**：Apple Silicon 真机、真实离线曲库（含封面与播放）下的数字；WebKit 子进程与 GPU 开销不在统计范围内。
+
 ## 未发布：冷启动「流光丝带」开场动画（2026-12-02）
 
 - **实现**：新增 `Sources/MIMIGuitarMac/Views/Launch/LaunchOverlayView.swift`。五条 Logo 配色丝带从两侧汇聚，推进只由 `AppModel.bootstrap()` 的 6 个真实步骤驱动（新增 `bootstrapCompletedSteps` / `bootstrapFailedStep` / `bootstrapStepNames`）；全部完成后 Logo 去模糊浮现、扫光、字标逐字出现，再淡出到首页。常规速度全程约 2 秒。
