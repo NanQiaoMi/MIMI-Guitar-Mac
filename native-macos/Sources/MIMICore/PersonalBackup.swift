@@ -192,24 +192,32 @@ public enum PersonalBackupError: Error, LocalizedError, Sendable {
     }
 }
 
-func canonicalPersonalJSON(_ value: Any) -> String {
+func canonicalPersonalJSON(_ value: Any) throws -> String {
     // The web contract hashes JSON.parse(...) output using ECMAScript
     // JSON.stringify semantics. Run that same operation here so NSNumber
     // representations such as 1.0, exponent boundaries and negative zero do
     // not drift from JavaScript's Number serialization.
     let encoded: Data
     do { encoded = try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed, .withoutEscapingSlashes]) }
-    catch { preconditionFailure("Canonical JSON input is not a JSON value: \(error)") }
-    guard let json = String(data: encoded, encoding: .utf8) else { preconditionFailure("JSONSerialization returned invalid UTF-8") }
+    catch { throw PersonalBackupError.invalid("备份资料无法规范化为 JSON：\(error.localizedDescription)") }
+    guard let json = String(data: encoded, encoding: .utf8) else {
+        throw PersonalBackupError.invalid("备份 JSON 规范化结果不是有效的 UTF-8 编码。")
+    }
     let context: JSContext
     if let cached = Thread.current.threadDictionary[personalCanonicalContextKey] as? JSContext {
         context = cached
     } else {
-        guard let created = JSContext() else { preconditionFailure("Could not prepare the JavaScriptCore canonical JSON context") }
+        guard let created = JSContext() else {
+            throw PersonalBackupError.invalid("无法初始化备份 JSON 规范化引擎。")
+        }
         context = created
         Thread.current.threadDictionary[personalCanonicalContextKey] = created
     }
+    context.exception = nil
     context.setObject(json as NSString, forKeyedSubscript: "__mimiCanonicalInput" as NSString)
+    defer {
+        context.setObject(nil, forKeyedSubscript: "__mimiCanonicalInput" as NSString)
+    }
     let script = """
     (function canonicalJson(value) {
       if (value === undefined) return 'null';
@@ -220,8 +228,14 @@ func canonicalPersonalJSON(_ value: Any) -> String {
       }).join(',') + '}';
     })(JSON.parse(__mimiCanonicalInput))
     """
-    guard let result = context.evaluateScript(script), !result.isUndefined, let canonical = result.toString() else {
-        preconditionFailure("JavaScriptCore failed to canonicalize a validated JSON value")
+    let result = context.evaluateScript(script)
+    if let exception = context.exception {
+        let detail = exception.toString() ?? "未知脚本异常"
+        context.exception = nil
+        throw PersonalBackupError.invalid("备份 JSON 规范化失败：\(detail)")
+    }
+    guard let result, !result.isUndefined, !result.isNull, let canonical = result.toString() else {
+        throw PersonalBackupError.invalid("备份 JSON 规范化引擎未返回有效文本。")
     }
     return canonical
 }
@@ -233,8 +247,8 @@ func personalJSONObject<T: Encodable>(_ value: T) throws -> Any {
     return try JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
 }
 
-func personalCanonicalData(_ value: Any) -> Data {
-    Data(canonicalPersonalJSON(value).utf8)
+func personalCanonicalData(_ value: Any) throws -> Data {
+    Data(try canonicalPersonalJSON(value).utf8)
 }
 
 func backupDataCounts(_ data: PersonalData, assetCount: Int) -> [String: Int] {
@@ -275,7 +289,7 @@ func mergePersonalBackupData(current: PersonalData, incomingData: PersonalData) 
     for candidate in incoming.originals {
         guard let old = originals[candidate.id] else { originals[candidate.id] = candidate; originalOrder.append(candidate.id); continue }
         if old.assetId != candidate.assetId {
-            let reusable = reusableConflictID(sourceID: candidate.id, candidate: candidate, existing: Array(originals.values), marker: "backup")
+            let reusable = try reusableConflictID(sourceID: candidate.id, candidate: candidate, existing: Array(originals.values), marker: "backup")
             let id: String
             if let reusable { id = reusable }
             else { id = conflictID(sourceID: candidate.id, serialized: try canonicalValue(candidate), existing: Set(originals.keys), marker: "backup") }
@@ -303,7 +317,7 @@ func mergePersonalBackupData(current: PersonalData, incomingData: PersonalData) 
         let candidate = incoming.projects[index]
         guard let old = projects[candidate.id] else { projects[candidate.id] = candidate; projectOrder.append(candidate.id); continue }
         if try canonicalValue(old) != canonicalValue(candidate) {
-            let reusable = reusableConflictID(sourceID: candidate.id, candidate: candidate, existing: Array(projects.values), marker: "backup")
+            let reusable = try reusableConflictID(sourceID: candidate.id, candidate: candidate, existing: Array(projects.values), marker: "backup")
             let id: String
             if let reusable { id = reusable }
             else { id = conflictID(sourceID: candidate.id, serialized: try canonicalValue(candidate), existing: Set(projects.keys), marker: "backup") }
@@ -328,7 +342,7 @@ func mergePersonalBackupData(current: PersonalData, incomingData: PersonalData) 
         var candidate = incoming.scores[index]
         let sourceID = candidate.id
         if let old = scores[sourceID], old.revision != candidate.revision {
-            let id = stableScoreConflictID(sourceID: sourceID, scoreRevision: candidate.revision, existing: scores)
+            let id = try stableScoreConflictID(sourceID: sourceID, scoreRevision: candidate.revision, existing: scores)
             scoreIDMap[sourceID] = id
             candidate.id = id
             incoming.scores[index] = candidate
@@ -354,7 +368,7 @@ func mergePersonalBackupData(current: PersonalData, incomingData: PersonalData) 
     let practiceItems = keyedMerge(current.practiceItems, incoming.practiceItems, key: { $0.scoreId }, timestamp: { $0.updatedAt })
     let resumes = keyedMerge(current.resumes, incoming.resumes, key: { $0.scoreId }, timestamp: { $0.updatedAt })
     let sessions = try mergeSessions(current.sessions, incoming.sessions)
-    let fragments = mergePracticeFragments(current.practiceFragments, incoming.practiceFragments, scoreIDMap: scoreIDMap)
+    let fragments = try mergePracticeFragments(current.practiceFragments, incoming.practiceFragments, scoreIDMap: scoreIDMap)
     var history = Dictionary<String, PersonalHistoryEntry>()
     var historyOrder: [String] = []
     for entry in current.history + incoming.history {
@@ -416,32 +430,32 @@ private func mergeSessions(_ current: [PracticeSession], _ incoming: [PracticeSe
     return order.compactMap { result[$0] }
 }
 
-private func mergePracticeFragments(_ current: [PracticeFragment], _ incoming: [PracticeFragment], scoreIDMap: [String: String]) -> [PracticeFragment] {
+private func mergePracticeFragments(_ current: [PracticeFragment], _ incoming: [PracticeFragment], scoreIDMap: [String: String]) throws -> [PracticeFragment] {
     var result = Dictionary(uniqueKeysWithValues: current.map { ($0.id, $0) })
     for sourceCandidate in incoming {
         var candidate = sourceCandidate
         let originalScoreID = candidate.scoreId
         candidate.scoreId = scoreIDMap[originalScoreID] ?? originalScoreID
         if let source = result[candidate.id], source.scoreId == originalScoreID, source.scoreRevision == candidate.scoreRevision {
-            guard practiceFragmentCandidateWins(candidate, over: source) else { continue }
+            guard try practiceFragmentCandidateWins(candidate, over: source) else { continue }
             if candidate.scoreId == originalScoreID { result[candidate.id] = candidate }
             else {
-                let id = stablePracticeFragmentConflictID(sourceID: candidate.id, scoreID: candidate.scoreId, scoreRevision: candidate.scoreRevision, existing: result)
+                let id = try stablePracticeFragmentConflictID(sourceID: candidate.id, scoreID: candidate.scoreId, scoreRevision: candidate.scoreRevision, existing: result)
                 candidate.id = id
                 if let branch = result[id], branch.scoreId == candidate.scoreId, branch.scoreRevision == candidate.scoreRevision {
-                    if practiceFragmentCandidateWins(candidate, over: branch) { result[id] = candidate }
+                    if try practiceFragmentCandidateWins(candidate, over: branch) { result[id] = candidate }
                 } else { result[id] = candidate }
             }
             continue
         }
         if let old = result[candidate.id] {
             if old.scoreId == candidate.scoreId && old.scoreRevision == candidate.scoreRevision {
-                if practiceFragmentCandidateWins(candidate, over: old) { result[candidate.id] = candidate }
+                if try practiceFragmentCandidateWins(candidate, over: old) { result[candidate.id] = candidate }
             } else {
-                let id = stablePracticeFragmentConflictID(sourceID: candidate.id, scoreID: candidate.scoreId, scoreRevision: candidate.scoreRevision, existing: result)
+                let id = try stablePracticeFragmentConflictID(sourceID: candidate.id, scoreID: candidate.scoreId, scoreRevision: candidate.scoreRevision, existing: result)
                 candidate.id = id
                 if let branch = result[id], branch.scoreId == candidate.scoreId, branch.scoreRevision == candidate.scoreRevision {
-                    if practiceFragmentCandidateWins(candidate, over: branch) { result[id] = candidate }
+                    if try practiceFragmentCandidateWins(candidate, over: branch) { result[id] = candidate }
                 } else { result[id] = candidate }
             }
         } else { result[candidate.id] = candidate }
@@ -449,10 +463,10 @@ private func mergePracticeFragments(_ current: [PracticeFragment], _ incoming: [
     return result.values.sorted { $0.id < $1.id }
 }
 
-private func practiceFragmentCandidateWins(_ candidate: PracticeFragment, over old: PracticeFragment) -> Bool {
+private func practiceFragmentCandidateWins(_ candidate: PracticeFragment, over old: PracticeFragment) throws -> Bool {
     if candidate.updatedAt != old.updatedAt { return candidate.updatedAt > old.updatedAt }
     if (candidate.deletedAt != nil) != (old.deletedAt != nil) { return candidate.deletedAt != nil }
-    return ((try? canonicalValue(candidate)) ?? "") >= ((try? canonicalValue(old)) ?? "")
+    return try canonicalValue(candidate) >= canonicalValue(old)
 }
 
 private func keyedMerge<T>(_ old: [T], _ new: [T], key: (T) -> String, timestamp: (T) -> Double) -> [T] {
@@ -472,13 +486,13 @@ private func keyedMerge<T>(_ old: [T], _ new: [T], key: (T) -> String, timestamp
     return order.compactMap { result[$0] }
 }
 
-private func reusableConflictID<T: Encodable & Identifiable>(sourceID: String, candidate: T, existing: [T], marker: String) -> String? where T.ID == String {
-    guard let serialized = try? canonicalValue(candidate) else { return nil }
+private func reusableConflictID<T: Encodable & Identifiable>(sourceID: String, candidate: T, existing: [T], marker: String) throws -> String? where T.ID == String {
+    let serialized = try canonicalValue(candidate)
     let base = conflictID(sourceID: sourceID, serialized: serialized, existing: [], marker: marker)
     for item in existing where item.id == base || item.id.hasPrefix(base + "-") {
         guard let restored = try? personalJSONObject(item), var object = restored as? [String: Any] else { continue }
         object["id"] = sourceID
-        if canonicalPersonalJSON(object) == serialized { return item.id }
+        if try canonicalPersonalJSON(object) == serialized { return item.id }
     }
     return nil
 }
@@ -504,8 +518,8 @@ private func stableIdentityHash(_ value: String) -> String {
     }.joined()
 }
 
-private func stableScoreConflictID(sourceID: String, scoreRevision: String, existing: [String: PersonalScore]) -> String {
-    let identity = canonicalPersonalJSON(["sourceId": sourceID, "scoreRevision": scoreRevision])
+private func stableScoreConflictID(sourceID: String, scoreRevision: String, existing: [String: PersonalScore]) throws -> String {
+    let identity = try canonicalPersonalJSON(["sourceId": sourceID, "scoreRevision": scoreRevision])
     let root = "\(sourceID)~backup-\(stableIdentityHash(identity))"
     var candidate = root
     var serial = 2
@@ -513,8 +527,8 @@ private func stableScoreConflictID(sourceID: String, scoreRevision: String, exis
     return candidate
 }
 
-private func stablePracticeFragmentConflictID(sourceID: String, scoreID: String, scoreRevision: String, existing: [String: PracticeFragment]) -> String {
-    let identity = canonicalPersonalJSON(["scoreId": scoreID, "scoreRevision": scoreRevision])
+private func stablePracticeFragmentConflictID(sourceID: String, scoreID: String, scoreRevision: String, existing: [String: PracticeFragment]) throws -> String {
+    let identity = try canonicalPersonalJSON(["scoreId": scoreID, "scoreRevision": scoreRevision])
     let root = "\(sourceID)~backup-\(stableIdentityHash(identity))"
     var candidate = root
     var serial = 2
@@ -527,5 +541,5 @@ private func stablePracticeFragmentConflictID(sourceID: String, scoreID: String,
 }
 
 private func canonicalValue<T: Encodable>(_ value: T) throws -> String {
-    canonicalPersonalJSON(try personalJSONObject(value))
+    try canonicalPersonalJSON(try personalJSONObject(value))
 }

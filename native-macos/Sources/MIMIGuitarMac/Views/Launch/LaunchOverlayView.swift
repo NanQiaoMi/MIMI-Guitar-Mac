@@ -68,18 +68,38 @@ struct LaunchOverlayView: View {
             VStack(spacing: 12) {
                 Spacer()
                 if isFailed {
-                    HStack(spacing: 10) {
-                        Button("重新加载") { retry() }
-                            .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.terracotta, filled: false))
-                        Button("仍然进入") { finish() }
-                            .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.mutedInk, filled: false))
+                    if model.isBootstrapCorruptedPersonalDatabase {
+                        VStack(spacing: 8) {
+                            HStack(spacing: 10) {
+                                Button("隔离损坏库并使用新库启动") { recoverCorruptedDatabase() }
+                                    .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.terracotta, filled: false))
+                                    .disabled(model.isRecoveringPersonalDatabase)
+                                Button("打开数据目录") { model.revealPersonalDataDirectory() }
+                                    .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.darkGold, filled: false))
+                            }
+                            HStack(spacing: 10) {
+                                Button("重试") { retry() }
+                                    .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.mutedInk, filled: false))
+                                    .disabled(model.isRecoveringPersonalDatabase)
+                                Button("仍然进入") { finish() }
+                                    .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.mutedInk, filled: false))
+                                    .disabled(model.isRecoveringPersonalDatabase)
+                            }
+                        }
+                    } else {
+                        HStack(spacing: 10) {
+                            Button("重新加载") { retry() }
+                                .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.terracotta, filled: false))
+                            Button("仍然进入") { finish() }
+                                .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.mutedInk, filled: false))
+                        }
                     }
                 }
                 Text(statusText)
                     .font(MIMITheme.bodyFont(size: 13))
                     .foregroundStyle(isFailed ? MIMITheme.terracotta : MIMITheme.mutedInk)
                     .multilineTextAlignment(.center)
-                    .lineLimit(3)
+                    .lineLimit(isFailed ? 4 : 3)
                     .monospacedDigit()
                     .frame(minHeight: 20)
                     .padding(.horizontal, 40)
@@ -176,6 +196,9 @@ struct LaunchOverlayView: View {
 
     private var statusText: String {
         let names = AppModel.bootstrapStepNames
+        if model.isRecoveringPersonalDatabase {
+            return "正在隔离损坏的个人资料库并使用新库重新启动…"
+        }
         if isFailed {
             let index = min(max(model.bootstrapFailedStep ?? 0, 0), names.count - 1)
             return "\(names[index])失败：\(model.bootstrapMessage ?? "")"
@@ -257,6 +280,13 @@ struct LaunchOverlayView: View {
         showSlowHint = false
         didScheduleReveal = false
         model.retryBootstrap()
+        scheduleSlowHint()
+    }
+
+    private func recoverCorruptedDatabase() {
+        showSlowHint = false
+        didScheduleReveal = false
+        model.quarantineCorruptedPersonalDatabaseAndRetry()
         scheduleSlowHint()
     }
 

@@ -29,6 +29,7 @@ public enum PersonalBackupLimits {
 
 public enum PersonalStoreError: Error, LocalizedError, Sendable {
     case storage(String)
+    case corruptedDatabase(path: String, reason: String)
     case revisionConflict(expected: Int, actual: Int)
     case recordConflict(String)
     case validation(String)
@@ -38,6 +39,7 @@ public enum PersonalStoreError: Error, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .storage(let detail): return "保存本地个人资料失败：\(detail)"
+        case .corruptedDatabase(_, let reason): return "本地个人资料库已损坏（\(reason)）；可打开数据目录备份，或隔离损坏库后使用新库启动。"
         case .revisionConflict(let expected, let actual): return "个人资料已更新（预期 revision \(expected)，当前为 \(actual)）；请重新读取后再保存。"
         case .recordConflict(let detail): return detail
         case .validation(let detail): return detail
@@ -47,8 +49,28 @@ public enum PersonalStoreError: Error, LocalizedError, Sendable {
     }
 }
 
+public struct PersonalDatabaseQuarantineResult: Sendable {
+    public let store: PersonalStore
+    public let quarantinedDatabaseURL: URL?
+    public let quarantinedFiles: [URL]
+
+    public init(store: PersonalStore, quarantinedDatabaseURL: URL?, quarantinedFiles: [URL]) {
+        self.store = store
+        self.quarantinedDatabaseURL = quarantinedDatabaseURL
+        self.quarantinedFiles = quarantinedFiles
+    }
+}
+
 /// User-owned data is stored in a separate writable database from the bundled catalog.
 public actor PersonalStore {
+    public static let databaseFileName = "personal.sqlite"
+
+    public static func databaseURL(in directory: URL) -> URL {
+        directory.appendingPathComponent(databaseFileName, isDirectory: false)
+    }
+
+    public nonisolated let databaseURL: URL
+    private let databasePath: String
     private var database: OpaquePointer?
 
     /// `directory` is the app's Application Support directory, not the catalog directory.
@@ -59,25 +81,94 @@ public actor PersonalStore {
             throw PersonalStoreError.storage(error.localizedDescription)
         }
 
-        let databaseURL = directory.appendingPathComponent("personal.sqlite", isDirectory: false)
+        let databaseURL = Self.databaseURL(in: directory)
+        let databasePath = databaseURL.path
+        self.databaseURL = databaseURL
+        self.databasePath = databasePath
+
         var opened: OpaquePointer?
-        let result = sqlite3_open_v2(databaseURL.path, &opened, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil)
+        let result = sqlite3_open_v2(databasePath, &opened, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil)
         guard result == SQLITE_OK, let opened else {
             let detail = opened.map { String(cString: sqlite3_errmsg($0)) } ?? "SQLite returned code \(result)"
             if let opened { sqlite3_close(opened) }
+            if Self.isCorruptionResultCode(result) {
+                throw PersonalStoreError.corruptedDatabase(path: databasePath, reason: detail)
+            }
             throw PersonalStoreError.storage(detail)
         }
         database = opened
         sqlite3_busy_timeout(opened, 2_000)
         do {
-            try Self.initializeSchema(database: opened)
-            try Self.migrateLegacyCollections(database: opened)
-            try Self.migrateCatalogScoreIDs(database: opened)
+            try Self.verifyDatabaseIntegrity(database: opened, path: databasePath)
+            try Self.initializeSchema(database: opened, path: databasePath)
+            try Self.migrateLegacyCollections(database: opened, path: databasePath)
+            try Self.migrateCatalogScoreIDs(database: opened, path: databasePath)
         } catch {
             sqlite3_close(opened)
             database = nil
             throw error
         }
+    }
+
+    /// Moves a corrupted `personal.sqlite` (and any `-wal`, `-shm`, or `-journal` sidecars)
+    /// to a timestamped quarantine path in the same directory without deleting or overwriting
+    /// existing files, then initializes and returns a fresh clean database.
+    @discardableResult
+    public static func quarantineAndResetDatabase(
+        at url: URL,
+        now: Date = Date()
+    ) throws -> PersonalDatabaseQuarantineResult {
+        let fm = FileManager.default
+        let isDatabaseFile = url.pathExtension.lowercased() == "sqlite"
+        let directory = isDatabaseFile ? url.deletingLastPathComponent() : url
+        let databaseURL = isDatabaseFile ? url : Self.databaseURL(in: directory)
+
+        do {
+            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        } catch {
+            throw PersonalStoreError.storage(error.localizedDescription)
+        }
+
+        let baseName = databaseURL.deletingPathExtension().lastPathComponent
+        let fileExtension = databaseURL.pathExtension.isEmpty ? "sqlite" : databaseURL.pathExtension
+        let timestamp = Self.quarantineTimestamp(from: now)
+        let sidecarSuffixes = ["", "-wal", "-shm", "-journal"]
+
+        var candidateBaseURL = directory.appendingPathComponent("\(baseName).corrupt-\(timestamp).\(fileExtension)", isDirectory: false)
+        var counter = 2
+        while sidecarSuffixes.contains(where: { fm.fileExists(atPath: candidateBaseURL.path + $0) }) {
+            candidateBaseURL = directory.appendingPathComponent("\(baseName).corrupt-\(timestamp)-\(counter).\(fileExtension)", isDirectory: false)
+            counter += 1
+        }
+
+        var movedPairs: [(source: URL, destination: URL)] = []
+        var quarantinedMainURL: URL?
+        do {
+            for suffix in sidecarSuffixes {
+                let source = suffix.isEmpty ? databaseURL : URL(fileURLWithPath: databaseURL.path + suffix)
+                guard fm.fileExists(atPath: source.path) else { continue }
+                let destination = suffix.isEmpty ? candidateBaseURL : URL(fileURLWithPath: candidateBaseURL.path + suffix)
+                guard !fm.fileExists(atPath: destination.path) else {
+                    throw PersonalStoreError.storage("目标隔离路径已存在：\(destination.lastPathComponent)")
+                }
+                try fm.moveItem(at: source, to: destination)
+                movedPairs.append((source: source, destination: destination))
+                if suffix.isEmpty { quarantinedMainURL = destination }
+            }
+        } catch {
+            for pair in movedPairs.reversed() {
+                try? fm.moveItem(at: pair.destination, to: pair.source)
+            }
+            if let storeError = error as? PersonalStoreError { throw storeError }
+            throw PersonalStoreError.storage("隔离损坏数据库失败：\(error.localizedDescription)")
+        }
+
+        let freshStore = try PersonalStore(directory: directory)
+        return PersonalDatabaseQuarantineResult(
+            store: freshStore,
+            quarantinedDatabaseURL: quarantinedMainURL,
+            quarantinedFiles: movedPairs.map(\.destination)
+        )
     }
 
     deinit {
@@ -87,7 +178,7 @@ public actor PersonalStore {
     /// Returns a normalized schema-2 snapshot. Schema-1 rows are upgraded in memory.
     public func snapshot() throws -> PersonalData {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
-        return try Self.readSnapshot(database: database).currentSchema
+        return try Self.readSnapshot(database: database, path: databasePath).currentSchema
     }
 
     /// Atomically replaces the personal snapshot and stages content-addressed assets.
@@ -97,13 +188,25 @@ public actor PersonalStore {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
         let preparedAssets = try Self.prepareAssets(assets)
         let expected = expectedRevision ?? data.revision
-        return try Self.withTransaction(database: database) { database in
-            let current = try Self.readSnapshot(database: database)
+        return try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
             guard current.revision == expected else {
                 throw PersonalStoreError.revisionConflict(expected: expected, actual: current.revision)
             }
             var proposed = data.currentSchema
-            return try Self.commitSnapshot(database: database, current: current, proposed: &proposed, incomingAssets: preparedAssets, removeStageSession: nil)
+            return try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &proposed, incomingAssets: preparedAssets, removeStageSession: nil)
+        }
+    }
+
+    /// Removes rows from `assets` and `asset_metadata` that are no longer referenced
+    /// by the active personal snapshot. Returns the number of pruned asset IDs.
+    @discardableResult
+    public func pruneUnreferencedAssets() throws -> Int {
+        guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
+        return try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
+            let keep = Self.protectedAssetIDsForGC(current)
+            return try Self.pruneUnreferencedAssets(database: database, keeping: keep, path: databasePath)
         }
     }
 
@@ -112,7 +215,7 @@ public actor PersonalStore {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
         let normalized = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalized.isEmpty else { return nil }
-        return try Self.readAsset(database: database, id: normalized)
+        return try Self.readAsset(database: database, id: normalized, path: databasePath)
     }
 
     /// Returns the stored size and MIME type for the requested IDs that exist.
@@ -121,7 +224,7 @@ public actor PersonalStore {
         var seen = Set<String>()
         var result: [PersonalAssetMetadata] = []
         for id in ids where seen.insert(id).inserted {
-            if let metadata = try Self.readAssetMetadata(database: database, id: id) { result.append(metadata) }
+            if let metadata = try Self.readAssetMetadata(database: database, id: id, path: databasePath) { result.append(metadata) }
         }
         return result
     }
@@ -130,7 +233,7 @@ public actor PersonalStore {
     public func state() throws -> PersonalState {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
         var result = PersonalState()
-        let data = try Self.readSnapshot(database: database).currentSchema
+        let data = try Self.readSnapshot(database: database, path: databasePath).currentSchema
         result.favoriteIDs = Set(data.favorites.map(Self.legacyCatalogID))
         result.queueIDs = data.practiceItems.filter { $0.status != .archived }.sorted { $0.order == $1.order ? $0.scoreId < $1.scoreId : $0.order < $1.order }.map { Self.legacyCatalogID($0.scoreId) }
         result.recentIDs = Array(data.history.sorted { $0.time > $1.time }.prefix(500).map(\.id))
@@ -231,8 +334,8 @@ public actor PersonalStore {
         if let originalAsset { assetsByID[originalAsset.id] = originalAsset }
         if let practiceAsset { assetsByID[practiceAsset.id] = practiceAsset }
         let preparedAssets = try Self.prepareAssets(Array(assetsByID.values))
-        return try Self.withTransaction(database: database) { database in
-            let current = try Self.readSnapshot(database: database)
+        return try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
             var draft = current.currentSchema
             let existingProject = draft.projects.first(where: { $0.id == project.id })
             guard existingProject?.updatedAt == expectedUpdatedAt else {
@@ -289,7 +392,7 @@ public actor PersonalStore {
                     }
                 }
             }
-            return try Self.commitSnapshot(database: database, current: current, proposed: &draft, incomingAssets: preparedAssets, removeStageSession: nil)
+            return try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &draft, incomingAssets: preparedAssets, removeStageSession: nil)
         }
     }
 
@@ -297,8 +400,8 @@ public actor PersonalStore {
     @discardableResult
     public func joinPractice(_ score: PersonalScore, now: Double = Date().timeIntervalSince1970 * 1_000) throws -> PersonalData {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
-        return try Self.withTransaction(database: database) { database in
-            let current = try Self.readSnapshot(database: database)
+        return try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
             var draft = current.currentSchema
             if let scoreIndex = draft.scores.firstIndex(where: { $0.id == score.id }) {
                 var refreshed = score
@@ -327,7 +430,7 @@ public actor PersonalStore {
                 draft.practiceItems.append(PracticeItem(scoreId: score.id, status: .todo, note: "", order: Double(activeCount), updatedAt: now))
                 Self.normalizePracticeQueue(&draft.practiceItems)
             }
-            return try Self.commitSnapshot(database: database, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
+            return try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
         }
     }
 
@@ -336,8 +439,8 @@ public actor PersonalStore {
     @discardableResult
     public func preparePracticeScore(scoreID: String, catalogItem: CatalogItem? = nil, now: Double = Date().timeIntervalSince1970 * 1_000) throws -> PersonalData {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
-        return try Self.withTransaction(database: database) { database in
-            let current = try Self.readSnapshot(database: database)
+        return try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
             var draft = current.currentSchema
             let targetID: String
             if let catalogItem {
@@ -373,22 +476,67 @@ public actor PersonalStore {
                 draft.practiceItems.append(PracticeItem(scoreId: targetID, status: .practicing, note: "", order: Double(activeCount), updatedAt: now))
                 Self.normalizePracticeQueue(&draft.practiceItems)
             }
-            return try Self.commitSnapshot(database: database, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
+            return try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
         }
     }
 
-    /// Deletes an unlinked project only when its loaded project revision still matches.
+    /// Atomically deletes a private score, its practice records, any unreferenced original
+    /// records it owned, and unreferenced asset BLOBs in one SQLite transaction.
+    @discardableResult
+    public func deletePrivateScore(id: String, expectedRevision: Int? = nil) throws -> PersonalData {
+        guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
+        return try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
+            var draft = current.currentSchema
+            if let expectedRevision, draft.revision != expectedRevision {
+                throw PersonalStoreError.revisionConflict(expected: expectedRevision, actual: draft.revision)
+            }
+            guard let score = draft.scores.first(where: { $0.id == id }) else {
+                throw PersonalStoreError.recordConflict("个人曲谱已删除或不存在，请重新载入后再试。")
+            }
+            guard score.source == "private" else {
+                throw PersonalStoreError.validation("仅支持删除本机导入的个人曲谱。")
+            }
+            if let projectID = score.projectId, draft.projects.contains(where: { $0.id == projectID }) {
+                throw PersonalStoreError.recordConflict("这份曲谱与工坊工程关联。请在工坊中处理工程与谱件。")
+            }
+            draft.scores.removeAll { $0.id == id }
+            draft.practiceItems.removeAll { $0.scoreId == id }
+            draft.practiceFragments.removeAll { $0.scoreId == id }
+            draft.resumes.removeAll { $0.scoreId == id }
+            draft.sessions.removeAll { $0.scoreId == id }
+            draft.favorites.removeAll { $0 == id }
+            let candidateAssetIDs = Set([score.originalAssetId, score.assetId].compactMap { $0 })
+            Self.pruneOrphanOriginals(in: &draft, candidateOriginalIDs: [], candidateAssetIDs: candidateAssetIDs)
+            return try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
+        }
+    }
+
+    /// Deletes an unlinked project only when its loaded project revision still matches,
+    /// pruning any unreferenced original references and asset BLOBs in the same transaction.
     @discardableResult
     public func deleteProject(id: String, expectedUpdatedAt: Double? = nil, expectedRevision: Int? = nil) throws -> PersonalData {
-        var data = try snapshot()
-        if let expectedRevision, data.revision != expectedRevision { throw PersonalStoreError.revisionConflict(expected: expectedRevision, actual: data.revision) }
-        guard let project = data.projects.first(where: { $0.id == id }) else { throw PersonalStoreError.recordConflict("工坊工程已删除或不存在，请重新载入后再试。") }
-        if let expectedUpdatedAt, project.updatedAt != expectedUpdatedAt { throw PersonalStoreError.recordConflict("工坊工程已在其他页面更新，请重新载入后再试。") }
-        if data.scores.contains(where: { $0.projectId == id || ($0.source == "project" && $0.sourceId == id) }) {
-            throw PersonalStoreError.recordConflict("这份工程已保存为练习谱，当前不支持删除关联工程。练习谱和原件会继续保留。")
+        guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
+        return try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
+            var draft = current.currentSchema
+            if let expectedRevision, draft.revision != expectedRevision {
+                throw PersonalStoreError.revisionConflict(expected: expectedRevision, actual: draft.revision)
+            }
+            guard let project = draft.projects.first(where: { $0.id == id }) else {
+                throw PersonalStoreError.recordConflict("工坊工程已删除或不存在，请重新载入后再试。")
+            }
+            if let expectedUpdatedAt, project.updatedAt != expectedUpdatedAt {
+                throw PersonalStoreError.recordConflict("工坊工程已在其他页面更新，请重新载入后再试。")
+            }
+            if draft.scores.contains(where: { $0.projectId == id || ($0.source == "project" && $0.sourceId == id) }) {
+                throw PersonalStoreError.recordConflict("这份工程已保存为练习谱，当前不支持删除关联工程。练习谱和原件会继续保留。")
+            }
+            draft.projects.removeAll { $0.id == id }
+            let candidateOriginalIDs = Set([project.source?.id, "studio-original:\(project.id)"].compactMap { $0 })
+            Self.pruneOrphanOriginals(in: &draft, candidateOriginalIDs: candidateOriginalIDs, candidateAssetIDs: [])
+            return try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
         }
-        data.projects.removeAll { $0.id == id }
-        return try commit(data, expectedRevision: data.revision)
     }
 
     /// Saves an A/B fragment; an existing record requires an exact updatedAt token.
@@ -513,11 +661,11 @@ public actor PersonalStore {
     public func restore(_ incoming: PersonalData, assets: [PersonalAsset], expectedRevision: Int) throws -> PersonalData {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
         let preparedAssets = try Self.prepareAssets(assets)
-        return try Self.withTransaction(database: database) { database in
-            let current = try Self.readSnapshot(database: database)
+        return try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
             guard current.revision == expectedRevision else { throw PersonalStoreError.revisionConflict(expected: expectedRevision, actual: current.revision) }
             var merged = try mergePersonalBackupData(current: current, incomingData: incoming.currentSchema)
-            return try Self.commitSnapshot(database: database, current: current, proposed: &merged, incomingAssets: preparedAssets, removeStageSession: nil)
+            return try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &merged, incomingAssets: preparedAssets, removeStageSession: nil)
         }
     }
 
@@ -526,32 +674,32 @@ public actor PersonalStore {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
         guard !sessionID.isEmpty, sessionID.count <= 128 else { throw PersonalStoreError.validation("恢复暂存会话 ID 无效") }
         let prepared = try Self.prepareAssets([asset])[0]
-        try Self.withTransaction(database: database) { database in
-            if let existing = try Self.readStagedAsset(database: database, sessionID: sessionID, id: prepared.id) {
+        try Self.withTransaction(database: database, path: databasePath) { database in
+            if let existing = try Self.readStagedAsset(database: database, sessionID: sessionID, id: prepared.id, path: databasePath) {
                 guard existing == prepared else { throw PersonalStoreError.assetIntegrity("同一恢复会话中的附件发生冲突：\(prepared.id)") }
                 return
             }
             let createdAt = Int(Date().timeIntervalSince1970 * 1_000)
-            try Self.execute(database: database, sql: "INSERT INTO restore_staging(session_id, asset_id, mime_type, size, bytes, created_at_ms) VALUES(?, ?, ?, ?, ?, ?)", values: [.text(sessionID), .text(prepared.id), .text(prepared.mimeType), .integer(prepared.bytes.count), .blob(prepared.bytes), .integer(createdAt)])
+            try Self.execute(database: database, sql: "INSERT INTO restore_staging(session_id, asset_id, mime_type, size, bytes, created_at_ms) VALUES(?, ?, ?, ?, ?, ?)", values: [.text(sessionID), .text(prepared.id), .text(prepared.mimeType), .integer(prepared.bytes.count), .blob(prepared.bytes), .integer(createdAt)], path: databasePath)
         }
     }
 
     public func clearRestoreStage(sessionID: String) throws {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
-        try Self.execute(database: database, sql: "DELETE FROM restore_staging WHERE session_id = ?", values: [.text(sessionID)])
+        try Self.execute(database: database, sql: "DELETE FROM restore_staging WHERE session_id = ?", values: [.text(sessionID)], path: databasePath)
     }
 
     public func stagedAssetMetadata(sessionID: String) throws -> [PersonalAssetMetadata] {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
-        return try Self.readStagedMetadata(database: database, sessionID: sessionID)
+        return try Self.readStagedMetadata(database: database, sessionID: sessionID, path: databasePath)
     }
 
     /// CAS-commits v2 preview assets, state and temporary-stage cleanup in one SQLite transaction.
     @discardableResult
     public func restoreStaged(_ incoming: PersonalData, sessionID: String, expectedMetadata: [PersonalAssetMetadata], expectedRevision: Int) throws -> PersonalData {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
-        return try Self.withTransaction(database: database) { database in
-            let current = try Self.readSnapshot(database: database)
+        return try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
             guard current.revision == expectedRevision else { throw PersonalStoreError.revisionConflict(expected: expectedRevision, actual: current.revision) }
             guard expectedMetadata.count <= PersonalBackupLimits.maximumAssetCount else { throw PersonalStoreError.validation("恢复附件 metadata 超过 500 份") }
             var descriptors: [String: PersonalAssetMetadata] = [:]
@@ -559,29 +707,29 @@ public actor PersonalStore {
                 guard descriptors[metadata.id] == nil else { throw PersonalStoreError.validation("恢复附件 metadata 重复：\(metadata.id)") }
                 descriptors[metadata.id] = metadata
             }
-            let stagedMetadata = try Self.readStagedMetadata(database: database, sessionID: sessionID)
+            let stagedMetadata = try Self.readStagedMetadata(database: database, sessionID: sessionID, path: databasePath)
             guard stagedMetadata.allSatisfy({ descriptors[$0.id] != nil }) else { throw PersonalStoreError.validation("恢复暂存包含预览清单之外的附件") }
-            let existingIDs = Set(try Self.readIDs(database: database, sql: "SELECT id FROM assets ORDER BY id"))
+            let existingIDs = Set(try Self.readIDs(database: database, sql: "SELECT id FROM assets ORDER BY id", path: databasePath))
             for metadata in expectedMetadata {
                 guard PersonalDataValidator.isSHA256(metadata.id), metadata.size >= 0, metadata.size <= PersonalBackupLimits.maximumAssetBytes, Self.isValidMIMEType(metadata.mimeType) else { throw PersonalStoreError.validation("恢复附件 metadata 无效：\(metadata.id)") }
                 if existingIDs.contains(metadata.id) {
-                    guard let existing = try Self.readAsset(database: database, id: metadata.id),
+                    guard let existing = try Self.readAsset(database: database, id: metadata.id, path: databasePath),
                           existing.bytes.count == metadata.size,
                           Self.sha256(existing.bytes) == metadata.id else {
                         throw PersonalStoreError.assetIntegrity("本机已有附件 \(metadata.id) 与备份内容不一致；没有覆盖任何资料")
                     }
                 } else {
                     guard let stageMetadata = stagedMetadata.first(where: { $0.id == metadata.id }), stageMetadata.size == metadata.size, stageMetadata.mimeType == metadata.mimeType,
-                          let stage = try Self.readStagedAsset(database: database, sessionID: sessionID, id: metadata.id),
+                          let stage = try Self.readStagedAsset(database: database, sessionID: sessionID, id: metadata.id, path: databasePath),
                           stage.bytes.count == metadata.size, stage.mimeType == metadata.mimeType,
                           Self.sha256(stage.bytes) == metadata.id else {
                         throw PersonalStoreError.assetMissing(metadata.id)
                     }
-                    try Self.insertAsset(database: database, asset: stage)
+                    try Self.insertAsset(database: database, asset: stage, path: databasePath)
                 }
             }
             var merged = try mergePersonalBackupData(current: current, incomingData: incoming.currentSchema)
-            let result = try Self.commitSnapshot(database: database, current: current, proposed: &merged, incomingAssets: [], removeStageSession: sessionID)
+            let result = try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &merged, incomingAssets: [], removeStageSession: sessionID)
             return result
         }
     }
@@ -623,8 +771,8 @@ public actor PersonalStore {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
         let normalized = try rawCatalogID ? Self.validRawCatalogID(id) : Self.normalizedID(id)
         guard !normalized.isEmpty else { return }
-        try Self.withTransaction(database: database) { database in
-            let current = try Self.readSnapshot(database: database)
+        try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
             var draft = current.currentSchema
             let score = Self.ensureCatalogScore(id: normalized, metadata: metadata, in: &draft)
             let route = Self.catalogRoute(normalized)
@@ -632,18 +780,18 @@ public actor PersonalStore {
             draft.history.append(PersonalHistoryEntry(id: normalized, title: score.title, artist: score.artist, url: route, time: Date().timeIntervalSince1970 * 1_000, category: score.category))
             draft.history.sort { $0.time > $1.time }
             if draft.history.count > 500 { draft.history = Array(draft.history.prefix(500)) }
-            _ = try Self.commitSnapshot(database: database, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
+            _ = try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
         }
     }
 
     public func clearRecentHistory() throws {
         guard let database else { throw PersonalStoreError.storage("数据库连接已关闭") }
-        try Self.withTransaction(database: database) { database in
-            let current = try Self.readSnapshot(database: database)
+        try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
             var draft = current.currentSchema
             guard !draft.history.isEmpty else { return }
             draft.history.removeAll()
-            _ = try Self.commitSnapshot(database: database, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
+            _ = try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
         }
     }
 
@@ -652,8 +800,8 @@ public actor PersonalStore {
         let normalized = try rawCatalogID ? Self.validRawCatalogID(id) : Self.normalizedID(id)
         guard !normalized.isEmpty else { return }
         let catalogID = Self.catalogScoreID(rawID: normalized)
-        try Self.withTransaction(database: database) { database in
-            let current = try Self.readSnapshot(database: database)
+        try Self.withTransaction(database: database, path: databasePath) { database in
+            let current = try Self.readSnapshot(database: database, path: databasePath)
             var draft = current.currentSchema
             let score = Self.ensureCatalogScore(id: normalized, metadata: metadata, in: &draft)
             let now = Date().timeIntervalSince1970 * 1_000
@@ -677,14 +825,64 @@ public actor PersonalStore {
                 draft.practiceItems.append(PracticeItem(scoreId: score.id, status: .todo, note: "", order: Double(activeCount), updatedAt: now))
                 Self.normalizePracticeQueue(&draft.practiceItems)
             }
-            _ = try Self.commitSnapshot(database: database, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
+            _ = try Self.commitSnapshot(database: database, path: databasePath, current: current, proposed: &draft, incomingAssets: [], removeStageSession: nil)
         }
     }
 
-    private static func initializeSchema(database: OpaquePointer) throws {
-        let version = try scalarOptionalInt(database: database, sql: "PRAGMA user_version", values: []) ?? 0
+    private static func verifyDatabaseIntegrity(database: OpaquePointer, path: String) throws {
+        var statement: OpaquePointer?
+        let prepareResult = sqlite3_prepare_v2(database, "PRAGMA quick_check;", -1, &statement, nil)
+        guard prepareResult == SQLITE_OK, let statement else {
+            let detail = String(cString: sqlite3_errmsg(database))
+            if isCorruptionResultCode(prepareResult) || isCorruptionResultCode(sqlite3_errcode(database)) {
+                throw PersonalStoreError.corruptedDatabase(path: path, reason: detail)
+            }
+            throw PersonalStoreError.storage(detail)
+        }
+        defer { sqlite3_finalize(statement) }
+
+        var messages: [String] = []
+        while true {
+            let step = sqlite3_step(statement)
+            if step == SQLITE_DONE { break }
+            if step == SQLITE_ROW {
+                messages.append(columnText(statement, 0) ?? "")
+                continue
+            }
+            let detail = String(cString: sqlite3_errmsg(database))
+            if isCorruptionResultCode(step) || isCorruptionResultCode(sqlite3_errcode(database)) {
+                throw PersonalStoreError.corruptedDatabase(path: path, reason: detail)
+            }
+            throw PersonalStoreError.storage(detail)
+        }
+
+        if messages.count == 1, messages[0].lowercased() == "ok" {
+            return
+        }
+        let reason = messages.isEmpty
+            ? "PRAGMA quick_check 未返回 ok"
+            : messages.prefix(5).joined(separator: "; ")
+        throw PersonalStoreError.corruptedDatabase(path: path, reason: reason)
+    }
+
+    private static func isCorruptionResultCode(_ code: Int32) -> Bool {
+        let primary = code & 0xff
+        return primary == SQLITE_CORRUPT || primary == SQLITE_NOTADB || primary == SQLITE_FORMAT
+    }
+
+    private static func quarantineTimestamp(from date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return formatter.string(from: date)
+    }
+
+    private static func initializeSchema(database: OpaquePointer, path: String) throws {
+        let version = try scalarOptionalInt(database: database, sql: "PRAGMA user_version", values: [], path: path) ?? 0
         guard (0...2).contains(version) else { throw PersonalStoreError.storage("个人资料数据库版本 \(version) 不受此版本支持；当前支持版本为 2。") }
-        try execute(database: database, sql: "BEGIN IMMEDIATE")
+        try execute(database: database, sql: "BEGIN IMMEDIATE", path: path)
         do {
             try execute(database: database, sql: """
             CREATE TABLE IF NOT EXISTS favorites (id TEXT PRIMARY KEY NOT NULL, created_at INTEGER NOT NULL);
@@ -699,28 +897,28 @@ public actor PersonalStore {
             CREATE INDEX IF NOT EXISTS restore_staging_session_idx ON restore_staging(session_id);
             INSERT OR IGNORE INTO asset_metadata(id, size, mime_type) SELECT id, size, mime_type FROM assets;
             PRAGMA user_version = 2;
-            """)
-            let hasStageTimestamp = try tableHasColumn(database: database, table: "restore_staging", column: "created_at_ms")
+            """, path: path)
+            let hasStageTimestamp = try tableHasColumn(database: database, table: "restore_staging", column: "created_at_ms", path: path)
             if !hasStageTimestamp {
-                try execute(database: database, sql: "ALTER TABLE restore_staging ADD COLUMN created_at_ms INTEGER NOT NULL DEFAULT 0")
+                try execute(database: database, sql: "ALTER TABLE restore_staging ADD COLUMN created_at_ms INTEGER NOT NULL DEFAULT 0", path: path)
             }
             let now = Int(Date().timeIntervalSince1970 * 1_000)
             // Existing staging rows predate the timestamp column. Give them a
             // fresh grace period instead of deleting an active preview on upgrade.
-            try execute(database: database, sql: "UPDATE restore_staging SET created_at_ms = ? WHERE created_at_ms <= 0", values: [.integer(now)])
+            try execute(database: database, sql: "UPDATE restore_staging SET created_at_ms = ? WHERE created_at_ms <= 0", values: [.integer(now)], path: path)
             let expiredBefore = now - 7 * 24 * 60 * 60 * 1_000
-            try execute(database: database, sql: "DELETE FROM restore_staging WHERE created_at_ms < ?", values: [.integer(expiredBefore)])
-            try execute(database: database, sql: "COMMIT")
+            try execute(database: database, sql: "DELETE FROM restore_staging WHERE created_at_ms < ?", values: [.integer(expiredBefore)], path: path)
+            try execute(database: database, sql: "COMMIT", path: path)
         } catch {
-            try? execute(database: database, sql: "ROLLBACK")
+            try? execute(database: database, sql: "ROLLBACK", path: path)
             throw error
         }
-        try validateSchema(database: database)
-        try execute(database: database, sql: "PRAGMA journal_mode = WAL")
-        try execute(database: database, sql: "PRAGMA synchronous = FULL")
+        try validateSchema(database: database, path: path)
+        try execute(database: database, sql: "PRAGMA journal_mode = WAL", path: path)
+        try execute(database: database, sql: "PRAGMA synchronous = FULL", path: path)
     }
 
-    private static func validateSchema(database: OpaquePointer) throws {
+    private static func validateSchema(database: OpaquePointer, path: String) throws {
         for sql in [
             "SELECT id, created_at FROM favorites LIMIT 0",
             "SELECT id, position FROM queue LIMIT 0",
@@ -730,27 +928,27 @@ public actor PersonalStore {
             "SELECT id, size, mime_type FROM asset_metadata LIMIT 0",
             "SELECT session_id, asset_id, mime_type, size, bytes, created_at_ms FROM restore_staging LIMIT 0",
         ] {
-            let statement = try prepare(database: database, sql: sql)
+            let statement = try prepare(database: database, sql: sql, path: path)
             sqlite3_finalize(statement)
         }
     }
 
-    private static func tableHasColumn(database: OpaquePointer, table: String, column: String) throws -> Bool {
-        let statement = try prepare(database: database, sql: "PRAGMA table_info(\(table))")
+    private static func tableHasColumn(database: OpaquePointer, table: String, column: String, path: String) throws -> Bool {
+        let statement = try prepare(database: database, sql: "PRAGMA table_info(\(table))", path: path)
         defer { sqlite3_finalize(statement) }
         while true {
             let step = sqlite3_step(statement)
             if step == SQLITE_DONE { return false }
-            guard step == SQLITE_ROW, let name = sqlite3_column_text(statement, 1) else { throw sqliteError(database: database) }
+            guard step == SQLITE_ROW, let name = sqlite3_column_text(statement, 1) else { throw sqliteError(database: database, path: path) }
             if String(cString: name) == column { return true }
         }
     }
 
-    private static func migrateLegacyCollections(database: OpaquePointer) throws {
-        guard try scalarInt(database: database, sql: "SELECT COUNT(*) FROM personal_state WHERE key = 'current'", values: []) == 0 else { return }
-        let favoriteIDs = try readIDs(database: database, sql: "SELECT id FROM favorites ORDER BY id")
-        let queueIDs = try readIDs(database: database, sql: "SELECT id FROM queue ORDER BY position ASC, id ASC")
-        let recentIDs = try readIDs(database: database, sql: "SELECT id FROM recents ORDER BY position ASC, id ASC")
+    private static func migrateLegacyCollections(database: OpaquePointer, path: String) throws {
+        guard try scalarInt(database: database, sql: "SELECT COUNT(*) FROM personal_state WHERE key = 'current'", values: [], path: path) == 0 else { return }
+        let favoriteIDs = try readIDs(database: database, sql: "SELECT id FROM favorites ORDER BY id", path: path)
+        let queueIDs = try readIDs(database: database, sql: "SELECT id FROM queue ORDER BY position ASC, id ASC", path: path)
+        let recentIDs = try readIDs(database: database, sql: "SELECT id FROM recents ORDER BY position ASC, id ASC", path: path)
         guard !favoriteIDs.isEmpty || !queueIDs.isEmpty || !recentIDs.isEmpty else { return }
         var data = PersonalData()
         for id in favoriteIDs + queueIDs + recentIDs where data.scores.first(where: { $0.id == catalogScoreID(rawID: id) }) == nil {
@@ -769,17 +967,17 @@ public actor PersonalStore {
             return PersonalHistoryEntry(id: id, title: score.title, artist: score.artist, url: catalogRoute(id), time: max(0, now - Double(position)), category: score.category)
         }
         try validate(data)
-        try writeSnapshot(database: database, data: data)
+        try writeSnapshot(database: database, data: data, path: path)
     }
 
     /// Converts the 0.1 native prototype's raw catalog IDs to the website's
     /// stable `catalog:<id>` PersonalData identity without changing localState IDs.
-    private static func migrateCatalogScoreIDs(database: OpaquePointer) throws {
-        let current = try readSnapshot(database: database).currentSchema
+    private static func migrateCatalogScoreIDs(database: OpaquePointer, path: String) throws {
+        let current = try readSnapshot(database: database, path: path).currentSchema
         let candidates = current.scores.filter { $0.source == "catalog" && $0.id != catalogScoreID(rawID: $0.sourceId) }
         guard !candidates.isEmpty else { return }
-        try withTransaction(database: database) { database in
-            let live = try readSnapshot(database: database)
+        try withTransaction(database: database, path: path) { database in
+            let live = try readSnapshot(database: database, path: path)
             var proposed = live.currentSchema
             var scoreMap: [String: String] = [:]
             var scoresByID = Dictionary(uniqueKeysWithValues: proposed.scores.map { ($0.id, $0) })
@@ -824,15 +1022,16 @@ public actor PersonalStore {
             for index in proposed.sessions.indices { proposed.sessions[index].scoreId = scoreMap[proposed.sessions[index].scoreId] ?? proposed.sessions[index].scoreId }
             for index in proposed.practiceFragments.indices { proposed.practiceFragments[index].scoreId = scoreMap[proposed.practiceFragments[index].scoreId] ?? proposed.practiceFragments[index].scoreId }
             proposed.scores = scoresByID.values.sorted { $0.id < $1.id }
-            _ = try commitSnapshot(database: database, current: live, proposed: &proposed, incomingAssets: [], removeStageSession: nil)
+            _ = try commitSnapshot(database: database, path: path, current: live, proposed: &proposed, incomingAssets: [], removeStageSession: nil)
         }
     }
 
-    private static func commitSnapshot(database: OpaquePointer, current: PersonalData, proposed: inout PersonalData, incomingAssets: [PersonalAsset], removeStageSession: String?) throws -> PersonalData {
+    private static func commitSnapshot(database: OpaquePointer, path: String, current: PersonalData, proposed: inout PersonalData, incomingAssets: [PersonalAsset], removeStageSession: String?) throws -> PersonalData {
         guard current.revision < Int.max else { throw PersonalStoreError.validation("个人资料 revision 已达到安全上限") }
         proposed.schemaVersion = 2
         proposed.revision = current.revision + 1
-        proposed.sessions = try mergeSessionCheckpoints(previous: current.sessions, proposed: proposed.sessions)
+        let activeScoreIDs = Set(proposed.scores.map(\.id))
+        proposed.sessions = try mergeSessionCheckpoints(previous: current.sessions, proposed: proposed.sessions, activeScoreIDs: activeScoreIDs)
         try validate(proposed)
         try enforceEntityAndJSONBudget(current: current, proposed: proposed)
 
@@ -845,7 +1044,7 @@ public actor PersonalStore {
         }
         var existingMetadata: [String: PersonalAssetMetadata] = [:]
         for id in Set(currentReferences).union(references) {
-            if let metadata = try readAssetMetadata(database: database, id: id) { existingMetadata[id] = metadata }
+            if let metadata = try readAssetMetadata(database: database, id: id, path: path) { existingMetadata[id] = metadata }
         }
         for id in references where existingMetadata[id] == nil && incomingByID[id] == nil { throw PersonalStoreError.assetMissing(id) }
 
@@ -863,17 +1062,19 @@ public actor PersonalStore {
         }
 
         for asset in incomingAssets where existingMetadata[asset.id] == nil {
-            try insertAsset(database: database, asset: asset)
+            try insertAsset(database: database, asset: asset, path: path)
         }
-        try writeSnapshot(database: database, data: proposed)
-        try syncCollections(database: database, data: proposed)
-        if let removeStageSession { try execute(database: database, sql: "DELETE FROM restore_staging WHERE session_id = ?", values: [.text(removeStageSession)]) }
+        try writeSnapshot(database: database, data: proposed, path: path)
+        try syncCollections(database: database, data: proposed, path: path)
+        if let removeStageSession { try execute(database: database, sql: "DELETE FROM restore_staging WHERE session_id = ?", values: [.text(removeStageSession)], path: path) }
+        try pruneUnreferencedAssets(database: database, keeping: protectedAssetIDsForGC(proposed), path: path)
         return proposed
     }
 
-    private static func mergeSessionCheckpoints(previous: [PracticeSession], proposed: [PracticeSession]) throws -> [PracticeSession] {
+    private static func mergeSessionCheckpoints(previous: [PracticeSession], proposed: [PracticeSession], activeScoreIDs: Set<String>) throws -> [PracticeSession] {
         var merged = Dictionary(uniqueKeysWithValues: proposed.map { ($0.id, $0) })
         for old in previous {
+            guard activeScoreIDs.contains(old.scoreId) else { continue }
             guard var next = merged[old.id] else { merged[old.id] = old; continue }
             guard old.scoreId == next.scoreId, old.scoreRevision == next.scoreRevision else { throw PersonalStoreError.recordConflict("练习记录 \(old.id) 已关联不同曲谱版本，不能覆盖；请另存为独立会话。") }
             var byID = Dictionary(uniqueKeysWithValues: old.slices.map { ($0.id, $0) })
@@ -966,6 +1167,54 @@ public actor PersonalStore {
         }
         for original in data.originals { ids.insert(original.assetId) }
         return ids
+    }
+
+    private static func protectedAssetIDsForGC(_ data: PersonalData) -> Set<String> {
+        var ids = assetReferences(data)
+        for project in data.projects {
+            if let source = project.source, source.kind == "file", PersonalDataValidator.isSHA256(source.id) {
+                ids.insert(source.id)
+            }
+        }
+        return ids
+    }
+
+    private static func pruneOrphanOriginals(
+        in data: inout PersonalData,
+        candidateOriginalIDs: Set<String>,
+        candidateAssetIDs: Set<String>
+    ) {
+        guard !candidateOriginalIDs.isEmpty || !candidateAssetIDs.isEmpty else { return }
+        var referencedScoreAssetIDs = Set<String>()
+        for score in data.scores {
+            if let assetId = score.assetId { referencedScoreAssetIDs.insert(assetId) }
+            if let originalAssetId = score.originalAssetId { referencedScoreAssetIDs.insert(originalAssetId) }
+        }
+        var referencedProjectOriginalIDs = Set<String>()
+        for project in data.projects {
+            if let sourceID = project.source?.id { referencedProjectOriginalIDs.insert(sourceID) }
+            referencedProjectOriginalIDs.insert("studio-original:\(project.id)")
+        }
+        data.originals.removeAll { original in
+            let isCandidate = candidateOriginalIDs.contains(original.id) || candidateAssetIDs.contains(original.assetId)
+            guard isCandidate else { return false }
+            let referencedByProject = referencedProjectOriginalIDs.contains(original.id)
+            let referencedByScore = referencedScoreAssetIDs.contains(original.assetId)
+            return !referencedByProject && !referencedByScore
+        }
+    }
+
+    @discardableResult
+    private static func pruneUnreferencedAssets(database: OpaquePointer, keeping referencedIDs: Set<String>, path: String) throws -> Int {
+        let assetIDs = Set(try readIDs(database: database, sql: "SELECT id FROM assets", path: path))
+        let metadataIDs = Set(try readIDs(database: database, sql: "SELECT id FROM asset_metadata", path: path))
+        let orphanIDs = assetIDs.union(metadataIDs).subtracting(referencedIDs)
+        guard !orphanIDs.isEmpty else { return 0 }
+        for id in orphanIDs.sorted() {
+            try execute(database: database, sql: "DELETE FROM assets WHERE id = ?", values: [.text(id)], path: path)
+            try execute(database: database, sql: "DELETE FROM asset_metadata WHERE id = ?", values: [.text(id)], path: path)
+        }
+        return orphanIDs.count
     }
 
     private static func entityCount(_ data: PersonalData) -> Int {
@@ -1080,37 +1329,43 @@ public actor PersonalStore {
         catch { throw PersonalStoreError.validation("个人资料无法序列化为 JSON：\(error.localizedDescription)") }
     }
 
-    private static func writeSnapshot(database: OpaquePointer, data: PersonalData) throws {
+    private static func writeSnapshot(database: OpaquePointer, data: PersonalData, path: String) throws {
         let bytes = try encodedSnapshot(data)
         guard let json = String(data: bytes, encoding: .utf8) else { throw PersonalStoreError.validation("个人资料 JSON 编码不是有效 UTF-8") }
-        try execute(database: database, sql: "INSERT INTO personal_state(key, data_json) VALUES('current', ?) ON CONFLICT(key) DO UPDATE SET data_json = excluded.data_json", values: [.text(json)])
+        try execute(database: database, sql: "INSERT INTO personal_state(key, data_json) VALUES('current', ?) ON CONFLICT(key) DO UPDATE SET data_json = excluded.data_json", values: [.text(json)], path: path)
     }
 
-    private static func readSnapshot(database: OpaquePointer) throws -> PersonalData {
-        let statement = try prepare(database: database, sql: "SELECT data_json FROM personal_state WHERE key = 'current' LIMIT 1")
+    private static func readSnapshot(database: OpaquePointer, path: String) throws -> PersonalData {
+        let statement = try prepare(database: database, sql: "SELECT data_json FROM personal_state WHERE key = 'current' LIMIT 1", path: path)
         defer { sqlite3_finalize(statement) }
         let step = sqlite3_step(statement)
         if step == SQLITE_DONE { return PersonalData() }
-        guard step == SQLITE_ROW, let value = sqlite3_column_text(statement, 0) else { throw sqliteError(database: database) }
+        guard step == SQLITE_ROW, let value = sqlite3_column_text(statement, 0) else { throw sqliteError(database: database, path: path) }
         let json = String(cString: UnsafeRawPointer(value).assumingMemoryBound(to: CChar.self))
         do {
             let data = try JSONDecoder().decode(PersonalData.self, from: Data(json.utf8)).currentSchema
             try validate(data)
             return data
-        } catch let error as PersonalStoreError { throw error }
-        catch { throw PersonalStoreError.storage("个人资料 JSON 无法读取：\(error.localizedDescription)") }
+        } catch let error as PersonalStoreError {
+            if case .validation(let detail) = error {
+                throw PersonalStoreError.corruptedDatabase(path: path, reason: "个人资料 JSON 校验失败：\(detail)")
+            }
+            throw error
+        } catch {
+            throw PersonalStoreError.corruptedDatabase(path: path, reason: "个人资料 JSON 无法解析：\(error.localizedDescription)")
+        }
     }
 
-    private static func syncCollections(database: OpaquePointer, data: PersonalData) throws {
-        try execute(database: database, sql: "DELETE FROM favorites")
-        for id in data.favorites { try execute(database: database, sql: "INSERT INTO favorites(id, created_at) VALUES(?, ?)", values: [.text(id), .integer(Int(Date().timeIntervalSince1970))]) }
-        try execute(database: database, sql: "DELETE FROM queue")
+    private static func syncCollections(database: OpaquePointer, data: PersonalData, path: String) throws {
+        try execute(database: database, sql: "DELETE FROM favorites", path: path)
+        for id in data.favorites { try execute(database: database, sql: "INSERT INTO favorites(id, created_at) VALUES(?, ?)", values: [.text(id), .integer(Int(Date().timeIntervalSince1970))], path: path) }
+        try execute(database: database, sql: "DELETE FROM queue", path: path)
         let queue = data.practiceItems.filter { $0.status != .archived }.sorted { $0.order == $1.order ? $0.scoreId < $1.scoreId : $0.order < $1.order }
-        for (position, item) in queue.enumerated() { try execute(database: database, sql: "INSERT INTO queue(id, position) VALUES(?, ?)", values: [.text(item.scoreId), .integer(position)]) }
-        try execute(database: database, sql: "DELETE FROM recents")
+        for (position, item) in queue.enumerated() { try execute(database: database, sql: "INSERT INTO queue(id, position) VALUES(?, ?)", values: [.text(item.scoreId), .integer(position)], path: path) }
+        try execute(database: database, sql: "DELETE FROM recents", path: path)
         var recentIDs = Set<String>()
         let recents = data.history.sorted { $0.time == $1.time ? $0.id < $1.id : $0.time > $1.time }.filter { recentIDs.insert($0.id).inserted }.prefix(500)
-        for (position, entry) in recents.enumerated() { try execute(database: database, sql: "INSERT INTO recents(id, position) VALUES(?, ?)", values: [.text(entry.id), .integer(position)]) }
+        for (position, entry) in recents.enumerated() { try execute(database: database, sql: "INSERT INTO recents(id, position) VALUES(?, ?)", values: [.text(entry.id), .integer(position)], path: path) }
     }
 
     private static func normalizePracticeQueue(_ items: inout [PracticeItem]) {
@@ -1128,18 +1383,18 @@ public actor PersonalStore {
         items = normalized
     }
 
-    private static func insertAsset(database: OpaquePointer, asset: PersonalAsset) throws {
-        try execute(database: database, sql: "INSERT INTO assets(id, mime_type, size, bytes) VALUES(?, ?, ?, ?)", values: [.text(asset.id), .text(asset.mimeType), .integer(asset.bytes.count), .blob(asset.bytes)])
-        try execute(database: database, sql: "INSERT INTO asset_metadata(id, size, mime_type) VALUES(?, ?, ?) ON CONFLICT(id) DO UPDATE SET size = excluded.size, mime_type = excluded.mime_type", values: [.text(asset.id), .integer(asset.bytes.count), .text(asset.mimeType)])
+    private static func insertAsset(database: OpaquePointer, asset: PersonalAsset, path: String) throws {
+        try execute(database: database, sql: "INSERT INTO assets(id, mime_type, size, bytes) VALUES(?, ?, ?, ?)", values: [.text(asset.id), .text(asset.mimeType), .integer(asset.bytes.count), .blob(asset.bytes)], path: path)
+        try execute(database: database, sql: "INSERT INTO asset_metadata(id, size, mime_type) VALUES(?, ?, ?) ON CONFLICT(id) DO UPDATE SET size = excluded.size, mime_type = excluded.mime_type", values: [.text(asset.id), .integer(asset.bytes.count), .text(asset.mimeType)], path: path)
     }
 
-    private static func readAsset(database: OpaquePointer, id: String) throws -> PersonalAsset? {
-        let statement = try prepare(database: database, sql: "SELECT mime_type, size, bytes FROM assets WHERE id = ? LIMIT 1")
+    private static func readAsset(database: OpaquePointer, id: String, path: String) throws -> PersonalAsset? {
+        let statement = try prepare(database: database, sql: "SELECT mime_type, size, bytes FROM assets WHERE id = ? LIMIT 1", path: path)
         defer { sqlite3_finalize(statement) }
-        try bind([.text(id)], to: statement, database: database)
+        try bind([.text(id)], to: statement, database: database, path: path)
         let result = sqlite3_step(statement)
         if result == SQLITE_DONE { return nil }
-        guard result == SQLITE_ROW, let mime = columnText(statement, 0) else { throw sqliteError(database: database) }
+        guard result == SQLITE_ROW, let mime = columnText(statement, 0) else { throw sqliteError(database: database, path: path) }
         let size = Int(sqlite3_column_int64(statement, 1))
         guard size >= 0, sqlite3_column_bytes(statement, 2) == Int32(size) else { throw PersonalStoreError.assetIntegrity("附件 \(id) 的存储长度无效") }
         let bytes: Data
@@ -1149,38 +1404,38 @@ public actor PersonalStore {
         return PersonalAsset(id: id, bytes: bytes, mimeType: mime)
     }
 
-    private static func readAssetMetadata(database: OpaquePointer, id: String) throws -> PersonalAssetMetadata? {
-        let statement = try prepare(database: database, sql: "SELECT size, mime_type FROM asset_metadata WHERE id = ? LIMIT 1")
+    private static func readAssetMetadata(database: OpaquePointer, id: String, path: String) throws -> PersonalAssetMetadata? {
+        let statement = try prepare(database: database, sql: "SELECT size, mime_type FROM asset_metadata WHERE id = ? LIMIT 1", path: path)
         defer { sqlite3_finalize(statement) }
-        try bind([.text(id)], to: statement, database: database)
+        try bind([.text(id)], to: statement, database: database, path: path)
         let result = sqlite3_step(statement)
         if result == SQLITE_DONE { return nil }
-        guard result == SQLITE_ROW, let mime = columnText(statement, 1) else { throw sqliteError(database: database) }
+        guard result == SQLITE_ROW, let mime = columnText(statement, 1) else { throw sqliteError(database: database, path: path) }
         return PersonalAssetMetadata(id: id, size: Int(sqlite3_column_int64(statement, 0)), mimeType: mime)
     }
 
-    private static func readStagedAsset(database: OpaquePointer, sessionID: String, id: String) throws -> PersonalAsset? {
-        let statement = try prepare(database: database, sql: "SELECT mime_type, size, bytes FROM restore_staging WHERE session_id = ? AND asset_id = ? LIMIT 1")
+    private static func readStagedAsset(database: OpaquePointer, sessionID: String, id: String, path: String) throws -> PersonalAsset? {
+        let statement = try prepare(database: database, sql: "SELECT mime_type, size, bytes FROM restore_staging WHERE session_id = ? AND asset_id = ? LIMIT 1", path: path)
         defer { sqlite3_finalize(statement) }
-        try bind([.text(sessionID), .text(id)], to: statement, database: database)
+        try bind([.text(sessionID), .text(id)], to: statement, database: database, path: path)
         let step = sqlite3_step(statement)
         if step == SQLITE_DONE { return nil }
-        guard step == SQLITE_ROW, let mime = columnText(statement, 0) else { throw sqliteError(database: database) }
+        guard step == SQLITE_ROW, let mime = columnText(statement, 0) else { throw sqliteError(database: database, path: path) }
         let count = Int(sqlite3_column_int64(statement, 1))
         if count == 0 { return PersonalAsset(id: id, bytes: Data(), mimeType: mime) }
         guard count > 0, sqlite3_column_bytes(statement, 2) == Int32(count), let raw = sqlite3_column_blob(statement, 2) else { throw PersonalStoreError.assetIntegrity("恢复暂存附件长度无效：\(id)") }
         return PersonalAsset(id: id, bytes: Data(bytes: raw, count: count), mimeType: mime)
     }
 
-    private static func readStagedAssets(database: OpaquePointer, sessionID: String) throws -> [PersonalAsset] {
-        let statement = try prepare(database: database, sql: "SELECT asset_id, mime_type, size, bytes FROM restore_staging WHERE session_id = ? ORDER BY asset_id")
+    private static func readStagedAssets(database: OpaquePointer, sessionID: String, path: String) throws -> [PersonalAsset] {
+        let statement = try prepare(database: database, sql: "SELECT asset_id, mime_type, size, bytes FROM restore_staging WHERE session_id = ? ORDER BY asset_id", path: path)
         defer { sqlite3_finalize(statement) }
-        try bind([.text(sessionID)], to: statement, database: database)
+        try bind([.text(sessionID)], to: statement, database: database, path: path)
         var assets: [PersonalAsset] = []
         while true {
             let step = sqlite3_step(statement)
             if step == SQLITE_DONE { return assets }
-            guard step == SQLITE_ROW, let id = columnText(statement, 0), let mime = columnText(statement, 1) else { throw sqliteError(database: database) }
+            guard step == SQLITE_ROW, let id = columnText(statement, 0), let mime = columnText(statement, 1) else { throw sqliteError(database: database, path: path) }
             let size = Int(sqlite3_column_int64(statement, 2))
             guard size >= 0, size <= PersonalBackupLimits.maximumAssetBytes, sqlite3_column_bytes(statement, 3) == Int32(size) else { throw PersonalStoreError.assetIntegrity("恢复暂存附件大小无效：\(id)") }
             let bytes: Data
@@ -1191,78 +1446,78 @@ public actor PersonalStore {
         }
     }
 
-    private static func readStagedMetadata(database: OpaquePointer, sessionID: String) throws -> [PersonalAssetMetadata] {
-        let statement = try prepare(database: database, sql: "SELECT asset_id, size, mime_type FROM restore_staging WHERE session_id = ? ORDER BY asset_id")
+    private static func readStagedMetadata(database: OpaquePointer, sessionID: String, path: String) throws -> [PersonalAssetMetadata] {
+        let statement = try prepare(database: database, sql: "SELECT asset_id, size, mime_type FROM restore_staging WHERE session_id = ? ORDER BY asset_id", path: path)
         defer { sqlite3_finalize(statement) }
-        try bind([.text(sessionID)], to: statement, database: database)
+        try bind([.text(sessionID)], to: statement, database: database, path: path)
         var result: [PersonalAssetMetadata] = []
         while true {
             let step = sqlite3_step(statement)
             if step == SQLITE_DONE { return result }
-            guard step == SQLITE_ROW, let id = columnText(statement, 0), let mime = columnText(statement, 2) else { throw sqliteError(database: database) }
+            guard step == SQLITE_ROW, let id = columnText(statement, 0), let mime = columnText(statement, 2) else { throw sqliteError(database: database, path: path) }
             result.append(PersonalAssetMetadata(id: id, size: Int(sqlite3_column_int64(statement, 1)), mimeType: mime))
         }
     }
 
-    private static func withTransaction<T>(database: OpaquePointer, operation: (OpaquePointer) throws -> T) throws -> T {
-        try execute(database: database, sql: "BEGIN IMMEDIATE")
+    private static func withTransaction<T>(database: OpaquePointer, path: String, operation: (OpaquePointer) throws -> T) throws -> T {
+        try execute(database: database, sql: "BEGIN IMMEDIATE", path: path)
         do {
             let value = try operation(database)
-            try execute(database: database, sql: "COMMIT")
+            try execute(database: database, sql: "COMMIT", path: path)
             return value
         } catch {
-            try? execute(database: database, sql: "ROLLBACK")
+            try? execute(database: database, sql: "ROLLBACK", path: path)
             throw error
         }
     }
 
-    private static func readIDs(database: OpaquePointer, sql: String) throws -> [String] {
-        let statement = try prepare(database: database, sql: sql)
+    private static func readIDs(database: OpaquePointer, sql: String, path: String) throws -> [String] {
+        let statement = try prepare(database: database, sql: sql, path: path)
         defer { sqlite3_finalize(statement) }
         var result: [String] = []
         while true {
             let step = sqlite3_step(statement)
             if step == SQLITE_DONE { return result }
-            guard step == SQLITE_ROW, let text = columnText(statement, 0) else { throw sqliteError(database: database) }
+            guard step == SQLITE_ROW, let text = columnText(statement, 0) else { throw sqliteError(database: database, path: path) }
             result.append(text)
         }
     }
 
-    private static func scalarOptionalInt(database: OpaquePointer, sql: String, values: [SQLValue]) throws -> Int? {
-        let statement = try prepare(database: database, sql: sql)
+    private static func scalarOptionalInt(database: OpaquePointer, sql: String, values: [SQLValue], path: String) throws -> Int? {
+        let statement = try prepare(database: database, sql: sql, path: path)
         defer { sqlite3_finalize(statement) }
-        try bind(values, to: statement, database: database)
+        try bind(values, to: statement, database: database, path: path)
         let result = sqlite3_step(statement)
         if result == SQLITE_DONE || sqlite3_column_type(statement, 0) == SQLITE_NULL { return nil }
-        guard result == SQLITE_ROW else { throw sqliteError(database: database) }
+        guard result == SQLITE_ROW else { throw sqliteError(database: database, path: path) }
         return Int(sqlite3_column_int64(statement, 0))
     }
 
-    private static func scalarInt(database: OpaquePointer, sql: String, values: [SQLValue]) throws -> Int {
-        try scalarOptionalInt(database: database, sql: sql, values: values) ?? 0
+    private static func scalarInt(database: OpaquePointer, sql: String, values: [SQLValue], path: String) throws -> Int {
+        try scalarOptionalInt(database: database, sql: sql, values: values, path: path) ?? 0
     }
 
-    private static func execute(database: OpaquePointer, sql: String, values: [SQLValue] = []) throws {
+    private static func execute(database: OpaquePointer, sql: String, values: [SQLValue] = [], path: String) throws {
         if values.isEmpty {
             let result = sqlite3_exec(database, sql, nil, nil, nil)
-            guard result == SQLITE_OK else { throw sqliteError(database: database) }
+            guard result == SQLITE_OK else { throw sqliteError(database: database, path: path) }
             return
         }
-        let statement = try prepare(database: database, sql: sql)
+        let statement = try prepare(database: database, sql: sql, path: path)
         defer { sqlite3_finalize(statement) }
-        try bind(values, to: statement, database: database)
+        try bind(values, to: statement, database: database, path: path)
         let result = sqlite3_step(statement)
-        guard result == SQLITE_DONE else { throw sqliteError(database: database) }
+        guard result == SQLITE_DONE else { throw sqliteError(database: database, path: path) }
     }
 
-    private static func prepare(database: OpaquePointer, sql: String) throws -> OpaquePointer {
+    private static func prepare(database: OpaquePointer, sql: String, path: String) throws -> OpaquePointer {
         var statement: OpaquePointer?
         let result = sqlite3_prepare_v2(database, sql, -1, &statement, nil)
-        guard result == SQLITE_OK, let statement else { throw sqliteError(database: database) }
+        guard result == SQLITE_OK, let statement else { throw sqliteError(database: database, path: path) }
         return statement
     }
 
-    private static func bind(_ values: [SQLValue], to statement: OpaquePointer, database: OpaquePointer) throws {
+    private static func bind(_ values: [SQLValue], to statement: OpaquePointer, database: OpaquePointer, path: String) throws {
         let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
         for (offset, value) in values.enumerated() {
             let index = Int32(offset + 1)
@@ -1274,7 +1529,7 @@ public actor PersonalStore {
                 if data.isEmpty { result = sqlite3_bind_zeroblob(statement, index, 0) }
                 else { result = data.withUnsafeBytes { buffer in sqlite3_bind_blob(statement, index, buffer.baseAddress, Int32(buffer.count), transient) } }
             }
-            guard result == SQLITE_OK else { throw sqliteError(database: database) }
+            guard result == SQLITE_OK else { throw sqliteError(database: database, path: path) }
         }
     }
 
@@ -1283,8 +1538,13 @@ public actor PersonalStore {
         return String(cString: UnsafeRawPointer(value).assumingMemoryBound(to: CChar.self))
     }
 
-    private static func sqliteError(database: OpaquePointer) -> PersonalStoreError {
-        .storage(String(cString: sqlite3_errmsg(database)))
+    private static func sqliteError(database: OpaquePointer, path: String) -> PersonalStoreError {
+        let code = sqlite3_errcode(database)
+        let message = String(cString: sqlite3_errmsg(database))
+        if isCorruptionResultCode(code) {
+            return .corruptedDatabase(path: path, reason: message)
+        }
+        return .storage(message)
     }
 }
 
