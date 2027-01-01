@@ -24,6 +24,10 @@ final class PerfProbe: NSObject {
         case searchTyping = "search-typing"
         /// Cycle through the main routes.
         case routeCycle = "route-cycle"
+        /// Enter Home repeatedly and stay until the whole page is built.
+        case homeRevisit = "home-revisit"
+        /// Not a timing run: record the exact pixels of fixed scores (see `ScoreSnapshotProbe`).
+        case scoreSnapshot = "score-snapshot"
     }
 
     static let shared = PerfProbe()
@@ -48,6 +52,7 @@ final class PerfProbe: NSObject {
     private struct ActionStats {
         var count = 0
         var cpuSeconds = 0.0
+        var instructions = 0.0
         var maxMs = 0.0
         var over100Ms = 0
         /// `AppModel.objectWillChange` emissions; each one invalidates every view observing the model.
@@ -58,6 +63,8 @@ final class PerfProbe: NSObject {
     private var actionOrder: [String] = []
     private var currentAction: String?
     private var currentActionCPUStart = 0.0
+    private var currentActionInstructionsStart: UInt64 = 0
+    private var scoreSnapshots: [[String: Any]] = []
     private var activity: NSObjectProtocol?
 
     var isEnabled: Bool { outputURL != nil }
@@ -162,6 +169,34 @@ final class PerfProbe: NSObject {
             }
             beginAction("停顿")
             await sleep(1.0)
+        case .homeRevisit:
+            beginWindow()
+            for _ in 0..<4 {
+                beginAction("文章")
+                model?.navigate(.articles)
+                actionCount += 1
+                await sleep(2.5)
+                beginAction("首页")
+                model?.navigate(.home)
+                actionCount += 1
+                await sleep(4)
+            }
+        case .scoreSnapshot:
+            guard let model, let outputURL,
+                  let scores = ProcessInfo.processInfo.environment["MIMI_PERF_SCORES"], !scores.isEmpty else {
+                finish(error: "缺少 MIMI_PERF_SCORES")
+                return
+            }
+            do {
+                scoreSnapshots = try await ScoreSnapshotProbe.run(
+                    scoresDirectory: URL(fileURLWithPath: scores, isDirectory: true),
+                    outputDirectory: outputURL.deletingPathExtension().appendingPathExtension("scores"),
+                    model: model
+                )
+            } catch {
+                finish(error: error.localizedDescription)
+                return
+            }
         case .routeCycle:
             beginWindow()
             let routes: [(String, NativeRoute)] = [
@@ -210,6 +245,7 @@ final class PerfProbe: NSObject {
         endAction()
         currentAction = label
         currentActionCPUStart = Self.processCPUSeconds()
+        currentActionInstructionsStart = Self.processInstructions()
         if actionStats[label] == nil { actionOrder.append(label) }
         actionStats[label, default: ActionStats()].count += 1
     }
@@ -217,6 +253,7 @@ final class PerfProbe: NSObject {
     private func endAction() {
         guard let currentAction else { return }
         actionStats[currentAction]?.cpuSeconds += Self.processCPUSeconds() - currentActionCPUStart
+        actionStats[currentAction]?.instructions += Double(Self.processInstructions() - currentActionInstructionsStart)
         self.currentAction = nil
     }
 
@@ -236,6 +273,7 @@ final class PerfProbe: NSObject {
             "environment": Self.environmentInfo(),
         ]
         if let error { result["error"] = error }
+        if !scoreSnapshots.isEmpty { result["scores"] = scoreSnapshots }
         if windowStart > 0 {
             let duration = CFAbsoluteTimeGetCurrent() - windowStart
             let sorted = heartbeatLateness.sorted()
@@ -263,6 +301,7 @@ final class PerfProbe: NSObject {
                 actions[label] = [
                     "count": stats.count,
                     "cpuSeconds": stats.cpuSeconds,
+                    "gigaInstructions": stats.instructions / 1_000_000_000,
                     "maxMs": stats.maxMs,
                     "over100Ms": stats.over100Ms,
                     "modelChanges": stats.modelChanges,
@@ -345,6 +384,20 @@ final class PerfProbe: NSObject {
         getrusage(RUSAGE_SELF, &usage)
         func seconds(_ value: timeval) -> Double { Double(value.tv_sec) + Double(value.tv_usec) / 1_000_000 }
         return seconds(usage.ru_utime) + seconds(usage.ru_stime)
+    }
+
+    private typealias ResourceUsageFunction = @convention(c) (Int32, Int32, UnsafeMutableRawPointer) -> Int32
+    /// `proc_pid_rusage` has no Swift declaration.
+    private static let resourceUsage: ResourceUsageFunction? = {
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "proc_pid_rusage") else { return nil }
+        return unsafeBitCast(symbol, to: ResourceUsageFunction.self)
+    }()
+
+    /// CPU instructions executed so far. Unlike CPU seconds, barely affected by other programs.
+    private static func processInstructions() -> UInt64 {
+        var info = rusage_info_v4()
+        guard let resourceUsage, resourceUsage(getpid(), RUSAGE_INFO_V4, &info) == 0 else { return 0 }
+        return info.ri_instructions
     }
 
     /// Kernel process start time (seconds since 1970), so milestones include dyld and app init.

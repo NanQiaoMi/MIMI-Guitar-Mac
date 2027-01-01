@@ -64,7 +64,7 @@ def summarize(runs_dir: Path, catalog_kind: str) -> dict:
         by_action = {}
         for runs_actions in entry.get("byAction", []):
             for label, stats in runs_actions.items():
-                bucket = by_action.setdefault(label, {"cpuSeconds": [], "maxMs": [], "over100Ms": [], "modelChanges": []})
+                bucket = by_action.setdefault(label, {"cpuSeconds": [], "gigaInstructions": [], "maxMs": [], "over100Ms": [], "modelChanges": []})
                 for key in bucket:
                     bucket[key].append(stats.get(key, 0))
         action_medians = {label: {k: statistics.median(v) for k, v in b.items()} for label, b in by_action.items()}
@@ -96,10 +96,10 @@ def print_table(summary: dict) -> None:
         actions = summary["scenarios"][n].get("byAction") or {}
         if len(actions) > 1:
             print(f"\n{n} 按动作（每轮合计，取各轮中位数）")
-            print("| 动作 | CPU 秒 | 最长卡顿 ms | 超 100ms | 模型变更通知 |")
-            print("|---|---|---|---|---|")
+            print("| 动作 | CPU 秒 | 指令数（十亿） | 最长卡顿 ms | 超 100ms | 模型变更通知 |")
+            print("|---|---|---|---|---|---|")
             for label, m in actions.items():
-                print(f"| {label} | {fmt(m['cpuSeconds'])} | {fmt(m['maxMs'])} | {fmt(m['over100Ms'])} | {fmt(m.get('modelChanges'))} |")
+                print(f"| {label} | {fmt(m['cpuSeconds'])} | {fmt(m.get('gigaInstructions'))} | {fmt(m['maxMs'])} | {fmt(m['over100Ms'])} | {fmt(m.get('modelChanges'))} |")
     for n in names:
         for bad in summary["scenarios"][n]["invalidRuns"]:
             print(f"  无效：{bad['file']} — {bad['error']}")

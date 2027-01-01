@@ -4,6 +4,12 @@
 
 本文件记录代码范围和已取得的检查证据。**完整迁移尚未验收完成**。用户在 0.2.1 实际使用中报告曲谱无法播放，并出现“导入谱面路径无效，必须先复制到应用的 Imports 目录”，首页、曲库和工坊均有卡顿。旧 `outputs/Native-Mac-Full/MIMI Guitar.app` 是这一失败版本；它的编译、资源、签名与 DMG 校验不能作为功能通过的依据，也不代表当前工作树。0.2.2 的修复与构建记录保留在下方历史。逐项页面和功能状态见 `FULL-PARITY-MATRIX.zh-CN.md`。
 
+## 未发布：界面重新设计的测量与谱面保护（2027-01-01）
+
+- **实现**：`PerfProbe` 新增 `home-revisit`（停留足够久地反复进首页）与 `score-snapshot`（`ScoreSnapshotProbe` 在固定窗口渲染 4 份曲谱并记录像素哈希）；按动作明细增加指令数；`run_perf_baseline.sh` 新增 `--build` 复用编译结果，并把字体与 AlphaTab 资源装入测试应用；新增 `compare_score_snapshots.py`。产品界面没有变化。
+- **已验证**：同一份代码两次截图 7 张全部逐像素一致；临时把谱面文字颜色改动 1/255 后，6 张带谱表的截图全部报告不同（已还原）。四个性能场景 12 轮全部有效，数字见 `PERF-BASELINE.zh-CN.md`。`verify_macos_compile.sh --arch universal` 双架构通过。
+- **未覆盖**：播放中的光标移动、工坊画布、导出的 PDF 与图片；Apple Silicon 真机。
+
 ## 未发布：首页回访不再重复加载（2026-12-06）
 
 - **实现**：`AppModel` 新增 `homeDataIsLoaded`。首页数据对同一曲库只成功加载一次，回到首页时直接复用；只在首次、上次失败或重新引导（`bootstrap` / `retryBootstrap` 换新曲库）后才查询。热门、名作和排行三组查询并行完成后在同一同步块内写入；排行改为按当前 `rankingPeriod` 加载（原来固定为“今日”）。首页主视觉的随机选择移入 `AppModel.pickInitialHeroIfNeeded`，每次运行只选一次，回访不再重新随机。

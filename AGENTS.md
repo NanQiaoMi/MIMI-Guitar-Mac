@@ -70,6 +70,11 @@ MIMI-Guitar-Mac/
   bash native-macos/tools/perf/run_perf_baseline.sh
   python3 -I native-macos/tools/perf/summarize_perf.py --compare <before>/summary.json <after>/summary.json
   ```
+- 谱面逐像素比对（改动界面前后各跑一次，证明乐谱画面没有变化）：
+  ```sh
+  bash native-macos/tools/perf/run_perf_baseline.sh --scenarios score-snapshot --rounds 1 --out <dir>
+  python3 -I native-macos/tools/perf/compare_score_snapshots.py <before> <after>
+  ```
 - 重新生成主谱渲染 bundle（修改播放器/渲染入口或共享依赖后执行）：
   ```sh
   node native-macos/tools/build_score_rendering_bundle.mjs
