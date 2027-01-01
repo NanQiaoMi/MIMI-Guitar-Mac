@@ -49,7 +49,7 @@ python3 -I native-macos/tools/perf/summarize_perf.py --compare <之前>/summary.
 
 ## 谱面逐像素比对
 
-改界面时用来证明乐谱本身没有变化。应用在固定大小的独立窗口里渲染 4 份曲谱（GP5 单轨、GP5 九轨、ibe 双轨、和弦文本谱），带谱表的各截「简谱并排」和「纯六线谱」两种模式，记录像素的 SHA-256 并保存 PNG：
+改界面时用来证明乐谱本身没有变化。应用在固定大小的独立窗口里渲染 4 份曲谱（GP5 单轨、GP5 九轨、ibe 双轨、和弦文本谱），带谱表的各截「简谱并排」和「纯六线谱」两种模式，记录像素的 SHA-256 并保存 PNG。红色光标竖线每次会落在不同的亚像素位置，无法逐像素复现，所以截图时隐藏它，改为精确核对它的颜色、宽度等样式：
 
 ```sh
 bash native-macos/tools/perf/run_perf_baseline.sh --scenarios score-snapshot --rounds 1 --out <输出目录>

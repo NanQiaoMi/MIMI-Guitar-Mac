@@ -62,12 +62,32 @@ enum ScoreSnapshotProbe {
                     // The score is rebuilt asynchronously; do not mistake the old page for a settled one.
                     try await Task.sleep(nanoseconds: 2_000_000_000)
                 }
+                let cursor = try await recordAndHideCursorLine(in: webView)
                 let image = try await settledSnapshot(of: webView, name: name)
                 try image.png.write(to: outputDirectory.appendingPathComponent("\(name).png"))
-                results.append(["name": name, "sha256": image.hash, "width": image.width, "height": image.height, "tracks": player.tracks.count])
+                results.append(["name": name, "sha256": image.hash, "width": image.width, "height": image.height, "tracks": player.tracks.count, "cursor": cursor])
             }
         }
         return results
+    }
+
+    /// The red cursor line lands on a different sub-pixel from run to run, so its antialiasing is
+    /// never repeatable. Record its exact style instead and leave only the line out of the picture.
+    private static func recordAndHideCursorLine(in webView: WKWebView) async throws -> String {
+        let script = """
+        const line = document.querySelector('.at-cursor-beat');
+        if (!line) return 'none';
+        const style = getComputedStyle(line);
+        const names = ['background-color', 'opacity', 'width', 'border-top-width', 'border-radius', 'box-shadow', 'z-index', 'visibility', 'display'];
+        const text = names.map((name) => name + ': ' + style.getPropertyValue(name)).join('; ');
+        line.style.setProperty('visibility', 'hidden', 'important');
+        return text;
+        """
+        return try await withCheckedThrowingContinuation { continuation in
+            webView.callAsyncJavaScript(script, arguments: [:], in: nil, in: .page) { result in
+                continuation.resume(with: result.map { $0 as? String ?? "" })
+            }
+        }
     }
 
     private struct Pixels {
