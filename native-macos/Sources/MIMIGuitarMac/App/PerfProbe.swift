@@ -28,6 +28,8 @@ final class PerfProbe: NSObject {
         case homeRevisit = "home-revisit"
         /// Not a timing run: record the exact pixels of fixed scores (see `ScoreSnapshotProbe`).
         case scoreSnapshot = "score-snapshot"
+        /// Not a timing run: save pictures of the main pages (see `PageTourProbe`).
+        case pageTour = "page-tour"
     }
 
     static let shared = PerfProbe()
@@ -123,9 +125,10 @@ final class PerfProbe: NSObject {
         guard !didArmTimeout else { return }
         didArmTimeout = true
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(Self.timeout * 1_000_000_000))
+            let limit = self.scenario == .pageTour ? 240 : Self.timeout
+            try? await Task.sleep(nanoseconds: UInt64(limit * 1_000_000_000))
             let stage = self.didStart ? "场景" : "主窗口出现（应用可能未被激活）"
-            self.finish(error: "超时：\(Int(Self.timeout)) 秒内未完成\(stage)")
+            self.finish(error: "超时：\(Int(limit)) 秒内未完成\(stage)")
         }
     }
 
@@ -180,6 +183,14 @@ final class PerfProbe: NSObject {
                 model?.navigate(.home)
                 actionCount += 1
                 await sleep(4)
+            }
+        case .pageTour:
+            guard let model, let outputURL else { return }
+            do {
+                try await PageTourProbe.run(outputDirectory: outputURL.deletingPathExtension(), model: model)
+            } catch {
+                finish(error: error.localizedDescription)
+                return
             }
         case .scoreSnapshot:
             guard let model, let outputURL,
@@ -346,7 +357,7 @@ final class PerfProbe: NSObject {
 
     /// Appends one progress line to `<output>.trace`, so a run that never writes its result
     /// still shows how far it got.
-    private func trace(_ line: String) {
+    func trace(_ line: String) {
         guard let outputURL else { return }
         let url = outputURL.appendingPathExtension("trace")
         let data = Data((line + "\n").utf8)

@@ -146,7 +146,8 @@ struct MainWindowView: View {
         switch route {
         case .catalog(_), .catalogQuery(_, _), .search(_, _): return 32
         case .practice, .library, .dataSettings: return 40
-        case .articles, .article(_), .account(_): return 0
+        case .articles, .article(_): return 32
+        case .account(_): return 0
         default: return 24
         }
     }

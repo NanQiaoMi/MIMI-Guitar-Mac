@@ -16,7 +16,6 @@ struct AccountAuthView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text(isReset ? "Reset" : isRegister ? "Sign up" : "Sign in").font(.system(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.muted)
             Text(isReset ? "重置密码" : isRegister ? "注册 MIMI Guitar" : "登录 MIMI Guitar").font(MIMITheme.displayFont(size: 24, weight: .bold)).foregroundStyle(MIMIPalette.ink)
             Text(isReset ? "密码重置需要短信验证码服务。当前环境尚未配置真实短信服务，因此此功能暂不可用。" : isRegister ? "使用手机号或邮箱注册，登录后可使用收藏与文章发布。公开曲谱投稿当前暂停。" : "登录后可收藏曲谱、同步浏览记录与上传作品。公开曲谱投稿当前暂停；本机个人资料仍独立保存在本地。")
                 .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted).fixedSize(horizontal: false, vertical: true)
@@ -79,7 +78,7 @@ struct AccountView: View {
                 Spacer()
                 if area == .favorites {
                     Button("继续找谱") { model.navigate(.catalog(.all)) }
-                        .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.signalBlue).buttonStyle(.plain)
+                        .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink).buttonStyle(.plain)
                 }
             }
             accountNavigation
@@ -377,7 +376,7 @@ struct DocumentPageView: View {
                         if url == "—" {
                             Text("—").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                         } else {
-                            Button("官网") { if let destination = URL(string: url) { NSWorkspace.shared.open(destination) } }.buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMITheme.signalBlue)
+                            Button("官网") { if let destination = URL(string: url) { NSWorkspace.shared.open(destination) } }.buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.ink)
                         }
                     }
                 }.padding(.vertical, 9)

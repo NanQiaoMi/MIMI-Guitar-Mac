@@ -50,9 +50,9 @@ struct MotionExperienceView: View {
     private var folioItem: CatalogItem? { folioItems.isEmpty ? model.homeFeatured.first : folioItems[folioIndex % folioItems.count] }
     private var practicePreview: (index: String, title: String, body: String, mark: String) {
         switch selectedPracticePreview {
-        case 1: return ("02", "把困难留在一小段。", "选好 A-B，放慢难点，再用小步提速接近目标。", "选段 · 循环 · 提速")
-        case 2: return ("03", "听见一点点进步。", "记下这次的感受，下次从熟悉的位置继续。", "记录 · 回看 · 继续")
-        default: return ("01", "先找回手指的节奏。", "从舒适的速度开始，让每一次拨弦都清楚、均匀。", "慢速 · 放松 · 均匀")
+        case 1: return ("2", "把困难留在一小段。", "选好 A-B，放慢难点，再用小步提速接近目标。", "选段 · 循环 · 提速")
+        case 2: return ("3", "听见一点点进步。", "记下这次的感受，下次从熟悉的位置继续。", "记录 · 回看 · 继续")
+        default: return ("1", "先找回手指的节奏。", "从舒适的速度开始，让每一次拨弦都清楚、均匀。", "慢速 · 放松 · 均匀")
         }
     }
 
@@ -61,7 +61,7 @@ struct MotionExperienceView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("让每一次切换，\n都顺着你的手。").font(MIMITheme.displayFont(size: 34, weight: .medium)).foregroundStyle(MIMIPalette.ink).lineSpacing(5)
                 Text("从选一段谱，到打开工具，再回到练习。用轻柔、连贯的反馈，让注意力留在音乐里。")
-                    .font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.muted).lineSpacing(6).frame(maxWidth: 650)
+                    .font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.muted).lineSpacing(6)
             }
             preferencePanel
             FeatureDemoSection()
@@ -109,7 +109,7 @@ struct MotionExperienceView: View {
                             }
                         }.padding(3).background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("\(practicePreview.index) / DAILY PRACTICE").font(.system(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.woundText)
+                            Text("第 \(practicePreview.index) 步").font(.system(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.woundText)
                             Text(practicePreview.title).font(MIMITheme.displayFont(size: 18, weight: .medium)).foregroundStyle(MIMIPalette.ink)
                             Text(practicePreview.body).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).lineSpacing(4)
                             Text(practicePreview.mark).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.woundText).padding(.top, 2)
@@ -227,7 +227,7 @@ struct MotionExperienceView: View {
                         ZStack(alignment: .topTrailing) {
                             CatalogThumbnail(reference: item.screenshotURL, contentRoot: model.contentRoot, size: CGSize(width: 460, height: 270))
                                 .frame(maxWidth: .infinity).frame(height: 270).clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
-                            VStack(alignment: .leading, spacing: 14) { Text("MIMI GUITAR").font(.system(size: 11, weight: .semibold)); Spacer(); Text(item.title).font(MIMITheme.displayFont(size: 24, weight: .semibold)); Text(item.artist ?? "MIMI GUITAR / PAPER FOLIO").font(MIMITheme.bodyFont(size: 11)); Text("FOLIO 0\(folioIndex + 1) / \(folioItems.count)").font(.system(size: 11, weight: .medium)) }
+                            VStack(alignment: .leading, spacing: 14) { Spacer(); Text(item.title).font(MIMITheme.displayFont(size: 24, weight: .semibold)); Text(item.artist ?? "歌手未标注").font(MIMITheme.bodyFont(size: 11)); Text("第 \(folioIndex + 1) 份，共 \(folioItems.count) 份").font(.system(size: 11, weight: .medium)) }
                                 .foregroundStyle(MIMIPalette.surface).padding(22).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                                 .background(MIMIPalette.ink, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                                 .rotation3DEffect(.degrees(folioCoverOpen ? -172 : 0), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.65)
@@ -310,7 +310,7 @@ struct ShowcasePageView: View {
     @State private var showcaseSearch = ""
     @State private var gridSelection: String?
     private let navTabs = ["全部", "动效", "导航", "Hero", "卡片", "筛选", "微交互", "页脚", "播放器"]
-    private let colors: [Color] = [MIMIPalette.wound, MIMIPalette.soundingText, MIMITheme.green, MIMITheme.signalBlue]
+    private let colors: [Color] = [MIMIPalette.wound, MIMIPalette.soundingText, MIMITheme.green, MIMIPalette.muted]
 
     private var motionPreference: MIMIMotionPreference { MIMIMotionPreference(rawValue: storedMotionPreference) ?? .off }
     private var motionAllowed: Bool { !reduceMotion && motionPreference != .off && scenePhase == .active }
@@ -600,7 +600,7 @@ struct ShowcasePageView: View {
     private var cardStylePanel: some View {
         VStack(alignment: .leading, spacing: 13) {
             PaperSectionTitle(title: "纸卡 / 标签")
-            HStack { Circle().fill(colors[selectedColor]).frame(width: 9); Text("精选曲目卡片").font(MIMITheme.bodyFont(size: 15, weight: .semibold)); Spacer(); Text("FOLIO 01").font(.system(size: 11)).foregroundStyle(MIMIPalette.muted) }
+            HStack { Circle().fill(colors[selectedColor]).frame(width: 9); Text("精选曲目卡片").font(MIMITheme.bodyFont(size: 15, weight: .semibold)); Spacer() }
             Text("留白、纸纹、暖灰边线与金色标记构成曲谱卡片。选择标记颜色以预览状态。").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
             HStack {
                 ForEach(Array(colors.enumerated()), id: \.offset) { index, color in
@@ -674,7 +674,7 @@ struct ShowcasePageView: View {
                             CatalogThumbnail(reference: item.screenshotURL, contentRoot: model.contentRoot, size: CGSize(width: 420, height: 190))
                                 .frame(width: 320, height: 175).clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("MIMI GUITAR · PAPER SCORE").font(.system(size: 11, weight: .semibold))
+                                Text("MIMI Guitar").font(.system(size: 11, weight: .semibold))
                                 Spacer(); Text(item.title).font(MIMITheme.displayFont(size: 18, weight: .semibold)); Text(item.artist ?? "未知演奏者").font(MIMITheme.bodyFont(size: 11))
                             }.foregroundStyle(MIMIPalette.surface).padding(15).frame(width: 320, height: 175, alignment: .leading)
                                 .background(MIMIPalette.ink, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))

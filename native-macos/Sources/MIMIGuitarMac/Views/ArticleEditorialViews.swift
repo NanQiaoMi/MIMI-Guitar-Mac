@@ -7,10 +7,17 @@ struct ArticleRow: View {
     let onSelect: () -> Void
 
     private var excerpt: String {
+        // A table or code block reads as noise in one line, so only running text is kept.
         let plain = article.content
+            .components(separatedBy: .newlines)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("|") }
+            .map { $0.replacingOccurrences(of: #"^\s*([-*]|\d+\.)\s+"#, with: "", options: .regularExpression) }
+            .joined(separator: "\n")
             .replacingOccurrences(of: "> [!TIP]", with: "")
             .replacingOccurrences(of: "> [!NOTE]", with: "")
             .components(separatedBy: CharacterSet(charactersIn: "#*>`\r\n"))
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
             .joined(separator: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return String(plain.prefix(120))
@@ -84,7 +91,7 @@ struct PlayerArchitectureDiagramView: View {
         VStack(alignment: .leading, spacing: 14) {
             // Header
             HStack {
-                Text("FIG. 01 · 交互播放器工作台四大视窗协同全景")
+                Text("交互播放器工作台四大视窗协同全景")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(MIMIPalette.muted)
                 Spacer()
@@ -311,7 +318,7 @@ struct StudioWorkflowDiagramView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("FIG. 02 · 制谱工坊 PRO 工作台与全键盘驱动体系")
+                Text("制谱工坊 PRO 工作台与全键盘驱动体系")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(MIMIPalette.muted)
                 Spacer()
@@ -335,7 +342,7 @@ struct StudioWorkflowDiagramView: View {
                 HStack(spacing: 4) {
                     blueprintBadge("Intro 前奏", color: MIMIPalette.wound)
                     blueprintBadge("Verse 主歌", color: MIMIPalette.sounding)
-                    blueprintBadge("Chorus 副歌", color: MIMITheme.signalBlue)
+                    blueprintBadge("Chorus 副歌", color: MIMIPalette.ink)
                     blueprintBadge("Outro 尾奏", color: MIMIPalette.ink)
                 }
             }
@@ -450,94 +457,65 @@ struct StudioWorkflowDiagramView: View {
 
 /// Vector diagram of TAB Anatomy for `art-tab`
 struct TabAnatomyDiagramView: View {
+    private static let strings = ["1 弦 E，最细", "2 弦 B", "3 弦 G", "4 弦 D", "5 弦 A", "6 弦 E，最粗"]
+    /// Columns from left to right: fret marks per string (1 to 6) and what they mean.
+    private static let columns: [(marks: [Int: String], meaning: String)] = [
+        ([3: "0"], "空弦音"),
+        ([3: "0 h 2"], "击弦"),
+        ([3: "2 / 4"], "滑音"),
+        ([3: "3 p 0"], "勾弦"),
+        ([1: "3", 2: "0", 3: "0", 4: "0", 5: "2", 6: "3"], "竖排同时弹"),
+    ]
+    private static let rowHeight: CGFloat = 24
+    private static let labelWidth: CGFloat = 104
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("FIG. 03 · 吉他六线谱（TAB）物理映射与技巧符号对照")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(MIMIPalette.muted)
-                Spacer()
-                Text("直观指位 · 上细下粗")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(MIMITheme.signalBlue)
-            }
-
-            // 6 Strings diagram with labels
-            HStack(alignment: .top, spacing: 16) {
-                VStack(alignment: .trailing, spacing: 10) {
-                    Text("1 弦 (高音 E · 最细)").font(.system(size: 11, weight: .bold)).foregroundStyle(MIMIPalette.soundingText)
-                    Text("2 弦 (B 音)").font(.system(size: 11)).foregroundStyle(MIMIPalette.ink)
-                    Text("3 弦 (G 音)").font(.system(size: 11)).foregroundStyle(MIMIPalette.ink)
-                    Text("4 弦 (D 音)").font(.system(size: 11)).foregroundStyle(MIMIPalette.ink)
-                    Text("5 弦 (A 音)").font(.system(size: 11)).foregroundStyle(MIMIPalette.ink)
-                    Text("6 弦 (低音 E · 最粗)").font(.system(size: 11, weight: .bold)).foregroundStyle(MIMIPalette.soundingText)
-                }
-                .frame(width: 130)
-
-                // Stave lines with example notes
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: MIMIRadius.control)
-                        .fill(MIMIPalette.surface)
-                        .frame(height: 140)
-                        .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
-
-                    VStack(spacing: 16) {
-                        ForEach(0..<6) { idx in
-                            Rectangle()
-                                .fill(MIMIPalette.ink)
-                                .frame(height: CGFloat(1.0 + Double(idx) * 0.25))
-                        }
-                    }
-                    .padding(.horizontal, 16)
-
-                    HStack(spacing: 32) {
-                        VStack(spacing: 4) {
-                            Text("0").font(.system(size: 13, weight: .bold))
-                            Text("空弦音").font(.system(size: 11)).foregroundStyle(MIMIPalette.muted)
-                        }
-
-                        VStack(spacing: 4) {
-                            Text("0 h 2").font(.system(size: 13, weight: .bold)).foregroundStyle(MIMITheme.signalBlue)
-                            Text("击弦(Hammer)").font(.system(size: 11)).foregroundStyle(MIMITheme.signalBlue)
-                        }
-
-                        VStack(spacing: 4) {
-                            Text("2 / 4").font(.system(size: 13, weight: .bold)).foregroundStyle(MIMIPalette.woundText)
-                            Text("滑音(Slide)").font(.system(size: 11)).foregroundStyle(MIMIPalette.woundText)
-                        }
-
-                        VStack(spacing: 4) {
-                            Text("3 p 0").font(.system(size: 13, weight: .bold)).foregroundStyle(MIMITheme.signalBlue)
-                            Text("勾弦(Pull-off)").font(.system(size: 11)).foregroundStyle(MIMITheme.signalBlue)
-                        }
-
-                        // G Chord column
-                        ZStack {
-                            RoundedRectangle(cornerRadius: MIMIRadius.control)
-                                .fill(MIMIPalette.wound.opacity(0.15))
-                            VStack(spacing: 3) {
-                                Text("3").font(.system(size: 11, weight: .bold))
-                                Text("0").font(.system(size: 11, weight: .bold))
-                                Text("0").font(.system(size: 11, weight: .bold))
-                                Text("0").font(.system(size: 11, weight: .bold))
-                                Text("2").font(.system(size: 11, weight: .bold))
-                                Text("3").font(.system(size: 11, weight: .bold))
+        VStack(alignment: .leading, spacing: 8) {
+            Text("六线谱怎么看：线代表弦，数字代表品")
+                .font(.system(size: MIMITypeSize.body, weight: .semibold))
+                .padding(.bottom, 6)
+            ForEach(1...6, id: \.self) { string in
+                HStack(spacing: 0) {
+                    Text(Self.strings[string - 1])
+                        .font(.system(size: MIMITypeSize.caption))
+                        .foregroundStyle(MIMIPalette.muted)
+                        .frame(width: Self.labelWidth, alignment: .leading)
+                    ZStack {
+                        Rectangle()
+                            .fill(MIMIPalette.ink.opacity(0.55))
+                            .frame(height: 0.75 + CGFloat(string) * 0.25)
+                        HStack(spacing: 0) {
+                            ForEach(Self.columns.indices, id: \.self) { index in
+                                mark(Self.columns[index].marks[string])
                             }
                         }
-                        .frame(width: 32, height: 110)
-
-                        Text("纵向排列\n=和弦同时弹")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(MIMIPalette.muted)
-                            .lineSpacing(2)
                     }
-                    .padding(.leading, 24)
+                }
+                .frame(height: Self.rowHeight - 8)
+            }
+            HStack(spacing: 0) {
+                Color.clear.frame(width: Self.labelWidth, height: 1)
+                ForEach(Self.columns.indices, id: \.self) { index in
+                    Text(Self.columns[index].meaning)
+                        .font(.system(size: MIMITypeSize.caption))
+                        .foregroundStyle(MIMIPalette.muted)
+                        .frame(maxWidth: .infinity)
                 }
             }
+            .padding(.top, 4)
         }
+        .foregroundStyle(MIMIPalette.ink)
         .padding(18)
-        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
-        .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(MIMIPalette.rule, lineWidth: 1.5))
+        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func mark(_ text: String?) -> some View {
+        Text(text ?? " ")
+            .font(.system(size: MIMITypeSize.body, weight: .semibold).monospacedDigit())
+            .padding(.horizontal, 4)
+            .background(text == nil ? Color.clear : MIMIPalette.surface)
+            .frame(maxWidth: .infinity)
     }
 }
 
@@ -546,7 +524,7 @@ struct CapoTranspositionDiagramView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("FIG. 04 · 变调夹（Capo）常用定调换算速查表")
+                Text("变调夹（Capo）常用定调换算速查表")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(MIMIPalette.muted)
                 Spacer()
@@ -774,7 +752,7 @@ struct EditorialListView: View {
             ForEach(items) { item in
                 HStack(alignment: .top, spacing: 8) {
                     if item.level == 0 {
-                        Text("❖")
+                        Text("•")
                             .font(.system(size: 11))
                             .foregroundStyle(MIMIPalette.woundText)
                             .padding(.top, 5)
@@ -856,13 +834,13 @@ struct EditorialCalloutView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: isTip ? "lightbulb.fill" : "info.circle.fill")
                 .font(.system(size: 15))
-                .foregroundStyle(isTip ? MIMIPalette.woundText : MIMITheme.signalBlue)
+                .foregroundStyle(isTip ? MIMIPalette.woundText : MIMIPalette.ink)
                 .padding(.top, 2)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(isTip ? MIMIPalette.muted : MIMITheme.signalBlue)
+                    .foregroundStyle(isTip ? MIMIPalette.muted : MIMIPalette.ink)
 
                 ForEach(0..<lines.count, id: \.self) { idx in
                     let l = lines[idx]
@@ -870,7 +848,7 @@ struct EditorialCalloutView: View {
                         HStack(alignment: .top, spacing: 6) {
                             Text("•")
                                 .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(isTip ? MIMIPalette.woundText : MIMITheme.signalBlue)
+                                .foregroundStyle(isTip ? MIMIPalette.woundText : MIMIPalette.ink)
                             EditorialFormattedText(String(l.dropFirst(2)).trimmingCharacters(in: .whitespaces), fontSize: 13.5, color: MIMIPalette.ink)
                         }
                     } else {
@@ -925,20 +903,13 @@ struct ArticleEditorialContent: View {
                         Text(text)
                             .font(MIMITheme.displayFont(size: 24, weight: .bold))
                             .foregroundStyle(MIMIPalette.ink)
-                        Rectangle().fill(MIMIPalette.wound).frame(width: 48, height: 2.5)
                     }
                     .padding(.top, 10)
 
                 case .h2(let text):
-                    HStack(spacing: 8) {
-                        RoundedRectangle(cornerRadius: MIMIRadius.control).fill(MIMIPalette.sounding).frame(width: 4, height: 18)
-                        Image(systemName: h2Icon(for: text))
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(MIMIPalette.soundingText)
-                        Text(text)
-                            .font(MIMITheme.displayFont(size: 18, weight: .bold))
-                            .foregroundStyle(MIMIPalette.ink)
-                    }
+                    Text(text)
+                        .font(MIMITheme.displayFont(size: 18, weight: .bold))
+                        .foregroundStyle(MIMIPalette.ink)
                     .padding(.top, 14)
 
                 case .step(let step, let title, let icon):
@@ -966,43 +937,11 @@ struct ArticleEditorialContent: View {
                     EditorialFormattedText(text, fontSize: 15, color: MIMIPalette.ink)
 
                 case .divider:
-                    HStack(spacing: 8) {
-                        Rectangle().fill(MIMIPalette.rule).frame(height: 1)
-                        Text("").font(.system(size: 11)).foregroundStyle(MIMIPalette.muted)
-                        Rectangle().fill(MIMIPalette.rule).frame(height: 1)
-                    }
+                    Rectangle().fill(MIMIPalette.rule).frame(height: 1)
                     .padding(.vertical, 8)
                 }
             }
         }
-    }
-
-    private func h2Icon(for title: String) -> String {
-        if title.contains("快捷键") || title.contains("键盘") || title.contains("按键") {
-            return "keyboard.fill"
-        }
-        if title.contains("流程") || title.contains("指引") || title.contains("上手") || title.contains("步骤") {
-            return "list.bullet.rectangle.portrait.fill"
-        }
-        if title.contains("和弦") || title.contains("调式") || title.contains("乐理") {
-            return "music.quarternote.3"
-        }
-        if title.contains("六线谱") || title.contains("TAB") || title.contains("琴弦") {
-            return "guitars.fill"
-        }
-        if title.contains("变调夹") || title.contains("Capo") || title.contains("横按") {
-            return "tuningfork"
-        }
-        if title.contains("攻坚") || title.contains("练习") || title.contains("片段") {
-            return "flag.fill"
-        }
-        if title.contains("？") || title.contains("?") || title.contains("为什么") {
-            return "questionmark.circle.fill"
-        }
-        if title.contains("符号") || title.contains("解构") || title.contains("准则") {
-            return "character.book.closed.fill"
-        }
-        return "bookmark.fill"
     }
 
     private enum BlockKind {
@@ -1108,7 +1047,7 @@ struct ArticleEditorialContent: View {
                     if first.hasPrefix("[!TIP]") {
                         isTip = true
                         title = String(first.dropFirst(6)).trimmingCharacters(in: .whitespaces)
-                        if title.isEmpty { title = "琴房手账贴士" }
+                        if title.isEmpty { title = "提示" }
                         startIdx = 1
                     } else if first.hasPrefix("[!NOTE]") {
                         isTip = false

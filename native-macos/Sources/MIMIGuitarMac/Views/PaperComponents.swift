@@ -3,32 +3,6 @@ import ImageIO
 import MIMICore
 import SwiftUI
 
-struct MIMISectionHeading: View {
-    let title: String
-    var subtitle: String? = nil
-    var trailing: AnyView? = nil
-
-    var body: some View {
-        HStack(alignment: .bottom, spacing: 16) {
-            VStack(alignment: .leading, spacing: 7) {
-                Text(title)
-                    .font(MIMITheme.displayFont(size: MIMITypeSize.heading, weight: .bold))
-                    .foregroundStyle(MIMIPalette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(MIMITheme.bodyFont(size: 13))
-                        .foregroundStyle(MIMIPalette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: 8)
-            trailing
-        }
-        .padding(.vertical, 4)
-    }
-}
-
 private struct MIMIFooterNavigationActionKey: EnvironmentKey {
     static let defaultValue: (NativeRoute) -> Void = { _ in }
 }

@@ -43,7 +43,6 @@ enum MIMIRadius {
 
 /// Fonts, and the two status colours outside the core palette.
 enum MIMITheme {
-    static let signalBlue = Color.dynamic(lightHex: 0x1F6484, darkHex: 0x7CC4E4)
     static let green = Color.dynamic(lightHex: 0x2A6434, darkHex: 0x86CB8C)
 
     /// Songti for titles. Named explicitly: the system serif design picks New York for Latin

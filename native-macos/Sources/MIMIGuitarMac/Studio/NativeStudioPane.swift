@@ -103,8 +103,6 @@ struct NativeStudioPane: View {
                     }
                     .padding(24)
                     .frame(maxWidth: 1240)
-                    .background(MIMIPalette.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous))
                     .frame(maxWidth: .infinity)
 
                     MIMISiteFooter()
@@ -117,7 +115,7 @@ struct NativeStudioPane: View {
             Divider()
             statusBar
         }
-        .background(MIMIPalette.surface)
+        .background(MIMIPalette.ground)
         .task {
             await model.loadInitial()
             didFinishInitialLoad = true
@@ -335,7 +333,7 @@ struct NativeStudioPane: View {
                                 .font(.system(size: 13, weight: .bold))
                                 .frame(width: 32, height: 32)
                         }
-                        .menuStyle(.borderlessButton)
+                        .menuStyle(.borderlessButton).fixedSize()
                         .buttonStyle(NativeStudioHeaderButtonStyle())
                     }
                 }
@@ -450,7 +448,7 @@ struct NativeStudioPane: View {
                         } label: {
                             Label("新建", systemImage: "plus")
                         }
-                        .menuStyle(.borderlessButton)
+                        .menuStyle(.borderlessButton).fixedSize()
                         .buttonStyle(NativeStudioHeaderButtonStyle())
                     }
                 }
@@ -519,7 +517,7 @@ struct NativeStudioPane: View {
                 if isDraft { Button("删除本地草稿", role: .destructive) { model.deleteLocalDraft(item.id) } }
                 else { Button("删除工程…", role: .destructive) { model.requestDeleteProject(item.id) } }
             } label: { Image(systemName: "ellipsis").foregroundStyle(.secondary).frame(width: 22, height: 28) }
-                .menuStyle(.borderlessButton)
+                .menuStyle(.borderlessButton).fixedSize()
         }
     }
 

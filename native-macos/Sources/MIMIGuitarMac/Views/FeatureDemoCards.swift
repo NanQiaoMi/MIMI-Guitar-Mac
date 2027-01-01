@@ -247,7 +247,6 @@ struct TrackMixerBentoCard: View {
             HStack {
                 MIMIPill(title: "调音台", tint: MIMIPalette.ink, fill: MIMIPalette.ground)
                 Spacer()
-                Text("MIXER").font(.system(size: 11, weight: .bold)).foregroundStyle(MIMIPalette.muted)
             }
             Text("为每件乐器单独调整聆听重点").font(MIMITheme.displayFont(size: 18, weight: .bold)).foregroundStyle(MIMIPalette.ink)
             Text("静音按钮改变当前预览轨道状态，进入播放器可对真实音轨进行完整混音。")
@@ -406,8 +405,7 @@ struct FretboardBentoCard: View {
                     // 1. Draw fretboard background
                     let bgRect = CGRect(origin: .zero, size: size)
                     let bgPath = Path(roundedRect: bgRect, cornerRadius: MIMIRadius.control)
-                    let gradient = Gradient(colors: [MIMIPalette.ink, MIMIPalette.ink])
-                    context.fill(bgPath, with: .linearGradient(gradient, startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+                    context.fill(bgPath, with: .color(MIMIPalette.ground))
 
                     // 2. Fret marker inlays at frets 3, 5, 7, 9, 12
                     let markerFrets: [Int] = [3, 5, 7, 9, 12]
@@ -425,7 +423,7 @@ struct FretboardBentoCard: View {
                         let x = CGFloat(col + 1) * colWidth
                         let wireWidth: CGFloat = (fretNumbers[col] == 0) ? 3 : 1.4
                         let wireRect = CGRect(x: x - wireWidth, y: 0, width: wireWidth, height: size.height)
-                        context.fill(Path(wireRect), with: .color(MIMIPalette.muted))
+                        context.fill(Path(wireRect), with: .color(MIMIPalette.rule))
                     }
 
                     // 4. Horizontal strings
@@ -433,7 +431,7 @@ struct FretboardBentoCard: View {
                         let y = (CGFloat(stringIndex) + 0.5) * rowHeight
                         let stringGauge: CGFloat = CGFloat(1 + (stringIndex / 2))
                         let stringRect = CGRect(x: 0, y: y - stringGauge / 2, width: size.width, height: stringGauge)
-                        let stringColor = (stringIndex < 2) ? MIMIPalette.rule : MIMIPalette.wound.opacity(0.85)
+                        let stringColor = (stringIndex < 2) ? MIMIPalette.muted : MIMIPalette.wound.opacity(0.85)
                         context.fill(Path(stringRect), with: .color(stringColor))
                     }
 

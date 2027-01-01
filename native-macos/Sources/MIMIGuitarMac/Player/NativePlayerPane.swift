@@ -345,7 +345,7 @@ struct NativePlayerPane: View {
                 }
             }
             .buttonStyle(NativePlayerPillButtonStyle(prominent: model.loopRange != nil))
-            .menuStyle(.borderlessButton)
+            .menuStyle(.borderlessButton).fixedSize()
             .disabled(!model.scoreReady)
             .help(model.scoreReady ? "设置、查看或清除 A–B 循环" : model.scoreAvailabilityReason)
 
@@ -462,7 +462,7 @@ struct NativePlayerPane: View {
                 )
             }
             .buttonStyle(.plain)
-            .menuStyle(.borderlessButton)
+            .menuStyle(.borderlessButton).fixedSize()
             .help("打开练习回顾或手稿分页")
 
             Spacer(minLength: 0)
@@ -603,7 +603,7 @@ struct NativePlayerPane: View {
             } label: {
                 Label(model.useSourceCapo ? "原谱变调夹" : "变调夹 \(model.capo)", systemImage: "guitars")
             }
-            .buttonStyle(NativePlayerPillButtonStyle()).menuStyle(.borderlessButton)
+            .buttonStyle(NativePlayerPillButtonStyle()).menuStyle(.borderlessButton).fixedSize()
             .disabled(!model.scoreReady).help(model.scoreReady ? "设置变调夹或恢复原谱设置" : model.scoreAvailabilityReason)
 
             HStack(spacing: 7) {
@@ -630,7 +630,7 @@ struct NativePlayerPane: View {
             } label: {
                 Label(model.displayMode == "tab" ? "纯六线谱" : "简谱并排", systemImage: "music.note.list")
             }
-            .buttonStyle(NativePlayerPillButtonStyle()).menuStyle(.borderlessButton)
+            .buttonStyle(NativePlayerPillButtonStyle()).menuStyle(.borderlessButton).fixedSize()
             .disabled(!model.scoreReady).help(model.scoreReady ? "切换吉他谱显示模式" : model.scoreAvailabilityReason)
 
             Toggle("数字谱", isOn: Binding(get: { model.numberTab }, set: { model.setNumberTab($0) }))
@@ -643,7 +643,7 @@ struct NativePlayerPane: View {
             } label: {
                 Label(model.chordMode == "diagram" ? "指法图" : "和弦名", systemImage: "hand.draw")
             }
-            .buttonStyle(NativePlayerPillButtonStyle()).menuStyle(.borderlessButton)
+            .buttonStyle(NativePlayerPillButtonStyle()).menuStyle(.borderlessButton).fixedSize()
             .disabled(!model.scoreReady).help(model.scoreReady ? "切换和弦名称或指法图" : model.scoreAvailabilityReason)
 
             HStack(spacing: 7) {

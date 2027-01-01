@@ -26,6 +26,8 @@ Options:
   --scenarios "<list>" Space-separated: launch search-typing route-cycle home-revisit (default: all).
                        score-snapshot records the exact pixels of fixed scores; compare two runs
                        with compare_score_snapshots.py.
+                       page-tour saves pictures of the main pages in light, dark and minimum-size
+                       windows (use --rounds 1); they land in runs/page-tour-1/.
   --build <dir>        Reuse a folder made by verify_macos_compile.sh --output instead of compiling.
   --content <dir>      Content root with a real catalog.sqlite (default: generate a synthetic
                        16,233-score catalog in the output folder).
@@ -144,7 +146,9 @@ launch_once() {
     "$APP" &
   opener=$!
   waited=0
-  while kill -0 "$opener" 2>/dev/null && ((waited < RUN_TIMEOUT)); do sleep 1; waited=$((waited + 1)); done
+  local limit=$RUN_TIMEOUT
+  [[ "$scenario" == page-tour ]] && limit=300
+  while kill -0 "$opener" 2>/dev/null && ((waited < limit)); do sleep 1; waited=$((waited + 1)); done
   if kill -0 "$opener" 2>/dev/null; then
     # Match by bundle name: LaunchServices may report /tmp instead of /private/tmp in the path.
     pkill -f "MIMI Perf.app/Contents/MacOS/MIMIGuitarMac" 2>/dev/null || true
@@ -158,6 +162,8 @@ launch_once() {
 
 # 4. Warm-up: the first launch of a freshly signed binary includes a one-off system security
 # scan (seen as ~30 s before didFinishLaunching), so it is run once and discarded.
+# A sleeping display hides every window, which throttles the app and leaves the score half-scrolled.
+caffeinate -d -i -u -w $$ &
 printf 'Keep the MIMI Perf window visible until all runs finish.\n'
 printf '  warm-up (discarded) ... '
 launch_once launch "$OUT_DIR/homes/warmup" "$OUT_DIR/warmup.json" "$OUT_DIR/warmup.log" && printf 'done\n' || printf 'timed out\n'

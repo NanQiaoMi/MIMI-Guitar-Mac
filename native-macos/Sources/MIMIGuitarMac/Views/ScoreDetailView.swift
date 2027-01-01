@@ -340,8 +340,8 @@ struct ScoreDetailView: View {
                     Group {
                         metadata("热度", item.displayHeat)
                         metadata("上传者", item.uploader ?? "未标注")
-                        metadata("发布日期", item.publishDate ?? item.createdAt ?? "未标注")
-                        if let updatedAt = item.updatedAt { metadata("更新日期", updatedAt) }
+                        metadata("发布日期", (item.publishDate ?? item.createdAt).map { String($0.prefix(10)) } ?? "未标注")
+                        if let updatedAt = item.updatedAt { metadata("更新日期", String(updatedAt.prefix(10))) }
                         if !tags(for: item).isEmpty { metadata("标签", tags(for: item).joined(separator: "、")) }
                     }
                 }
