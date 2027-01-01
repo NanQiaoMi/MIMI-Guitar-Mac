@@ -421,7 +421,7 @@ struct PublishArticleView: View {
     private var bodyValid: Bool { model.articleContent.trimmingCharacters(in: .whitespacesAndNewlines).count >= 10 }
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            PaperPageHeader(eyebrow: "Editorial · Publish", title: "发布文章", subtitle: "把练琴心得、乐理笔记或曲谱解析分享给更多琴友。")
+            PaperPageHeader(title: "发布文章", subtitle: "把练琴心得、乐理笔记或曲谱解析分享给更多琴友。")
             if model.remoteUser == nil {
                 VStack(spacing: 13) { Text("发布文章需要登录").font(MIMITheme.displayFont(size: 20, weight: .semibold)); Button("去登录") { model.navigate(.login) }.buttonStyle(PaperProminentButtonStyle()) }.frame(maxWidth: .infinity, minHeight: 180).mimiCard(fill: MIMITheme.paperWhite)
             } else {

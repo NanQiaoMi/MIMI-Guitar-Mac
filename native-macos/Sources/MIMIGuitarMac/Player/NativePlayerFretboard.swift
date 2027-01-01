@@ -42,19 +42,19 @@ struct NativeFretboardView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Label(track?.name ?? "吉他指板", systemImage: "guitars")
-                    .font(MIMITheme.bodyFont(size: 11.5, weight: .semibold))
-                    .foregroundStyle(MIMITheme.ink)
+                    .font(MIMILegacyTheme.bodyFont(size: 11.5, weight: .semibold))
+                    .foregroundStyle(MIMILegacyTheme.ink)
 
                 if capo > 0 {
                     HStack(spacing: 3) {
                         Image(systemName: "lock.fill").font(.system(size: 8))
                         Text("变调夹 \(capo)品")
                     }
-                    .font(MIMITheme.bodyFont(size: 10, weight: .semibold))
-                    .foregroundStyle(MIMITheme.darkGold)
+                    .font(MIMILegacyTheme.bodyFont(size: 10, weight: .semibold))
+                    .foregroundStyle(MIMILegacyTheme.darkGold)
                     .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(MIMITheme.warmGold.opacity(0.15), in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.warmGold.opacity(0.3), lineWidth: 0.8))
+                    .background(MIMILegacyTheme.warmGold.opacity(0.15), in: Capsule())
+                    .overlay(Capsule().stroke(MIMILegacyTheme.warmGold.opacity(0.3), lineWidth: 0.8))
                 }
 
                 Menu {
@@ -67,12 +67,12 @@ struct NativeFretboardView: View {
                         Text(displayMode.label)
                         Image(systemName: "chevron.down").font(.system(size: 6.5, weight: .bold))
                     }
-                    .font(MIMITheme.bodyFont(size: 10.5, weight: .medium))
-                    .foregroundStyle(MIMITheme.bodyInk)
+                    .font(MIMILegacyTheme.bodyFont(size: 10.5, weight: .medium))
+                    .foregroundStyle(MIMILegacyTheme.bodyInk)
                     .padding(.horizontal, 8)
                     .frame(height: 24)
                     .background(Color.white.opacity(0.9), in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 0.8))
+                    .overlay(Capsule().stroke(MIMILegacyTheme.softBorder, lineWidth: 0.8))
                 }
                 .buttonStyle(.plain)
                 .menuStyle(.borderlessButton)
@@ -88,12 +88,12 @@ struct NativeFretboardView: View {
                         Text(finish.label)
                         Image(systemName: "chevron.down").font(.system(size: 6.5, weight: .bold))
                     }
-                    .font(MIMITheme.bodyFont(size: 10.5, weight: .medium))
-                    .foregroundStyle(MIMITheme.bodyInk)
+                    .font(MIMILegacyTheme.bodyFont(size: 10.5, weight: .medium))
+                    .foregroundStyle(MIMILegacyTheme.bodyInk)
                     .padding(.horizontal, 8)
                     .frame(height: 24)
                     .background(Color.white.opacity(0.9), in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 0.8))
+                    .overlay(Capsule().stroke(MIMILegacyTheme.softBorder, lineWidth: 0.8))
                 }
                 .buttonStyle(.plain)
                 .menuStyle(.borderlessButton)
@@ -113,12 +113,12 @@ struct NativeFretboardView: View {
                         Text(selectedChord.isEmpty ? "自由探索" : selectedChord)
                         Image(systemName: "chevron.down").font(.system(size: 6.5, weight: .bold))
                     }
-                    .font(MIMITheme.bodyFont(size: 10.5, weight: .medium))
-                    .foregroundStyle(MIMITheme.bodyInk)
+                    .font(MIMILegacyTheme.bodyFont(size: 10.5, weight: .medium))
+                    .foregroundStyle(MIMILegacyTheme.bodyInk)
                     .padding(.horizontal, 8)
                     .frame(height: 24)
                     .background(Color.white.opacity(0.9), in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 0.8))
+                    .overlay(Capsule().stroke(MIMILegacyTheme.softBorder, lineWidth: 0.8))
                 }
                 .buttonStyle(.plain)
                 .menuStyle(.borderlessButton)
@@ -127,16 +127,16 @@ struct NativeFretboardView: View {
                 Button { onChordPreview(chordNotes(for: selectedChord)) } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "waveform").font(.system(size: 9, weight: .semibold))
-                        Text("扫弦试听").font(MIMITheme.bodyFont(size: 10.5, weight: .medium))
+                        Text("扫弦试听").font(MIMILegacyTheme.bodyFont(size: 10.5, weight: .medium))
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10)
                     .frame(height: 24)
                     .background(
-                        (track?.percussion == true || (selectedChord.isEmpty && notes.isEmpty)) ? MIMITheme.mutedInk.opacity(0.3) : MIMITheme.terracotta,
+                        (track?.percussion == true || (selectedChord.isEmpty && notes.isEmpty)) ? MIMILegacyTheme.mutedInk.opacity(0.3) : MIMILegacyTheme.terracotta,
                         in: Capsule()
                     )
-                    .shadow(color: (track?.percussion == true || (selectedChord.isEmpty && notes.isEmpty)) ? .clear : MIMITheme.terracotta.opacity(0.25), radius: 3, x: 0, y: 1)
+                    .shadow(color: (track?.percussion == true || (selectedChord.isEmpty && notes.isEmpty)) ? .clear : MIMILegacyTheme.terracotta.opacity(0.25), radius: 3, x: 0, y: 1)
                 }
                 .buttonStyle(.plain)
                 .disabled(track?.percussion == true || (selectedChord.isEmpty && notes.isEmpty))
@@ -145,7 +145,7 @@ struct NativeFretboardView: View {
                 Spacer(minLength: 0)
 
                 Text("点击品位可试听音符")
-                    .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                    .font(MIMILegacyTheme.bodyFont(size: 10)).foregroundStyle(MIMILegacyTheme.mutedInk)
             }
 
             ScrollView(.horizontal) {
@@ -155,7 +155,7 @@ struct NativeFretboardView: View {
                         ForEach(frets, id: \.self) { fret in
                             Text(fret == 0 ? "空弦" : String(fret))
                                 .font(.system(size: 9, weight: (fret == 12 || fret == capo) ? .bold : .regular, design: .rounded).monospacedDigit())
-                                .foregroundStyle(fret == capo ? MIMITheme.terracotta : MIMITheme.mutedInk)
+                                .foregroundStyle(fret == capo ? MIMILegacyTheme.terracotta : MIMILegacyTheme.mutedInk)
                                 .frame(width: fret == 0 ? 42 : 42, height: 18)
                         }
                     }
@@ -163,7 +163,7 @@ struct NativeFretboardView: View {
                         HStack(spacing: 0) {
                             Text("\(string)")
                                 .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
-                                .foregroundStyle(MIMITheme.ink.opacity(0.78))
+                                .foregroundStyle(MIMILegacyTheme.ink.opacity(0.78))
                                 .frame(width: 32, height: 22)
                             ForEach(frets, id: \.self) { fret in
                                 let active = isActive(string: string, fret: fret)
@@ -190,10 +190,10 @@ struct NativeFretboardView: View {
 
                                         if active {
                                             ZStack {
-                                                Circle().fill(MIMITheme.terracotta)
+                                                Circle().fill(MIMILegacyTheme.terracotta)
                                                     .frame(width: 21, height: 21)
                                                     .overlay(Circle().stroke(Color.white.opacity(0.65), lineWidth: 1))
-                                                    .shadow(color: MIMITheme.terracotta.opacity(0.4), radius: 3, x: 0, y: 1)
+                                                    .shadow(color: MIMILegacyTheme.terracotta.opacity(0.4), radius: 3, x: 0, y: 1)
 
                                                 Text(activeLabel(string: string, fret: fret, midi: midi))
                                                     .font(.system(size: 9.5, weight: .bold, design: .rounded))
@@ -202,7 +202,7 @@ struct NativeFretboardView: View {
                                         } else {
                                             Text(cellLabel(string: string, fret: fret, midi: midi))
                                                 .font(.system(size: 8.5, weight: .medium, design: .rounded))
-                                                .foregroundStyle(MIMITheme.ink.opacity(displayMode == .fret ? 0.36 : 0.55))
+                                                .foregroundStyle(MIMILegacyTheme.ink.opacity(displayMode == .fret ? 0.36 : 0.55))
                                                 .lineLimit(1).minimumScaleFactor(0.65)
                                         }
                                     }
@@ -267,7 +267,7 @@ struct NativeFretboardView: View {
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(MIMITheme.softBorder, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(MIMILegacyTheme.softBorder, lineWidth: 1))
             }
             .scrollIndicators(.visible)
             .frame(height: CGFloat(24 * (stringCount + 1) + 10))
@@ -425,7 +425,7 @@ struct NativeManuscriptPanel: View {
                 HStack(spacing: 6) {
                     Image(systemName: "book.pages")
                         .font(.system(size: 11))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .foregroundStyle(MIMILegacyTheme.mutedInk)
 
                     Button {
                         model.scrollToPage(model.currentPage - 1)
@@ -440,8 +440,8 @@ struct NativeManuscriptPanel: View {
                     .opacity(!model.scoreReady || model.currentPage <= 1 ? 0.35 : 1)
 
                     Text("第 \(model.currentPage) / \(max(1, model.pageCount)) 页")
-                        .font(MIMITheme.bodyFont(size: 11.5, weight: .medium).monospacedDigit())
-                        .foregroundStyle(MIMITheme.bodyInk)
+                        .font(MIMILegacyTheme.bodyFont(size: 11.5, weight: .medium).monospacedDigit())
+                        .foregroundStyle(MIMILegacyTheme.bodyInk)
                         .frame(minWidth: 72)
 
                     Button {
@@ -459,7 +459,7 @@ struct NativeManuscriptPanel: View {
                 .padding(.horizontal, 10)
                 .frame(height: 34)
                 .background(Color.white, in: Capsule())
-                .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
+                .overlay(Capsule().stroke(MIMILegacyTheme.softBorder, lineWidth: 1))
                 .shadow(color: Color(hex: 0x483620).opacity(0.025), radius: 3, x: 0, y: 1)
                 .help("谱面分页浏览")
 
@@ -478,8 +478,8 @@ struct NativeManuscriptPanel: View {
                     .disabled(!model.scoreReady)
 
                     Text("\(Int((model.zoom * 100).rounded()))%")
-                        .font(MIMITheme.bodyFont(size: 11, weight: .medium).monospacedDigit())
-                        .foregroundStyle(MIMITheme.bodyInk)
+                        .font(MIMILegacyTheme.bodyFont(size: 11, weight: .medium).monospacedDigit())
+                        .foregroundStyle(MIMILegacyTheme.bodyInk)
                         .frame(width: 38)
 
                     Button {
@@ -497,7 +497,7 @@ struct NativeManuscriptPanel: View {
                 .padding(.horizontal, 10)
                 .frame(height: 34)
                 .background(Color.white, in: Capsule())
-                .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
+                .overlay(Capsule().stroke(MIMILegacyTheme.softBorder, lineWidth: 1))
                 .shadow(color: Color(hex: 0x483620).opacity(0.025), radius: 3, x: 0, y: 1)
                 .help("谱面缩放比例")
 
@@ -518,8 +518,8 @@ struct NativeManuscriptPanel: View {
                 // 1. 小节步进胶囊
                 HStack(spacing: 7) {
                     Text("小节")
-                        .font(MIMITheme.bodyFont(size: 11.5, weight: .medium))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .font(MIMILegacyTheme.bodyFont(size: 11.5, weight: .medium))
+                        .foregroundStyle(MIMILegacyTheme.mutedInk)
 
                     Button {
                         if targetBar > 1 { targetBar -= 1 }
@@ -534,8 +534,8 @@ struct NativeManuscriptPanel: View {
                     .opacity(!model.scoreReady || targetBar <= 1 ? 0.35 : 1)
 
                     Text("第 \(targetBar) / \(max(1, model.barCount)) 小节")
-                        .font(MIMITheme.bodyFont(size: 11.5, weight: .medium).monospacedDigit())
-                        .foregroundStyle(MIMITheme.bodyInk)
+                        .font(MIMILegacyTheme.bodyFont(size: 11.5, weight: .medium).monospacedDigit())
+                        .foregroundStyle(MIMILegacyTheme.bodyInk)
                         .frame(minWidth: 88)
 
                     Button {
@@ -553,7 +553,7 @@ struct NativeManuscriptPanel: View {
                 .padding(.horizontal, 10)
                 .frame(height: 34)
                 .background(Color.white, in: Capsule())
-                .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
+                .overlay(Capsule().stroke(MIMILegacyTheme.softBorder, lineWidth: 1))
                 .shadow(color: Color(hex: 0x483620).opacity(0.025), radius: 3, x: 0, y: 1)
                 .help("调整目标定位小节")
 
@@ -572,9 +572,9 @@ struct NativeManuscriptPanel: View {
                     Image(systemName: "info.circle")
                         .font(.system(size: 10))
                     Text(model.isXhe ? "XHE 文本谱使用和弦图与歌词锚点视图" : "点击谱面音符也会即时跳转对应小节")
-                        .font(MIMITheme.bodyFont(size: 11))
+                        .font(MIMILegacyTheme.bodyFont(size: 11))
                 }
-                .foregroundStyle(MIMITheme.mutedInk)
+                .foregroundStyle(MIMILegacyTheme.mutedInk)
                 .padding(.leading, 4)
 
                 Spacer(minLength: 0)
@@ -600,7 +600,7 @@ struct NativeManuscriptGalleryView: View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Label("谱面高清原稿与实体手稿展台", systemImage: "scroll")
-                    .font(MIMITheme.displayFont(size: 18, weight: .semibold))
+                    .font(MIMILegacyTheme.displayFont(size: 18, weight: .semibold))
                 Spacer()
                 Button { zoom = max(0.5, zoom - 0.25) } label: { Image(systemName: "minus.magnifyingglass") }
                 Text("\(Int((zoom * 100).rounded()))%")
@@ -626,39 +626,39 @@ struct NativeManuscriptGalleryView: View {
                     VStack(spacing: 12) {
                         ProgressView()
                         Text("正在读取原稿扫描件…")
-                            .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk)
+                            .font(MIMILegacyTheme.bodyFont(size: 12)).foregroundStyle(MIMILegacyTheme.mutedInk)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let loadError {
                     VStack(spacing: 12) {
-                        Image(systemName: "exclamationmark.triangle").font(.system(size: 32)).foregroundStyle(MIMITheme.darkGold)
-                        Text("原稿扫描件加载失败").font(MIMITheme.displayFont(size: 17, weight: .semibold))
+                        Image(systemName: "exclamationmark.triangle").font(.system(size: 32)).foregroundStyle(MIMILegacyTheme.darkGold)
+                        Text("原稿扫描件加载失败").font(MIMILegacyTheme.displayFont(size: 17, weight: .semibold))
                         Text(loadError)
-                            .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk)
+                            .font(MIMILegacyTheme.bodyFont(size: 12)).foregroundStyle(MIMILegacyTheme.mutedInk)
                             .multilineTextAlignment(.center).frame(maxWidth: 440)
                     }.frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     VStack(spacing: 12) {
-                        Image(systemName: "doc.viewfinder").font(.system(size: 32)).foregroundStyle(MIMITheme.darkGold)
-                        Text("没有可用的原稿扫描件").font(MIMITheme.displayFont(size: 17, weight: .semibold))
+                        Image(systemName: "doc.viewfinder").font(.system(size: 32)).foregroundStyle(MIMILegacyTheme.darkGold)
+                        Text("没有可用的原稿扫描件").font(MIMILegacyTheme.displayFont(size: 17, weight: .semibold))
                         Text(hasImageSource ? "原稿扫描件尚未载入。" : "此曲目没有登记本地手稿扫描文件；矢量谱仍可在播放器中浏览。")
-                            .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk)
+                            .font(MIMILegacyTheme.bodyFont(size: 12)).foregroundStyle(MIMILegacyTheme.mutedInk)
                             .multilineTextAlignment(.center).frame(maxWidth: 440)
                     }.frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(model.metadataTitle.isEmpty ? "原版手稿" : model.metadataTitle).font(MIMITheme.bodyFont(size: 12, weight: .semibold))
+                    Text(model.metadataTitle.isEmpty ? "原版手稿" : model.metadataTitle).font(MIMILegacyTheme.bodyFont(size: 12, weight: .semibold))
                     Text("本地原始扫描件 · 支持 50%–300% 放大查看 · 原件按曲库资源路径只读访问")
-                        .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                        .font(MIMILegacyTheme.bodyFont(size: 10)).foregroundStyle(MIMILegacyTheme.mutedInk)
                 }
                 Spacer()
-                Text(model.metadataArtist).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                Text(model.metadataArtist).font(MIMILegacyTheme.bodyFont(size: 11)).foregroundStyle(MIMILegacyTheme.mutedInk)
             }.padding(14)
         }
         .frame(minWidth: 850, minHeight: 620)
-        .background(MIMITheme.paper)
+        .background(MIMILegacyTheme.paper)
         .task(id: model.manuscriptScreenshotURL) {
             await loadImage(from: model.manuscriptScreenshotURL)
         }

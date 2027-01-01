@@ -291,7 +291,7 @@ struct DocumentPageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: page == .help ? 32 : 21) {
-            PaperPageHeader(eyebrow: eyebrow, title: page.title, subtitle: introductoryText)
+            PaperPageHeader(title: page.title, subtitle: introductoryText)
             if page == .about { aboutContent }
             else if page == .contact { contactContent }
             else if page == .licenses { licensesContent }
@@ -306,9 +306,6 @@ struct DocumentPageView: View {
         .frame(maxWidth: page == .help ? 768 : 900, alignment: .leading).frame(maxWidth: .infinity, alignment: .top).padding(.top, 9)
     }
 
-    private var eyebrow: String {
-        switch page { case .help: return "Help"; case .about: return "About"; case .privacy: return "Privacy"; case .agreement: return "Agreement"; case .copyright: return "Copyright"; case .licenses: return "Licenses"; case .contact: return "Contact"; case .uploadPolicy: return "Upload Policy" }
-    }
     private var introductoryText: String {
         switch page {
         case .about: return "MIMI Guitar 是一个吉他与尤克里里专属的乐谱网站：在这里，你可以浏览、搜索海量曲谱，在线查看六线谱与和弦谱，并直接播放试听，跟练自己喜欢的歌曲。原生 Mac 版将个人收藏、练习与备份保存在本机。"
@@ -422,7 +419,7 @@ struct PublicUploadDisabledView: View {
     @EnvironmentObject private var model: AppModel
     var body: some View {
         VStack(alignment: .leading, spacing: 19) {
-            PaperPageHeader(eyebrow: "Upload · 本地导入", title: "公开投稿已暂停", subtitle: "公开上传与审核仍关闭。原站上传 API 会返回“暂未开放”；本页面不会尝试提交或伪造审核结果。")
+            PaperPageHeader(title: "公开投稿已暂停", subtitle: "公开上传与审核仍关闭。原站上传 API 会返回“暂未开放”；本页面不会尝试提交或伪造审核结果。")
             VStack(alignment: .leading, spacing: 12) {
                 Label("本地导入仍可使用", systemImage: "square.and.arrow.down.fill").font(MIMITheme.displayFont(size: 20, weight: .semibold)).foregroundStyle(MIMITheme.ink)
                 Text("把你有权使用的曲谱导入本机个人资料。原件与可播放副本会分别保存；单个文件最大 30 MiB。导入内容不会公开发布。")

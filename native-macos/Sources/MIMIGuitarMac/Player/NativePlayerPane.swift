@@ -83,7 +83,7 @@ struct NativePlayerPane: View {
                 } else if model.source == nil {
                     VStack(spacing: 12) {
                         ProgressView()
-                        Text(model.statusMessage).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk)
+                        Text(model.statusMessage).font(MIMILegacyTheme.bodyFont(size: 13)).foregroundStyle(MIMILegacyTheme.mutedInk)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -91,16 +91,16 @@ struct NativePlayerPane: View {
                         NativePlayerWebView(model: model)
                             .id(model.webViewIdentity)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(MIMITheme.paper)
+                            .background(MIMILegacyTheme.paper)
 
                         if let toast = model.loopToastMessage {
                             HStack(spacing: 8) {
                                 Image(systemName: "arrow.triangle.2.circlepath")
                                     .font(.system(size: 13, weight: .bold))
-                                    .foregroundStyle(MIMITheme.terracotta)
+                                    .foregroundStyle(MIMILegacyTheme.terracotta)
                                 Text(toast)
-                                    .font(MIMITheme.bodyFont(size: 12.5, weight: .semibold))
-                                    .foregroundStyle(MIMITheme.bodyInk)
+                                    .font(MIMILegacyTheme.bodyFont(size: 12.5, weight: .semibold))
+                                    .foregroundStyle(MIMILegacyTheme.bodyInk)
                                 Button {
                                     withAnimation(.easeOut(duration: 0.2)) {
                                         model.loopToastMessage = nil
@@ -108,7 +108,7 @@ struct NativePlayerPane: View {
                                 } label: {
                                     Image(systemName: "xmark")
                                         .font(.system(size: 11, weight: .medium))
-                                        .foregroundStyle(MIMITheme.mutedInk)
+                                        .foregroundStyle(MIMILegacyTheme.mutedInk)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -121,7 +121,7 @@ struct NativePlayerPane: View {
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 18)
-                                    .stroke(MIMITheme.terracotta.opacity(0.35), lineWidth: 1)
+                                    .stroke(MIMILegacyTheme.terracotta.opacity(0.35), lineWidth: 1)
                             )
                             .padding(.top, 12)
                             .transition(.move(edge: .top).combined(with: .opacity))
@@ -136,7 +136,7 @@ struct NativePlayerPane: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: (viewportHeight.map { max(360, $0) } ?? 650) + (isPanelCollapsed ? 0 : panelHeight + 10))
-        .background(MIMITheme.paper)
+        .background(MIMILegacyTheme.paper)
         .animation(motionPolicy.panelAnimation, value: isPanelCollapsed)
         .animation(motionPolicy.panelAnimation, value: isFocused)
         .sheet(isPresented: $showManuscriptGallery) {
@@ -264,7 +264,7 @@ struct NativePlayerPane: View {
                     Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
                         .font(.system(size: 11, weight: .bold))
                     Text(model.isPlaying ? "暂停" : "播放")
-                        .font(MIMITheme.bodyFont(size: 12, weight: .semibold))
+                        .font(MIMILegacyTheme.bodyFont(size: 12, weight: .semibold))
                 }
                 .padding(.horizontal, 14)
                 .frame(height: 32)
@@ -286,10 +286,10 @@ struct NativePlayerPane: View {
             Button { model.stopPlayback() } label: {
                 Image(systemName: "backward.end.fill")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(MIMITheme.bodyInk)
+                    .foregroundStyle(MIMILegacyTheme.bodyInk)
                     .frame(width: 32, height: 32)
-                    .background(MIMITheme.paperWhite, in: Circle())
-                    .overlay(Circle().stroke(MIMITheme.softBorder, lineWidth: 1))
+                    .background(MIMILegacyTheme.paperWhite, in: Circle())
+                    .overlay(Circle().stroke(MIMILegacyTheme.softBorder, lineWidth: 1))
                     .shadow(color: Color(nsColor: .dynamic(lightHex: 0x483620, darkHex: 0x000000)).opacity(0.02), radius: 3, x: 0, y: 1)
             }
             .buttonStyle(.plain)
@@ -366,10 +366,10 @@ struct NativePlayerPane: View {
             } label: {
                 Image(systemName: isFocused ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(isFocused ? .white : MIMITheme.bodyInk)
+                    .foregroundStyle(isFocused ? .white : MIMILegacyTheme.bodyInk)
                     .frame(width: 32, height: 32)
-                    .background(isFocused ? MIMITheme.ink : MIMITheme.paperWhite, in: Circle())
-                    .overlay(Circle().stroke(isFocused ? Color.clear : MIMITheme.softBorder, lineWidth: 1))
+                    .background(isFocused ? MIMILegacyTheme.ink : MIMILegacyTheme.paperWhite, in: Circle())
+                    .overlay(Circle().stroke(isFocused ? Color.clear : MIMILegacyTheme.softBorder, lineWidth: 1))
                     .shadow(color: Color(nsColor: .dynamic(lightHex: 0x483620, darkHex: 0x000000)).opacity(0.02), radius: 3, x: 0, y: 1)
             }
             .buttonStyle(.plain)
@@ -423,9 +423,9 @@ struct NativePlayerPane: View {
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(MIMITheme.card)
+        .background(MIMILegacyTheme.card)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(MIMILegacyTheme.softBorder, lineWidth: 1))
         .shadow(color: Color(nsColor: .dynamic(lightHex: 0x483620, darkHex: 0x000000)).opacity(0.03), radius: 8, x: 0, y: 2)
         .padding(.horizontal, 8).padding(.top, 6).padding(.bottom, 6)
     }
@@ -448,24 +448,24 @@ struct NativePlayerPane: View {
                         .font(.system(size: 10, weight: .semibold))
                     if !isPanelCollapsed && (selectedPanel == .review || selectedPanel == .manuscript) {
                         Text(selectedPanel == .review ? "回顾" : "手稿")
-                            .font(MIMITheme.bodyFont(size: 11, weight: .semibold))
+                            .font(MIMILegacyTheme.bodyFont(size: 11, weight: .semibold))
                         Image(systemName: "chevron.down")
                             .font(.system(size: 7, weight: .bold))
                     }
                 }
                 .foregroundStyle(
-                    (!isPanelCollapsed && (selectedPanel == .review || selectedPanel == .manuscript)) ? MIMITheme.darkGold : MIMITheme.bodyInk.opacity(0.8)
+                    (!isPanelCollapsed && (selectedPanel == .review || selectedPanel == .manuscript)) ? MIMILegacyTheme.darkGold : MIMILegacyTheme.bodyInk.opacity(0.8)
                 )
                 .padding(.horizontal, 8)
                 .frame(height: 28)
                 .background(
-                    (!isPanelCollapsed && (selectedPanel == .review || selectedPanel == .manuscript)) ? MIMITheme.paperWhite : Color.clear,
+                    (!isPanelCollapsed && (selectedPanel == .review || selectedPanel == .manuscript)) ? MIMILegacyTheme.paperWhite : Color.clear,
                     in: Capsule()
                 )
                 .overlay(
                     Group {
                         if !isPanelCollapsed && (selectedPanel == .review || selectedPanel == .manuscript) {
-                            Capsule().stroke(MIMITheme.warmGold.opacity(0.4), lineWidth: 1)
+                            Capsule().stroke(MIMILegacyTheme.warmGold.opacity(0.4), lineWidth: 1)
                         }
                     }
                 )
@@ -486,13 +486,13 @@ struct NativePlayerPane: View {
                         Image(systemName: "chevron.up")
                             .font(.system(size: 8, weight: .bold))
                         Text("收起面板")
-                            .font(MIMITheme.bodyFont(size: 10.5, weight: .medium))
+                            .font(MIMILegacyTheme.bodyFont(size: 10.5, weight: .medium))
                     }
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .foregroundStyle(MIMILegacyTheme.mutedInk)
                     .padding(.horizontal, 8)
                     .frame(height: 26)
-                    .background(MIMITheme.paperWhite, in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 0.8))
+                    .background(MIMILegacyTheme.paperWhite, in: Capsule())
+                    .overlay(Capsule().stroke(MIMILegacyTheme.softBorder, lineWidth: 0.8))
                 }
                 .buttonStyle(.plain)
                 .help("收起当前设置面板")
@@ -500,8 +500,8 @@ struct NativePlayerPane: View {
             }
         }
         .padding(3)
-        .background(MIMITheme.navigationSegment, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 0.8))
+        .background(MIMILegacyTheme.navigationSegment, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(MIMILegacyTheme.softBorder, lineWidth: 0.8))
     }
 
     private func drawerPill(_ panel: PlayerPanel, title: String, symbol: String) -> some View {
@@ -515,20 +515,20 @@ struct NativePlayerPane: View {
                 Image(systemName: symbol)
                     .font(.system(size: 10.5, weight: isSelected ? .bold : .medium))
                 Text(title)
-                    .font(MIMITheme.bodyFont(size: 11, weight: isSelected ? .semibold : .medium))
+                    .font(MIMILegacyTheme.bodyFont(size: 11, weight: isSelected ? .semibold : .medium))
                 if isSelected {
                     Image(systemName: "chevron.down")
                         .font(.system(size: 7, weight: .bold))
                 }
             }
-            .foregroundStyle(isSelected ? MIMITheme.darkGold : MIMITheme.bodyInk.opacity(0.82))
+            .foregroundStyle(isSelected ? MIMILegacyTheme.darkGold : MIMILegacyTheme.bodyInk.opacity(0.82))
             .padding(.horizontal, 9)
             .frame(height: 28)
-            .background(isSelected ? MIMITheme.paperWhite : Color.clear, in: Capsule())
+            .background(isSelected ? MIMILegacyTheme.paperWhite : Color.clear, in: Capsule())
             .overlay(
                 Group {
                     if isSelected {
-                        Capsule().stroke(MIMITheme.warmGold.opacity(0.4), lineWidth: 1)
+                        Capsule().stroke(MIMILegacyTheme.warmGold.opacity(0.4), lineWidth: 1)
                     }
                 }
             )
@@ -567,7 +567,7 @@ struct NativePlayerPane: View {
             if selectedPanel != .fretboard {
                 HStack {
                     Label(selectedPanel.title, systemImage: selectedPanel.symbol)
-                        .font(MIMITheme.bodyFont(size: 11.5, weight: .semibold)).foregroundStyle(MIMITheme.ink)
+                        .font(MIMILegacyTheme.bodyFont(size: 11.5, weight: .semibold)).foregroundStyle(MIMILegacyTheme.ink)
                     Spacer(minLength: 0)
                     Button {
                         withAnimation(motionPolicy.panelAnimation) {
@@ -594,8 +594,8 @@ struct NativePlayerPane: View {
             }
         }
         .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 5)
-        .background(MIMITheme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
+        .background(MIMILegacyTheme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(MIMILegacyTheme.softBorder, lineWidth: 1))
     }
 
     private var performanceSettingsPanel: some View {
@@ -623,7 +623,7 @@ struct NativePlayerPane: View {
                 Button { model.setTranspose(model.transpose + 1) } label: { Image(systemName: "plus") }.buttonStyle(.plain)
             }
             .padding(.horizontal, 10).frame(height: 36)
-            .background(MIMITheme.paper, in: Capsule()).overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
+            .background(MIMILegacyTheme.paper, in: Capsule()).overlay(Capsule().stroke(MIMILegacyTheme.softBorder, lineWidth: 1))
             .disabled(!model.scoreReady).help(model.scoreReady ? "按半音移调" : model.scoreAvailabilityReason)
 
             Button { model.restoreDefaults() } label: { Label("恢复默认", systemImage: "arrow.counterclockwise") }
@@ -657,14 +657,14 @@ struct NativePlayerPane: View {
             .disabled(!model.scoreReady).help(model.scoreReady ? "切换和弦名称或指法图" : model.scoreAvailabilityReason)
 
             HStack(spacing: 7) {
-                Text("缩放").font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk)
+                Text("缩放").font(MIMILegacyTheme.bodyFont(size: 12)).foregroundStyle(MIMILegacyTheme.mutedInk)
                 Slider(value: $model.zoom, in: 0.6...1.6, step: 0.05) { editing in
                     if !editing { model.applyZoom() }
                 }
-                .frame(width: 100).disabled(!model.scoreReady).tint(MIMITheme.warmGold)
+                .frame(width: 100).disabled(!model.scoreReady).tint(MIMILegacyTheme.warmGold)
             }
             .padding(.horizontal, 10).frame(height: 36)
-            .background(MIMITheme.paper, in: Capsule()).overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
+            .background(MIMILegacyTheme.paper, in: Capsule()).overlay(Capsule().stroke(MIMILegacyTheme.softBorder, lineWidth: 1))
             .help(model.scoreReady ? "按原谱缩放规则调整谱面" : model.scoreAvailabilityReason)
 
             Toggle("实时指板", isOn: Binding(get: { model.showFretboard }, set: { model.setShowFretboard($0) }))
@@ -677,7 +677,7 @@ struct NativePlayerPane: View {
         }
         .overlay(alignment: .bottomTrailing) {
             if !model.scoreReady {
-                Text(model.scoreAvailabilityReason).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                Text(model.scoreAvailabilityReason).font(MIMILegacyTheme.bodyFont(size: 11)).foregroundStyle(MIMILegacyTheme.mutedInk)
                     .padding(.top, 4).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -741,7 +741,7 @@ struct NativePlayerPane: View {
 
                 Text(model.statusMessage)
                     .font(.caption)
-            .foregroundColor(model.playerError == nil ? MIMITheme.mutedInk : MIMITheme.terracotta)
+            .foregroundColor(model.playerError == nil ? MIMILegacyTheme.mutedInk : MIMILegacyTheme.terracotta)
                     .lineLimit(1)
                     .textSelection(.enabled)
 

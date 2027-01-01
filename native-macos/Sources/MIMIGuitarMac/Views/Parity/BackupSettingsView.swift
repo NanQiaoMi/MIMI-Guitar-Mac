@@ -33,7 +33,7 @@ struct BackupSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            PaperPageHeader(eyebrow: "本设备个人资料", title: "数据与备份", subtitle: "查看本设备资料、导出完整备份，或先校验备份内容再合并恢复。")
+            PaperPageHeader(title: "数据与备份", subtitle: "查看本设备资料、导出完整备份，或先校验备份内容再合并恢复。")
             if let notice { PaperNotice(text: notice) }
             if let errorMessage { PaperNotice(text: errorMessage, error: true) }
             if isBusy { HStack(spacing: 10) { ProgressView().controlSize(.small); Text(progress.isEmpty ? "正在处理个人资料…" : progress).font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk) }.padding(12).mimiCard(radius: 12, fill: MIMITheme.paperWhite, shadowOpacity: 0.02) }

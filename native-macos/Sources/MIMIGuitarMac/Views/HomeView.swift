@@ -693,7 +693,6 @@ struct HomeView: View {
                 LinearGradient(colors: [Color(hex: 0x2D2926), Color(hex: 0x3A342F), Color(hex: 0x25211E)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 RadialGradient(colors: [MIMITheme.warmGold.opacity(0.22), .clear], center: .bottomLeading, startRadius: 2, endRadius: 360)
                 RadialGradient(colors: [MIMITheme.terracotta.opacity(0.16), .clear], center: .topTrailing, startRadius: 4, endRadius: 330)
-                PaperGrainOverlay(opacity: 0.06)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))

@@ -314,7 +314,7 @@ final class NativePositionSlider: NSSlider {
         layer?.masksToBounds = false
 
         trackLayer.fillColor = nil
-        trackLayer.strokeColor = NSColor(MIMITheme.softBorder).cgColor
+        trackLayer.strokeColor = NSColor(MIMILegacyTheme.softBorder).cgColor
         trackLayer.lineCap = .round
         trackLayer.actions = ["path": NSNull(), "strokeEnd": NSNull()]
 
@@ -325,12 +325,12 @@ final class NativePositionSlider: NSSlider {
         loopRangeLayer.isHidden = true
 
         progressLayer.fillColor = nil
-        progressLayer.strokeColor = NSColor(MIMITheme.terracotta).cgColor
+        progressLayer.strokeColor = NSColor(MIMILegacyTheme.terracotta).cgColor
         progressLayer.lineCap = .round
         progressLayer.actions = ["path": NSNull(), "strokeEnd": NSNull()]
 
         knobLayer.backgroundColor = NSColor.white.cgColor
-        knobLayer.borderColor = NSColor(MIMITheme.softBorder).cgColor
+        knobLayer.borderColor = NSColor(MIMILegacyTheme.softBorder).cgColor
         knobLayer.borderWidth = 1
         knobLayer.masksToBounds = true
         knobLayer.actions = ["position": NSNull(), "bounds": NSNull(), "cornerRadius": NSNull()]

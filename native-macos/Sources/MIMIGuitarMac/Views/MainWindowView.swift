@@ -31,11 +31,8 @@ struct MainWindowView: View {
                     .accessibilityHidden(true)
             }
 
-            ZStack {
-                MIMITheme.paper
-                StaticPaperAmbience()
-            }
-            .ignoresSafeArea()
+            MIMIPalette.ground
+                .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 navigationChrome

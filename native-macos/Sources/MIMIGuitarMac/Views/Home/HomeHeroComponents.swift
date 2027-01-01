@@ -6,7 +6,6 @@ struct HomeHeroBackdrop: View {
         ZStack(alignment: .topTrailing) {
             LinearGradient(colors: [MIMITheme.paperWhite.opacity(0.97), Color(hex: 0xFCF8F0), MIMITheme.paperWhite], startPoint: .topLeading, endPoint: .bottomTrailing)
             RadialGradient(colors: [MIMITheme.warmGold.opacity(0.12), .clear], center: UnitPoint(x: 0.85, y: 0.08), startRadius: 10, endRadius: 600)
-            PaperGrainOverlay()
         }
     }
 }
@@ -302,17 +301,3 @@ struct HeroTabStaff: View {
         .accessibilityLabel("\(masterpiece.title) 原版六线谱片段")
     }
 }
-
-
-
-struct PaperGrainOverlay: View {
-    var opacity = 0.14
-    var body: some View {
-        Image(decorative: PaperAmbienceTile.grain, scale: 2, orientation: .up)
-            .resizable(resizingMode: .tile)
-            .opacity(opacity / 0.14)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-}
-

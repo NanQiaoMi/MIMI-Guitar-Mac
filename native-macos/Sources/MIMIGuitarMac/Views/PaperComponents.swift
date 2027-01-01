@@ -11,19 +11,14 @@ struct MIMISectionHeading: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 16) {
             VStack(alignment: .leading, spacing: 7) {
-                HStack(spacing: 10) {
-                    Capsule().fill(MIMITheme.warmGold.gradient).frame(width: 5, height: 26)
-                    Text(title)
-                        .font(MIMITheme.displayFont(size: 27, weight: .bold))
-                        .foregroundStyle(MIMITheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, 4)
+                Text(title)
+                    .font(MIMITheme.displayFont(size: MIMITypeSize.heading, weight: .bold))
+                    .foregroundStyle(MIMIPalette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let subtitle {
                     Text(subtitle)
                         .font(MIMITheme.bodyFont(size: 13))
                         .foregroundStyle(MIMITheme.mutedInk)
-                        .padding(.leading, 15)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -67,8 +62,8 @@ struct MIMISiteFooter: View {
             HStack(spacing: 8) {
                 Text("MIMI Guitar")
                     .font(MIMITheme.displayFont(size: 13, weight: .bold))
-                    .foregroundStyle(Color(hex: 0x24201D))
-                Text("· 纸本墨韵 · 专业数字乐谱工坊")
+                    .foregroundStyle(MIMIPalette.ink)
+                Text("吉他与尤克里里乐谱")
                     .font(MIMITheme.bodyFont(size: 12))
                     .foregroundStyle(MIMITheme.mutedInk)
             }
@@ -95,8 +90,7 @@ struct MIMISiteFooter: View {
         .frame(maxWidth: 1152)
         .padding(.vertical, 28)
         .frame(maxWidth: .infinity)
-        .background(Color(hex: 0xF7F3EB).opacity(0.92))
-        .overlay(alignment: .top) {
+                .overlay(alignment: .top) {
             Rectangle().fill(MIMITheme.softBorder).frame(height: 1)
         }
     }
@@ -166,140 +160,20 @@ private struct MIMIFooterLinkFlow: Layout {
     }
 }
 
-struct StaticPaperAmbience: View {
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            Image(decorative: PaperAmbienceTile.grain, scale: 2, orientation: .up)
-                .resizable(resizingMode: .tile)
-
-            HStack(spacing: 0) {
-                StaticStaveWing(leading: true)
-                Spacer(minLength: 0)
-                StaticStaveWing(leading: false)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct StaticStaveWing: View {
-    let leading: Bool
-
-    var body: some View {
-        Image(decorative: leading ? PaperAmbienceTile.stavesLeading : PaperAmbienceTile.stavesTrailing, scale: 5, orientation: .up)
-            .resizable(resizingMode: .tile)
-            .frame(width: 240)
-            .frame(maxHeight: .infinity)
-    }
-}
-
-enum PaperAmbienceTile {
-    static let grain = makeGrainTile()
-    static let stavesLeading = makeStaveTile(leading: true)
-    static let stavesTrailing = makeStaveTile(leading: false)
-
-    private static func makeGrainTile() -> CGImage {
-        let side = 512
-        var state: UInt64 = 0x4D494D4950415045
-        var bytes = [UInt8](repeating: 0, count: side * side * 4)
-        for pixel in 0..<(side * side) {
-            state &+= 0x9E3779B97F4A7C15
-            var value = state
-            value = (value ^ (value >> 30)) &* 0xBF58476D1CE4E5B9
-            value = (value ^ (value >> 27)) &* 0x94D049BB133111EB
-            value ^= value >> 31
-            // Pre-multiplied alpha grain so standard source-over blending matches 3.5% multiply without framebuffer readback.
-            let darkness = Int(224 - (value & 0xCF))
-            let alpha = UInt8(max(0, min(12, (darkness * 9) / 224)))
-            let offset = pixel * 4
-            bytes[offset] = UInt8((Int(alpha) * 72) / 255)
-            bytes[offset + 1] = UInt8((Int(alpha) * 54) / 255)
-            bytes[offset + 2] = UInt8((Int(alpha) * 32) / 255)
-            bytes[offset + 3] = alpha
-        }
-        let data = Data(bytes) as CFData
-        guard let provider = CGDataProvider(data: data),
-              let image = CGImage(
-                width: side,
-                height: side,
-                bitsPerComponent: 8,
-                bitsPerPixel: 32,
-                bytesPerRow: side * 4,
-                space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue),
-                provider: provider,
-                decode: nil,
-                shouldInterpolate: false,
-                intent: .defaultIntent
-              ) else {
-            preconditionFailure("Unable to create the static paper grain tile")
-        }
-        return image
-    }
-
-    private static func makeStaveTile(leading: Bool) -> CGImage {
-        let width = 1200 // 240pt at scale 5
-        let height = 454
-        guard let context = CGContext(
-            data: nil,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: width * 4,
-            space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else {
-            preconditionFailure("Unable to create the static stave tile")
-        }
-
-        context.translateBy(x: 0, y: CGFloat(height))
-        context.scaleBy(x: 1, y: -1)
-        let lineOffsets: [CGFloat] = [0, 5.2, 10.4, 15.6, 20.8]
-        for staffTop in [CGFloat(0), 90.8] {
-            for offset in lineOffsets {
-                let y = (staffTop + offset) * 5
-                context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.75))
-                context.fill(CGRect(x: 0, y: y, width: CGFloat(width), height: 5))
-                context.setFillColor(CGColor(red: 0.77, green: 0.60, blue: 0.27, alpha: 0.14))
-                context.fill(CGRect(x: 0, y: y + 5, width: CGFloat(width), height: 5))
-            }
-        }
-        // Bake horizontal fade mask directly into the tile alpha channel to avoid per-frame offscreen masking.
-        context.setBlendMode(.destinationIn)
-        let colorSpace = CGColorSpaceCreateDeviceRGB()
-        let colors = [
-            CGColor(red: 0, green: 0, blue: 0, alpha: 1.0),
-            CGColor(red: 0, green: 0, blue: 0, alpha: 0.75),
-            CGColor(red: 0, green: 0, blue: 0, alpha: 0.0),
-        ] as CFArray
-        let locations: [CGFloat] = [0.0, 0.4, 1.0]
-        if let gradient = CGGradient(colorsSpace: colorSpace, colors: colors, locations: locations) {
-            let start = CGPoint(x: leading ? 0 : CGFloat(width), y: 0)
-            let end = CGPoint(x: leading ? CGFloat(width) : 0, y: 0)
-            context.drawLinearGradient(gradient, start: start, end: end, options: [])
-        }
-        guard let image = context.makeImage() else {
-            preconditionFailure("Unable to finish the static stave tile")
-        }
-        return image
-    }
-}
-
+/// A short fact about a score (key, form, level).
 struct MIMIPill: View {
     let title: String
-    var tint: Color = MIMITheme.bodyInk
-    var fill: Color = MIMITheme.paper
+    var tint: Color = MIMIPalette.muted
+    var fill: Color = .clear
 
     var body: some View {
         Text(title)
-            .font(.system(size: 11, weight: .medium))
+            .font(.system(size: MIMITypeSize.caption, weight: .medium))
             .foregroundStyle(tint)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(fill, in: Capsule())
-            .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 0.8))
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(fill, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
     }
 }
 
@@ -315,17 +189,7 @@ struct DifficultyBadge: View {
         default: return "未标注"
         }
     }
-    private var tint: Color {
-        switch difficulty {
-        case 1: return Color(hex: 0x2E7D32)
-        case 2: return Color(hex: 0x00838F)
-        case 3: return Color(hex: 0x1565C0)
-        case 4: return Color(hex: 0xE65100)
-        case 5...: return Color(hex: 0xB71C1C)
-        default: return MIMITheme.mutedInk
-        }
-    }
-    var body: some View { MIMIPill(title: label, tint: tint, fill: tint.opacity(0.08)) }
+    var body: some View { MIMIPill(title: label) }
 }
 
 struct CatalogThumbnail: View {
@@ -443,14 +307,13 @@ struct ScoreActionButton: View {
                 .font(MIMITheme.bodyFont(size: 12.5, weight: .medium))
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
-                .foregroundStyle(prominent ? .white : MIMITheme.bodyInk)
-                .background(prominent ? MIMITheme.ink : MIMITheme.paperWhite, in: Capsule())
+                .foregroundStyle(prominent ? MIMIPalette.ground : MIMIPalette.ink)
+                .background(prominent ? MIMIPalette.ink : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 .overlay {
                     if !prominent {
-                        Capsule().stroke(MIMITheme.softBorder, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1)
                     }
                 }
-                .shadow(color: Color(hex: 0x483620).opacity(0.03), radius: 6, x: 0, y: 2)
         }
         .buttonStyle(.plain)
     }
@@ -509,10 +372,9 @@ struct PaperMenuPicker<T: Hashable>: View {
         .menuStyle(.borderlessButton)
         .padding(.horizontal, 14)
         .frame(minHeight: 37)
-        .background(isHovered ? MIMITheme.paperWhite.opacity(0.95) : MIMITheme.paperWhite, in: Capsule())
-        .overlay(Capsule().stroke(isHovered ? MIMITheme.warmGold.opacity(0.6) : MIMITheme.softBorder, lineWidth: 1))
-        .shadow(color: Color(hex: 0x483620).opacity(isHovered ? 0.05 : 0.02), radius: 4, x: 0, y: 1.5)
-        .contentShape(Capsule())
+        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+        .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(isHovered ? MIMIPalette.ink : MIMIPalette.rule, lineWidth: 1))
+        .contentShape(Rectangle())
         .fixedSize(horizontal: true, vertical: false)
         .onHover { isHovered = $0 }
     }
