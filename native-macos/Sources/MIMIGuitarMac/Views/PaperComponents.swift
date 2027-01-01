@@ -99,6 +99,16 @@ struct QuietButton: View {
     }
 }
 
+/// The same row for content that holds several controls.
+struct RuledRow: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .bottom) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
+    }
+}
+
 /// A full-width list row with a hairline below it.
 struct RuledRowButtonStyle: ButtonStyle {
     var minHeight: CGFloat = 42

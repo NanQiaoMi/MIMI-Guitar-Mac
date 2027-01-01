@@ -390,6 +390,8 @@ final class AppModel: ObservableObject {
     private func apply(_ snapshot: PersonalData) {
         guard snapshot.revision >= personalSnapshot.revision else { return }
         let normalized = snapshot.currentSchema
+        // Pages refresh when they appear; publishing identical data would rebuild them a second time.
+        guard normalized != personalSnapshot else { return }
         let sortedPractice = normalized.practiceItems.sorted { $0.order < $1.order }
         let sortedHistory = normalized.history.sorted { $0.time > $1.time }
         favoriteIDs = Set(normalized.favorites)

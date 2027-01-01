@@ -18,17 +18,6 @@ struct PersonalLibraryView: View {
 
         var id: String { rawValue }
 
-        var icon: String {
-            switch self {
-            case .queue: return "list.bullet.rectangle"
-            case .favorites: return "heart.fill"
-            case .imported: return "doc.badge.arrow.up"
-            case .projects: return "music.quarternote.3"
-            case .archived: return "archivebox"
-            case .recent: return "clock.arrow.circlepath"
-            case .search: return "magnifyingglass"
-            }
-        }
     }
 
     @State private var selectedTab: PersonalLibraryTab = .queue
@@ -186,150 +175,50 @@ struct PersonalLibraryView: View {
     }
 
     private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        MIMIPill(title: "LOCAL VAULT", tint: MIMITheme.darkGold, fill: MIMITheme.warmGold.opacity(0.12))
-                        Text("本设备个人资料").font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk)
-                    }
-                    Text("我的谱")
-                        .font(MIMITheme.displayFont(size: 34, weight: .bold))
-                        .foregroundStyle(MIMITheme.ink)
-                        .padding(.vertical, 1)
-                    Text("收藏、待练、自制曲谱与练习数据安全保存在本地。支持直接导入 GP / IBE / XHE 格式并随时导出备份。")
-                        .font(MIMITheme.bodyFont(size: 13))
-                        .foregroundStyle(MIMITheme.bodyInk)
-                        .lineSpacing(3)
-                }
-
-                Spacer(minLength: 16)
-
-                HStack(spacing: 10) {
-                    PaperMenuPicker(
-                        title: "乐器",
-                        selection: $selectedCategory,
-                        options: [
-                            PaperMenuOption("guitar", "吉他", icon: "guitars"),
-                            PaperMenuOption("ukulele", "尤克里里", icon: "music.note"),
-                            PaperMenuOption("bass", "贝斯", icon: "tuningfork"),
-                        ],
-                        prefix: "乐器："
-                    )
-
-                    Button {
-                        model.selectedImportCategory = selectedCategory
-                        model.importScoreWithPanel()
-                    } label: {
-                        Label(model.isImporting ? "正在导入…" : "导入个人谱", systemImage: "square.and.arrow.down")
-                    }
-                    .buttonStyle(PaperProminentButtonStyle())
-                    .disabled(model.isImporting)
-
-                    Button {
-                        model.navigate(.dataSettings)
-                    } label: {
-                        Label("数据管理", systemImage: "gearshape")
-                    }
-                    .buttonStyle(PaperSecondaryButtonStyle())
-                }
+        HStack(alignment: .center, spacing: 10) {
+            Text("我的谱")
+                .font(MIMITheme.displayFont(size: MIMITypeSize.title, weight: .bold))
+                .foregroundStyle(MIMIPalette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 16)
+            PaperMenuPicker(
+                title: "乐器",
+                selection: $selectedCategory,
+                options: [
+                    PaperMenuOption("guitar", "吉他"),
+                    PaperMenuOption("ukulele", "尤克里里"),
+                    PaperMenuOption("bass", "贝斯"),
+                ],
+                prefix: "导入为"
+            )
+            Button(model.isImporting ? "正在导入" : "导入曲谱") {
+                model.selectedImportCategory = selectedCategory
+                model.importScoreWithPanel()
             }
-
-            // Metric Summary Pills
-            HStack(spacing: 12) {
-                metricPill(title: "待练队列", count: queueScores.count, icon: "list.bullet.rectangle", color: MIMITheme.darkGold) {
-                    withAnimation { selectedTab = .queue }
-                }
-                metricPill(title: "我的收藏", count: favoriteScores.count, icon: "heart.fill", color: MIMITheme.terracotta) {
-                    withAnimation { selectedTab = .favorites }
-                }
-                metricPill(title: "本地导入", count: importedScores.count, icon: "doc.badge.arrow.up", color: MIMITheme.signalBlue) {
-                    withAnimation { selectedTab = .imported }
-                }
-                metricPill(title: "工坊工程", count: model.personalSnapshot.projects.count, icon: "music.quarternote.3", color: Color(hex: 0x5D4836)) {
-                    withAnimation { selectedTab = .projects }
-                }
-            }
+            .buttonStyle(PaperProminentButtonStyle())
+            .disabled(model.isImporting)
+            .help("支持 IBE、Guitar Pro 和 XHE")
+            Button("数据与备份") { model.navigate(.dataSettings) }
+                .buttonStyle(PaperSecondaryButtonStyle())
         }
-        .padding(.bottom, 4)
-    }
-
-    private func metricPill(title: String, count: Int, icon: String, color: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(color)
-                Text(title)
-                    .font(MIMITheme.bodyFont(size: 12, weight: .medium))
-                    .foregroundStyle(MIMITheme.bodyInk)
-                Text("\(count)")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundStyle(color)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
-            .background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
     }
 
     private var tabBarSection: some View {
-        HStack(spacing: 12) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(PersonalLibraryTab.allCases) { tab in
-                        let isSelected = selectedTab == tab
-                        let count = tabCount(for: tab)
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.18)) {
-                                selectedTab = tab
-                            }
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: tab.icon)
-                                    .font(.system(size: 11, weight: isSelected ? .bold : .medium))
-                                Text(tab.rawValue)
-                                    .font(MIMITheme.bodyFont(size: 12, weight: isSelected ? .semibold : .medium))
-                                if let count, count > 0 {
-                                    Text("\(count)")
-                                        .font(.system(size: 10, weight: .bold, design: .rounded))
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 1)
-                                        .background(isSelected ? Color.white.opacity(0.25) : MIMITheme.warmGold.opacity(0.18), in: Capsule())
-                                }
-                            }
-                            .foregroundStyle(isSelected ? .white : MIMITheme.bodyInk)
-                            .padding(.horizontal, 14)
-                            .frame(height: 36)
-                            .background(isSelected ? MIMITheme.ink : MIMITheme.paperWhite, in: Capsule())
-                            .overlay(Capsule().stroke(isSelected ? Color.clear : MIMITheme.softBorder, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.vertical, 2)
+        HStack(alignment: .firstTextBaseline, spacing: 20) {
+            ForEach(PersonalLibraryTab.allCases) { tab in
+                let count = tabCount(for: tab) ?? 0
+                Button(count > 0 ? "\(tab.rawValue) \(count)" : tab.rawValue) { selectedTab = tab }
+                    .buttonStyle(UnderlineTabStyle(isSelected: selectedTab == tab))
             }
-
+            Spacer(minLength: 8)
             if selectedTab != .search {
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(MIMITheme.mutedInk)
-                    TextField("在此列表中筛选...", text: $localFilterText)
-                        .textFieldStyle(.plain)
-                        .font(MIMITheme.bodyFont(size: 12))
-                    if !localFilterText.isEmpty {
-                        Button { localFilterText = "" } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(MIMITheme.mutedInk)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .frame(width: 200, height: 36)
-                .background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
+                TextField("筛选", text: $localFilterText)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: MIMITypeSize.body))
+                    .padding(.horizontal, 10)
+                    .frame(width: 180, height: 32)
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
             }
         }
     }
@@ -366,13 +255,13 @@ struct PersonalLibraryView: View {
         VStack(alignment: .leading, spacing: 14) {
             let filtered = filterScores(queueScores)
             if queueScores.isEmpty {
-                sectionEmpty(title: "待练队列目前为空", detail: "可从下方“曲库查找”中搜索喜欢的曲目加入待练，或导入自己的吉他谱。", action: "前往曲库查找", destination: nil) {
+                sectionEmpty(title: "待练队列是空的", detail: "在曲库里找到想练的曲子加入待练，或导入自己的谱。", action: "前往曲库查找", destination: nil) {
                     selectedTab = .search
                 }
             } else if filtered.isEmpty {
                 sectionEmpty(title: "没有匹配筛选结果的待练曲谱", detail: "请尝试更改搜索关键词或清空筛选条件。")
             } else {
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: 0) {
                     ForEach(Array(filtered.enumerated()), id: \.element.id) { index, score in
                         personalScoreCard(score, mode: .queue(index: index))
                     }
@@ -392,7 +281,7 @@ struct PersonalLibraryView: View {
             } else if filtered.isEmpty {
                 sectionEmpty(title: "没有匹配筛选结果的收藏曲谱", detail: "请尝试更改搜索关键词或清空筛选条件。")
             } else {
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: 0) {
                     ForEach(filtered) { score in
                         personalScoreCard(score, mode: .favorite)
                     }
@@ -404,15 +293,13 @@ struct PersonalLibraryView: View {
 
     private var importedView: some View {
         VStack(alignment: .leading, spacing: 18) {
-            importBanner
-
             let filtered = filterScores(importedScores)
             if importedScores.isEmpty {
-                sectionEmpty(title: "还没有导入个人曲谱", detail: "点击上方“选择文件并导入”支持导入 GP / IBE / XHE 格式。")
+                sectionEmpty(title: "还没有导入个人曲谱", detail: "选择“导入曲谱”，可以打开 Guitar Pro、IBE 和 XHE 文件。原始文件会完整保留。")
             } else if filtered.isEmpty {
                 sectionEmpty(title: "没有匹配筛选结果的导入曲谱", detail: "请尝试更改搜索关键词或清空筛选条件。")
             } else {
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: 0) {
                     ForEach(filtered) { score in
                         personalScoreCard(score, mode: .imported)
                     }
@@ -422,67 +309,10 @@ struct PersonalLibraryView: View {
         }
     }
 
-    private var importBanner: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("导入本地个人乐谱")
-                        .font(MIMITheme.displayFont(size: 17, weight: .bold))
-                        .foregroundStyle(MIMITheme.ink)
-                        .padding(.vertical, 1)
-                    Text("支持 IBE、Guitar Pro (.gp, .gp3, .gp4, .gp5, .gpx) 与 XHE 格式。导入的曲谱与原始文件独立保管并完整校验。")
-                        .font(MIMITheme.bodyFont(size: 12))
-                        .foregroundStyle(MIMITheme.mutedInk)
-                }
-                Spacer()
-            }
-            HStack(spacing: 12) {
-                PaperMenuPicker(
-                    title: "乐器",
-                    selection: $selectedCategory,
-                    options: [
-                        PaperMenuOption("guitar", "吉他", icon: "guitars"),
-                        PaperMenuOption("ukulele", "尤克里里", icon: "music.note"),
-                        PaperMenuOption("bass", "贝斯", icon: "tuningfork"),
-                    ],
-                    prefix: "乐器："
-                )
-
-                Button {
-                    model.selectedImportCategory = selectedCategory
-                    model.importScoreWithPanel()
-                } label: {
-                    Label(model.isImporting ? "正在解析导入…" : "选择文件并导入", systemImage: "square.and.arrow.down")
-                }
-                .buttonStyle(PaperProminentButtonStyle())
-                .disabled(model.isImporting)
-            }
-        }
-        .padding(18)
-        .background(Color(hex: 0xFDFBF7), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
-    }
-
     private var projectsView: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("个人工坊工程")
-                        .font(MIMITheme.displayFont(size: 18, weight: .bold))
-                        .foregroundStyle(MIMITheme.ink)
-                        .padding(.vertical, 1)
-                    Text("从这里继续编辑草稿，或把已保存工程转为待练谱。")
-                        .font(MIMITheme.bodyFont(size: 12))
-                        .foregroundStyle(MIMITheme.mutedInk)
-                }
-                Spacer()
-                Button {
-                    model.navigate(.studio)
-                } label: {
-                    Label("进入制谱工坊 PRO", systemImage: "plus")
-                }
-                .buttonStyle(PaperProminentButtonStyle())
-            }
+            Button("新建工程") { model.navigate(.studio) }
+                .buttonStyle(PaperSecondaryButtonStyle())
 
             let filtered = model.personalSnapshot.projects.filter { p in
                 let q = localFilterText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -491,43 +321,20 @@ struct PersonalLibraryView: View {
             }.sorted { $0.updatedAt > $1.updatedAt }
 
             if model.personalSnapshot.projects.isEmpty {
-                sectionEmpty(title: "还没有工坊工程草稿", detail: "打开制谱工坊 PRO 可从空白工程或现有曲谱开始改编制谱。", action: "打开工坊 PRO", destination: .studio)
+                sectionEmpty(title: "还没有工坊工程", detail: "在工坊里从空白谱或现有曲谱开始制谱，保存后会出现在这里。", action: "打开工坊", destination: .studio)
             } else if filtered.isEmpty {
                 sectionEmpty(title: "没有匹配筛选结果的工程", detail: "请尝试更改搜索关键词或清空筛选条件。")
             } else {
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: 0) {
                     ForEach(filtered) { project in
-                        HStack(alignment: .center, spacing: 14) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(Color(hex: 0xF5F0E6))
-                                Image(systemName: "music.quarternote.3")
-                                    .font(.system(size: 18))
-                                    .foregroundStyle(MIMITheme.darkGold)
-                            }
-                            .frame(width: 48, height: 48)
-
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(project.title)
-                                    .font(MIMITheme.displayFont(size: 15, weight: .bold))
-                                    .foregroundStyle(MIMITheme.ink)
-                                    .lineLimit(1)
-                                Text("\(project.tracks.count) 条音轨 · \(project.bars.count) 小节 · \(project.key) 调 · \(project.initialTempo) BPM")
-                                    .font(MIMITheme.bodyFont(size: 11))
-                                    .foregroundStyle(MIMITheme.mutedInk)
-                                    .lineLimit(1)
-                            }
-
-                            Spacer(minLength: 8)
-
-                            Button("继续编辑") {
+                        HStack(spacing: 12) {
+                            rowText(title: project.title, detail: "\(project.tracks.count) 条音轨，\(project.bars.count) 小节，\(project.key) 调，每分钟 \(project.initialTempo) 拍") {
                                 model.navigate(.studioProject(id: project.id))
                             }
-                            .buttonStyle(PaperProminentButtonStyle())
+                            Button("继续编辑") { model.navigate(.studioProject(id: project.id)) }
+                                .buttonStyle(PaperSecondaryButtonStyle())
                         }
-                        .padding(16)
-                        .background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
+                        .modifier(RuledRow())
                     }
                 }
                 .padding(.bottom, 24)
@@ -543,7 +350,7 @@ struct PersonalLibraryView: View {
             } else if filtered.isEmpty {
                 sectionEmpty(title: "没有匹配筛选结果的归档曲谱", detail: "请尝试更改搜索关键词。")
             } else {
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: 0) {
                     ForEach(filtered) { score in
                         personalScoreCard(score, mode: .archived)
                     }
@@ -565,30 +372,12 @@ struct PersonalLibraryView: View {
             } else if filtered.isEmpty {
                 sectionEmpty(title: "没有匹配筛选结果的浏览记录", detail: "请尝试更改搜索关键词。")
             } else {
-                LazyVStack(spacing: 10) {
+                LazyVStack(spacing: 0) {
                     ForEach(Array(filtered.prefix(16))) { entry in
-                        HStack(spacing: 12) {
-                            Image(systemName: "clock.arrow.circlepath")
-                                .foregroundStyle(MIMITheme.darkGold)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(entry.title)
-                                    .font(MIMITheme.bodyFont(size: 13, weight: .semibold))
-                                    .foregroundStyle(MIMITheme.ink)
-                                    .lineLimit(1)
-                                Text("\(entry.artist ?? "未知艺人") · \(Date(timeIntervalSince1970: entry.time / 1000).formatted(date: .abbreviated, time: .shortened))")
-                                    .font(MIMITheme.bodyFont(size: 11))
-                                    .foregroundStyle(MIMITheme.mutedInk)
-                                    .lineLimit(1)
-                            }
-                            Spacer(minLength: 8)
-                            Button("打开曲谱") {
-                                openHistoryEntry(entry)
-                            }
-                            .buttonStyle(PaperSecondaryButtonStyle())
+                        rowText(title: entry.title, detail: "\(entry.artist ?? "未知歌手")  \(Date(timeIntervalSince1970: entry.time / 1000).formatted(date: .abbreviated, time: .shortened))") {
+                            openHistoryEntry(entry)
                         }
-                        .padding(14)
-                        .background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
+                        .modifier(RuledRow())
                     }
                 }
             }
@@ -597,23 +386,13 @@ struct PersonalLibraryView: View {
 
     private var catalogSearchView: some View {
         VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("搜索全站曲库并添加")
-                    .font(MIMITheme.displayFont(size: 18, weight: .bold))
-                    .foregroundStyle(MIMITheme.ink)
-                    .padding(.vertical, 1)
-                Text("输入曲名或艺人快速检索，搜索结果可直接加入本设备待练或收藏。")
-                    .font(MIMITheme.bodyFont(size: 12))
-                    .foregroundStyle(MIMITheme.mutedInk)
-            }
-
             HStack(spacing: 8) {
                 PaperMenuPicker(
                     title: "曲库分类",
                     selection: $catalogSearchCategory,
                     options: [
-                        PaperMenuOption("guitar", "吉他曲库", icon: "guitars"),
-                        PaperMenuOption("ukulele", "尤克里里", icon: "music.note"),
+                        PaperMenuOption("guitar", "吉他"),
+                        PaperMenuOption("ukulele", "尤克里里"),
                     ]
                 )
 
@@ -628,13 +407,12 @@ struct PersonalLibraryView: View {
                             .buttonStyle(.plain).foregroundStyle(MIMITheme.mutedInk)
                     }
                 }
-                .padding(.horizontal, 12).frame(height: 42)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(MIMITheme.softBorder, lineWidth: 1))
+                .padding(.horizontal, 12).frame(height: 37)
+                .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
 
                 Button(catalogSearchIsBusy ? "正在搜索…" : "搜索曲库", action: searchCatalog)
                     .buttonStyle(PaperProminentButtonStyle())
-                    .frame(minHeight: 42)
                     .disabled(catalogSearchIsBusy || catalogQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || model.contentRoot == nil)
             }
 
@@ -657,34 +435,20 @@ struct PersonalLibraryView: View {
                     .font(MIMITheme.bodyFont(size: 11))
                     .foregroundStyle(MIMITheme.mutedInk)
 
-                LazyVStack(spacing: 10) {
+                LazyVStack(spacing: 0) {
                     ForEach(catalogResults) { item in
                         catalogSearchResult(item)
                     }
                 }
             }
         }
-        .padding(22)
-        .background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
     }
 
     private func catalogSearchResult(_ item: CatalogItem) -> some View {
-        HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Button(item.title) { model.openCatalogItem(item) }
-                    .buttonStyle(.plain)
-                    .font(MIMITheme.displayFont(size: 14, weight: .bold))
-                    .foregroundStyle(MIMITheme.ink)
-                    .lineLimit(1)
-                Text("\(item.artist ?? "未知艺人") · \(item.category == "ukulele" ? "尤克里里" : "吉他") · \(item.format.uppercased())\((item.format == "xhe" || item.scoreURL?.isEmpty != false) ? " · 仅可阅读" : "")")
-                    .font(MIMITheme.bodyFont(size: 11))
-                    .foregroundStyle(MIMITheme.mutedInk)
-                    .lineLimit(2)
+        HStack(alignment: .center, spacing: 10) {
+            rowText(title: item.title, detail: [item.artist ?? "未知歌手", item.category == "ukulele" ? "尤克里里" : "吉他", (item.format == "xhe" || item.scoreURL?.isEmpty != false) ? "仅可阅读" : nil].compactMap { $0 }.joined(separator: "  ")) {
+                model.openCatalogItem(item)
             }
-            Spacer(minLength: 6)
-            Button("打开曲谱") { model.openCatalogItem(item) }
-                .buttonStyle(PaperSecondaryButtonStyle())
             Button(model.isFavorite(item) ? "已收藏" : "收藏") {
                 if !model.isFavorite(item) { model.toggleFavorite(for: item) }
             }
@@ -698,22 +462,17 @@ struct PersonalLibraryView: View {
             .disabled(model.isQueued(item) || item.format == "xhe" || item.scoreURL?.isEmpty != false)
             .help(item.format == "xhe" || item.scoreURL?.isEmpty != false ? "这份曲谱没有可播放下载资源；仍可打开文本谱阅读" : "加入本设备待练队列")
         }
-        .padding(.vertical, 10)
+        .modifier(RuledRow())
     }
 
     private func sectionEmpty(title: String, detail: String, action: String? = nil, destination: NativeRoute? = nil, customAction: (() -> Void)? = nil) -> some View {
-        VStack(spacing: 12) {
-            Image(systemName: "music.note.list")
-                .font(.system(size: 32, weight: .light))
-                .foregroundStyle(MIMITheme.warmGold.opacity(0.8))
+        VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(MIMITheme.displayFont(size: 16, weight: .semibold))
-                .foregroundStyle(MIMITheme.ink)
-                .padding(.vertical, 1)
+                .font(MIMITheme.displayFont(size: MIMITypeSize.subheading, weight: .bold))
+                .foregroundStyle(MIMIPalette.ink)
             Text(detail)
-                .font(MIMITheme.bodyFont(size: 12))
-                .foregroundStyle(MIMITheme.mutedInk)
-                .multilineTextAlignment(.center)
+                .font(.system(size: MIMITypeSize.body))
+                .foregroundStyle(MIMIPalette.muted)
             if let action {
                 Button(action) {
                     if let customAction {
@@ -723,13 +482,28 @@ struct PersonalLibraryView: View {
                     }
                 }
                 .buttonStyle(PaperProminentButtonStyle())
-                .padding(.top, 4)
+                .padding(.top, 6)
             }
         }
-        .padding(36)
-        .frame(maxWidth: .infinity)
-        .background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(MIMITheme.faintBorder, lineWidth: 1))
+        .padding(.vertical, 28)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func rowText(title: String, detail: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(MIMITheme.displayFont(size: MIMITypeSize.lead, weight: .bold))
+                    .foregroundStyle(MIMIPalette.ink)
+                Text(detail)
+                    .font(.system(size: MIMITypeSize.body))
+                    .foregroundStyle(MIMIPalette.muted)
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private enum ScoreCardMode {
@@ -744,291 +518,138 @@ struct PersonalLibraryView: View {
         let note = noteDrafts[score.id] ?? practice?.note ?? ""
         let isEditingNote = editingNoteScoreID == score.id || noteDrafts[score.id] != nil
 
-        return VStack(alignment: .leading, spacing: 13) {
-            HStack(alignment: .top, spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(score.source == "private" ? Color(hex: 0xFDF6EA) : Color(hex: 0xF5F0E6))
-                    VStack(spacing: 2) {
-                        Image(systemName: scoreIcon(for: score))
-                            .font(.system(size: 16))
-                            .foregroundStyle(score.source == "private" ? MIMITheme.terracotta : MIMITheme.darkGold)
-                        Text(score.format.uppercased())
-                            .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                            .foregroundStyle(MIMITheme.mutedInk)
-                    }
-                }
-                .frame(width: 44, height: 44)
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 7) {
-                        Button(score.title) {
-                            model.openPersonalScore(score)
-                        }
-                        .buttonStyle(.plain)
-                        .font(MIMITheme.displayFont(size: 15, weight: .bold))
-                        .foregroundStyle(MIMITheme.ink)
-                        .lineLimit(1)
-                        .padding(.vertical, 1)
-
-                        if score.source == "private" {
-                            MIMIPill(title: "个人导入", tint: MIMITheme.terracotta, fill: MIMITheme.terracotta.opacity(0.08))
-                        } else {
-                            MIMIPill(title: "曲库引用", tint: MIMITheme.darkGold, fill: MIMITheme.warmGold.opacity(0.1))
-                        }
-
-                        MIMIPill(title: categoryLabel(score.category), tint: MIMITheme.bodyInk, fill: MIMITheme.paper)
-                    }
-
-                    HStack(spacing: 8) {
-                        Text(score.artist.isEmpty ? "未知艺人" : score.artist)
-                            .font(MIMITheme.bodyFont(size: 11, weight: .medium))
-                            .foregroundStyle(MIMITheme.bodyInk)
-                            .lineLimit(1)
-
-                        if let practice {
-                            Text("·").foregroundStyle(MIMITheme.softBorder)
-                            HStack(spacing: 4) {
-                                Circle().fill(statusColor(practice.status)).frame(width: 5, height: 5)
-                                Text(statusLabel(practice.status))
-                                    .font(MIMITheme.bodyFont(size: 10, weight: .medium))
-                                    .foregroundStyle(statusColor(practice.status))
-                            }
-                        }
-                    }
-
-                    if let warnings = score.warnings, !warnings.isEmpty {
-                        Label(warnings.joined(separator: "；"), systemImage: "exclamationmark.triangle")
-                            .font(.system(size: 10))
-                            .foregroundStyle(MIMITheme.terracotta)
-                            .lineLimit(2)
-                            .padding(.top, 1)
-                    }
-                }
-
-                Spacer(minLength: 6)
-
-                HStack(spacing: 7) {
-                    switch mode {
-                    case .queue(let index):
-                        Text("序号 \(String(format: "%02d", index + 1))")
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .foregroundStyle(MIMITheme.mutedInk)
-                            .padding(.horizontal, 6)
-
-                        Button {
-                            model.movePracticeScore(score.id, offset: -1)
-                        } label: {
-                            Image(systemName: "chevron.up")
-                                .frame(width: 24, height: 24)
-                        }
-                        .buttonStyle(PaperSecondaryButtonStyle())
-                        .disabled(index == 0)
-                        .help("在待练队列中上移")
-
-                        Button {
-                            model.movePracticeScore(score.id, offset: 1)
-                        } label: {
-                            Image(systemName: "chevron.down")
-                                .frame(width: 24, height: 24)
-                        }
-                        .buttonStyle(PaperSecondaryButtonStyle())
-                        .disabled(index == queueScores.count - 1)
-                        .help("在待练队列中下移")
-
-                        Menu {
-                            ForEach([PracticeStatus.todo, .practicing, .mastered], id: \.rawValue) { status in
-                                Button(statusLabel(status)) {
-                                    model.setPracticeStatus(scoreID: score.id, status: status)
-                                }
-                            }
-                            Divider()
-                            Button("归档到已归档列表") {
-                                model.setPracticeStatus(scoreID: score.id, status: .archived)
-                            }
-                            Button("移出待练队列", role: .destructive) {
-                                model.removePracticeScore(score.id)
-                            }
-                        } label: {
-                            Label("状态", systemImage: "slider.horizontal.3")
-                        }
-                        .menuStyle(.borderlessButton)
-
-                        Button {
-                            model.openPersonalScore(score)
-                        } label: {
-                            Label("打开", systemImage: "arrow.up.right.square")
-                        }
-                        .buttonStyle(PaperSecondaryButtonStyle())
-
-                        Button {
-                            model.navigate(.practice(scoreID: score.id))
-                        } label: {
-                            Label("练习", systemImage: "metronome")
-                        }
-                        .buttonStyle(PaperProminentButtonStyle())
-
-                    case .archived:
-                        Button("恢复到待练") {
-                            model.setPracticeStatus(scoreID: score.id, status: .todo)
-                        }
-                        .buttonStyle(PaperProminentButtonStyle())
-
-                        Button("移出", role: .destructive) {
-                            model.removePracticeScore(score.id)
-                        }
-                        .buttonStyle(PaperSecondaryButtonStyle())
-
-                        Button {
-                            model.openPersonalScore(score)
-                        } label: {
-                            Label("打开曲谱", systemImage: "arrow.up.right.square")
-                        }
-                        .buttonStyle(PaperSecondaryButtonStyle())
-
-                    case .favorite:
-                        Button {
-                            model.openPersonalScore(score)
-                        } label: {
-                            Label("打开曲谱", systemImage: "arrow.up.right.square")
-                        }
-                        .buttonStyle(PaperSecondaryButtonStyle())
-
-                        if let practice, practice.status != .archived {
-                            Button {
-                                model.navigate(.practice(scoreID: score.id))
-                            } label: {
-                                Label("继续练习", systemImage: "metronome")
-                            }
-                            .buttonStyle(PaperProminentButtonStyle())
-                        } else {
-                            Button("加入待练") {
-                                addPersonalScoreToPractice(score)
-                            }
-                            .buttonStyle(PaperProminentButtonStyle())
-                        }
-
-                        Button("取消收藏", role: .destructive) {
-                            removeFavorite(score)
-                        }
-                        .buttonStyle(PaperSecondaryButtonStyle())
-
-                    case .imported:
-                        Button {
-                            model.openPersonalScore(score)
-                        } label: {
-                            Label("打开曲谱", systemImage: "arrow.up.right.square")
-                        }
-                        .buttonStyle(PaperSecondaryButtonStyle())
-
-                        if let practice, practice.status != .archived {
-                            Button {
-                                model.navigate(.practice(scoreID: score.id))
-                            } label: {
-                                Label("继续练习", systemImage: "metronome")
-                            }
-                            .buttonStyle(PaperProminentButtonStyle())
-                        } else {
-                            Button("加入待练") {
-                                addPersonalScoreToPractice(score)
-                            }
-                            .buttonStyle(PaperProminentButtonStyle())
-                        }
-
-                        Menu {
-                            Button {
-                                model.exportOriginal(score)
-                            } label: {
-                                Label("导出原始文件", systemImage: "square.and.arrow.up")
-                            }
-                            Divider()
-                            Button("删除个人谱", role: .destructive) {
-                                model.deletePrivateScore(score)
-                            }
-                        } label: {
-                            Image(systemName: "ellipsis.circle")
-                                .font(.system(size: 15))
-                                .foregroundStyle(MIMITheme.mutedInk)
-                        }
-                        .menuStyle(.borderlessButton)
-                    }
-                }
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                rowText(title: score.title, detail: scoreDetail(score, practice: practice)) { model.openPersonalScore(score) }
+                scoreActions(score, practice: practice, mode: mode)
             }
-
+            if let warnings = score.warnings, !warnings.isEmpty {
+                Text(warnings.joined(separator: "；"))
+                    .font(.system(size: MIMITypeSize.body))
+                    .foregroundStyle(MIMIPalette.soundingText)
+                    .lineLimit(2)
+            }
             if case .queue = mode {
-                VStack(alignment: .leading, spacing: 7) {
-                    HStack {
-                        Label("练习备注与要点", systemImage: "note.text")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(MIMITheme.mutedInk)
-                        Spacer()
-                        if !isEditingNote {
-                            Button(note.isEmpty ? "添加备注" : "编辑备注") {
-                                editingNoteScoreID = score.id
-                            }
-                            .font(MIMITheme.bodyFont(size: 10, weight: .medium))
-                            .foregroundStyle(MIMITheme.darkGold)
-                            .buttonStyle(.plain)
-                        }
-                    }
-
-                    if isEditingNote {
-                        TextEditor(text: Binding(get: { note }, set: { value in
-                            if noteBases[score.id] == nil { noteBases[score.id] = practice?.note ?? "" }
-                            noteDrafts[score.id] = String(value.prefix(5000))
-                            noteMessages[score.id] = nil
-                        }))
-                        .font(MIMITheme.bodyFont(size: 12))
-                        .frame(minHeight: 65, maxHeight: 95)
-                        .padding(7)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(MIMITheme.softBorder, lineWidth: 1))
-
-                        HStack {
-                            if let message = noteMessages[score.id] {
-                                Text(message)
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(message.contains("冲突") || message.contains("失败") ? MIMITheme.terracotta : MIMITheme.green)
-                            }
-                            Spacer()
-                            Button("取消") {
-                                editingNoteScoreID = nil
-                                noteDrafts[score.id] = nil
-                            }
-                            .buttonStyle(PaperSecondaryButtonStyle())
-
-                            Button("保存备注") {
-                                saveNote(scoreID: score.id, text: note, expectedBase: noteBases[score.id] ?? practice?.note ?? "")
-                                editingNoteScoreID = nil
-                            }
-                            .buttonStyle(PaperProminentButtonStyle())
-                            .disabled(noteDrafts[score.id] == nil || note == practice?.note)
-                        }
-                    } else if !note.isEmpty {
-                        Text(note)
-                            .font(MIMITheme.bodyFont(size: 12))
-                            .foregroundStyle(MIMITheme.bodyInk)
-                            .lineLimit(3)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(9)
-                            .background(Color(hex: 0xFAF7F0), in: RoundedRectangle(cornerRadius: 10))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(MIMITheme.faintBorder, lineWidth: 1))
-                    }
+                if isEditingNote {
+                    noteEditor(score, note: note, savedNote: practice?.note ?? "")
+                } else {
+                    Button(note.isEmpty ? "添加备注" : note) { editingNoteScoreID = score.id }
+                        .font(.system(size: MIMITypeSize.body))
+                        .foregroundStyle(note.isEmpty ? MIMIPalette.muted : MIMIPalette.ink)
+                        .lineLimit(3)
+                        .buttonStyle(.plain)
+                        .help("编辑练习备注")
                 }
-                .padding(.top, 2)
             }
         }
-        .padding(16)
-        .background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
+        .modifier(RuledRow())
     }
 
-    private func scoreIcon(for score: PersonalScore) -> String {
-        switch score.category.lowercased() {
-        case "ukulele": return "guitars"
-        case "bass": return "waveform"
-        default: return "guitars"
+    private func scoreDetail(_ score: PersonalScore, practice: PracticeItem?) -> String {
+        [
+            score.artist.isEmpty ? "未知歌手" : score.artist,
+            categoryLabel(score.category),
+            score.source == "private" ? "自己导入" : nil,
+            practice.map { statusLabel($0.status) },
+        ].compactMap { $0 }.joined(separator: "  ")
+    }
+
+    @ViewBuilder
+    private func scoreActions(_ score: PersonalScore, practice: PracticeItem?, mode: ScoreCardMode) -> some View {
+        switch mode {
+        case .queue(let index):
+            orderButton("chevron.up", help: "上移", isEnabled: index > 0) { model.movePracticeScore(score.id, offset: -1) }
+            orderButton("chevron.down", help: "下移", isEnabled: index < queueScores.count - 1) { model.movePracticeScore(score.id, offset: 1) }
+            Button("练习") { model.navigate(.practice(scoreID: score.id)) }
+                .buttonStyle(PaperSecondaryButtonStyle())
+        case .archived:
+            Button("恢复到待练") { model.setPracticeStatus(scoreID: score.id, status: .todo) }
+                .buttonStyle(PaperSecondaryButtonStyle())
+        case .favorite, .imported:
+            if let practice, practice.status != .archived {
+                Button("继续练习") { model.navigate(.practice(scoreID: score.id)) }
+                    .buttonStyle(PaperSecondaryButtonStyle())
+            } else {
+                Button("加入待练") { addPersonalScoreToPractice(score) }
+                    .buttonStyle(PaperSecondaryButtonStyle())
+            }
+        }
+        ActionMenuButton(label: "《\(score.title)》的更多操作") { menuEntries(score, practice: practice, mode: mode) }
+    }
+
+    private func menuEntries(_ score: PersonalScore, practice: PracticeItem?, mode: ScoreCardMode) -> [ActionMenuButton.Entry] {
+        var entries: [ActionMenuButton.Entry] = [.action("打开曲谱") { model.openPersonalScore(score) }]
+        switch mode {
+        case .queue:
+            entries.append(.divider)
+            entries += [PracticeStatus.todo, .practicing, .mastered].map { status in
+                .action("标为\(statusLabel(status))", isOn: practice?.status == status) { model.setPracticeStatus(scoreID: score.id, status: status) }
+            }
+            entries += [
+                .divider,
+                .action("归档") { model.setPracticeStatus(scoreID: score.id, status: .archived) },
+                .action("移出待练队列") { model.removePracticeScore(score.id) },
+            ]
+        case .archived:
+            entries.append(.action("移出待练队列") { model.removePracticeScore(score.id) })
+        case .favorite:
+            entries.append(.action("取消收藏") { removeFavorite(score) })
+        case .imported:
+            entries += [
+                .action("导出原始文件") { model.exportOriginal(score) },
+                .divider,
+                .action("删除") { model.deletePrivateScore(score) },
+            ]
+        }
+        return entries
+    }
+
+    private func orderButton(_ symbol: String, help: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(MIMIPalette.ink.opacity(isEnabled ? 1 : 0.3))
+                .frame(width: 28, height: 32)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .help("在待练队列中\(help)")
+        .accessibilityLabel(help)
+    }
+
+    private func noteEditor(_ score: PersonalScore, note: String, savedNote: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextEditor(text: Binding(get: { note }, set: { value in
+                if noteBases[score.id] == nil { noteBases[score.id] = savedNote }
+                noteDrafts[score.id] = String(value.prefix(5000))
+                noteMessages[score.id] = nil
+            }))
+            .font(.system(size: MIMITypeSize.body))
+            .scrollContentBackground(.hidden)
+            .frame(minHeight: 65, maxHeight: 95)
+            .padding(7)
+            .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
+            HStack {
+                if let message = noteMessages[score.id] {
+                    Text(message)
+                        .font(.system(size: MIMITypeSize.body))
+                        .foregroundStyle(message.contains("冲突") || message.contains("失败") ? MIMIPalette.soundingText : MIMITheme.green)
+                }
+                Spacer()
+                Button("取消") {
+                    editingNoteScoreID = nil
+                    noteDrafts[score.id] = nil
+                }
+                .buttonStyle(PaperSecondaryButtonStyle())
+                Button("保存备注") {
+                    saveNote(scoreID: score.id, text: note, expectedBase: noteBases[score.id] ?? savedNote)
+                    editingNoteScoreID = nil
+                }
+                .buttonStyle(PaperProminentButtonStyle())
+                .disabled(noteDrafts[score.id] == nil || note == savedNote)
+            }
         }
     }
 
@@ -1037,15 +658,6 @@ struct PersonalLibraryView: View {
         case "ukulele": return "尤克里里"
         case "bass": return "贝斯"
         default: return "吉他"
-        }
-    }
-
-    private func statusColor(_ status: PracticeStatus) -> Color {
-        switch status {
-        case .todo: return MIMITheme.darkGold
-        case .practicing: return MIMITheme.signalBlue
-        case .mastered: return MIMITheme.green
-        case .archived: return MIMITheme.mutedInk
         }
     }
 
