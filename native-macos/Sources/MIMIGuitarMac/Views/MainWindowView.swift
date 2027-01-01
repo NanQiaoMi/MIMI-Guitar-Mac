@@ -93,6 +93,7 @@ struct MainWindowView: View {
         }
         .animation(motionPolicy.controlAnimation, value: isDropTargeted)
         .environment(\.mimiFooterNavigate) { route in model.navigate(route) }
+        .tint(MIMIPalette.ink)
         .overlay {
             if showLaunchOverlay, motionPolicy != .off {
                 LaunchOverlayView(motionPolicy: motionPolicy) {
@@ -328,7 +329,7 @@ struct MainWindowView: View {
         } else if model.contentRoot == nil, model.bootstrapMessage == nil {
             VStack(spacing: 11) {
                 ProgressView()
-                Text("正在准备本地工坊资料…").font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk)
+                Text("正在准备本地工坊资料…").font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if model.bootstrapMessage != nil {
@@ -361,21 +362,21 @@ struct MainWindowView: View {
             if model.studioLoadIsLoading || (model.contentRoot == nil && model.bootstrapMessage == nil) {
                 VStack(spacing: 11) {
                     ProgressView()
-                    Text(loadingMessage).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk)
+                    Text(loadingMessage).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
                 }
             } else {
                 let message = model.studioLoadMessage ?? model.bootstrapMessage ?? missingMessage
                 VStack(spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 30)).foregroundStyle(MIMITheme.terracotta)
-                    Text("工坊内容无法载入").font(MIMITheme.displayFont(size: 22, weight: .semibold)).foregroundStyle(MIMITheme.ink)
-                    Text(message).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk)
+                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 34)).foregroundStyle(MIMIPalette.soundingText)
+                    Text("工坊内容无法载入").font(MIMITheme.displayFont(size: 24, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
+                    Text(message).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
                         .multilineTextAlignment(.center).textSelection(.enabled).frame(maxWidth: 500)
                     HStack(spacing: 9) {
                         Button("重试") {
                             if model.bootstrapMessage != nil || model.contentRoot == nil { model.retryBootstrap() }
                             else { model.retryStudioRoute() }
                         }
-                        .buttonStyle(.borderedProminent).tint(MIMITheme.darkGold)
+                        .buttonStyle(PaperProminentButtonStyle())
                         Button(model.canNavigateBack ? "返回上一页" : backLabel) {
                             if model.canNavigateBack { model.navigateBack() }
                             else { model.navigate(.studio) }
@@ -534,7 +535,7 @@ private struct NativeNavigationBar: View {
     private func historyButton(_ symbol: String, label: String, shortcut: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(MIMIPalette.ink.opacity(isEnabled ? 1 : 0.3))
                 .frame(width: 26, height: 28)
                 .contentShape(Rectangle())
@@ -549,7 +550,7 @@ private struct NativeNavigationBar: View {
         let isCurrent = isActive(route)
         return Button { open(route, isCurrent: model.route == route) } label: {
             Text(title)
-                .font(.system(size: 14, weight: isCurrent ? .semibold : .regular))
+                .font(.system(size: 15, weight: isCurrent ? .semibold : .regular))
                 .foregroundStyle(MIMIPalette.ink)
                 .frame(minHeight: 48)
                 .overlay(alignment: .bottom) {
@@ -626,7 +627,7 @@ private struct AuditionStatusBar: View {
                                 ProgressView().controlSize(.small)
                             } else {
                                 Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
-                                    .font(.system(size: 14))
+                                    .font(.system(size: 15))
                                     .foregroundStyle(playback.isPlaying ? MIMIPalette.soundingText : MIMIPalette.ink)
                             }
                         }
@@ -672,7 +673,7 @@ private struct AuditionStatusBar: View {
 
                     Button { controller.pause() } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 13, weight: .medium))
                             .frame(width: 28, height: 28)
                             .contentShape(Rectangle())
                     }
@@ -704,11 +705,11 @@ struct WorkspaceUnavailableView: View {
     let message: String
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "externaldrive.badge.exclamationmark").font(.system(size: 30)).foregroundStyle(MIMITheme.warmGold)
-            Text(title).font(MIMITheme.displayFont(size: 22, weight: .semibold)).foregroundStyle(MIMITheme.ink)
-            Text(message).font(MIMITheme.bodyFont(size: 14)).foregroundStyle(MIMITheme.mutedInk).multilineTextAlignment(.center)
+            Image(systemName: "externaldrive.badge.exclamationmark").font(.system(size: 34)).foregroundStyle(MIMIPalette.wound)
+            Text(title).font(MIMITheme.displayFont(size: 24, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
+            Text(message).font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.muted).multilineTextAlignment(.center)
             Button("重试") { NotificationCenter.default.post(name: .init("MIMI.RetryBootstrap"), object: nil) }
-                .buttonStyle(.borderedProminent).tint(MIMITheme.darkGold)
+                .buttonStyle(PaperProminentButtonStyle())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(32)

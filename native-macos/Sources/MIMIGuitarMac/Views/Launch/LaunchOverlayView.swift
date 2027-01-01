@@ -54,7 +54,7 @@ struct LaunchOverlayView: View {
 
     var body: some View {
         ZStack {
-            MIMITheme.paper
+            MIMIPalette.ground
 
             backdrop
                 .opacity(isFailed ? 0.45 : 1)
@@ -70,14 +70,14 @@ struct LaunchOverlayView: View {
                 if isFailed {
                     HStack(spacing: 10) {
                         Button("重新加载") { retry() }
-                            .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.terracotta, filled: false))
+                            .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMIPalette.soundingText, filled: false))
                         Button("仍然进入") { finish() }
-                            .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMITheme.mutedInk, filled: false))
+                            .buttonStyle(LaunchCapsuleButtonStyle(tint: MIMIPalette.muted, filled: false))
                     }
                 }
                 Text(statusText)
                     .font(MIMITheme.bodyFont(size: 13))
-                    .foregroundStyle(isFailed ? MIMITheme.terracotta : MIMITheme.mutedInk)
+                    .foregroundStyle(isFailed ? MIMIPalette.soundingText : MIMIPalette.muted)
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
                     .monospacedDigit()
@@ -109,7 +109,7 @@ struct LaunchOverlayView: View {
     private var backdrop: some View {
         if isGentle {
             Canvas { context, size in
-                LaunchRibbonScene.drawAmbient(in: &context, size: size, gold: MIMITheme.warmGold, dark: colorScheme == .dark)
+                LaunchRibbonScene.drawAmbient(in: &context, size: size, gold: MIMIPalette.wound, dark: colorScheme == .dark)
             }
         } else {
             TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: isFailed)) { timeline in
@@ -122,8 +122,8 @@ struct LaunchOverlayView: View {
                         revealDate: revealDate,
                         dark: colorScheme == .dark
                     )
-                    LaunchRibbonScene.drawAmbient(in: &context, size: size, gold: MIMITheme.warmGold, dark: scene.dark)
-                    scene.draw(in: &context, gold: MIMITheme.warmGold)
+                    LaunchRibbonScene.drawAmbient(in: &context, size: size, gold: MIMIPalette.wound, dark: scene.dark)
+                    scene.draw(in: &context, gold: MIMIPalette.wound)
                 }
             }
         }
@@ -163,7 +163,7 @@ struct LaunchOverlayView: View {
             }
         }
         .font(MIMITheme.displayFont(size: 28, weight: .medium))
-        .foregroundStyle(MIMITheme.ink)
+        .foregroundStyle(MIMIPalette.ink)
         .frame(height: 40)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("MIMI Guitar")
@@ -302,7 +302,7 @@ private struct LaunchCapsuleButtonStyle: ButtonStyle {
             .foregroundStyle(tint)
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
-            .background(Capsule().fill(MIMITheme.paper))
+            .background(Capsule().fill(MIMIPalette.ground))
             .overlay(Capsule().stroke(tint, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(Capsule())

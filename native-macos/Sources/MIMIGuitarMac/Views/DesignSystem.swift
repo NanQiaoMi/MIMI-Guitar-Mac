@@ -20,6 +20,10 @@ enum MIMIPalette {
     /// Something is sounding right now. Same red as the score cursor.
     static let sounding = Color.dynamic(lightHex: 0xC84B31, darkHex: 0xE06248)
     static let soundingText = Color.dynamic(lightHex: 0xA5341F, darkHex: 0xF08A73)
+    /// Text and icons on a `sounding` fill.
+    static let onSounding = Color.dynamic(lightHex: 0xFFFFFF, darkHex: 0x10222A)
+    /// Shown behind the score while its page loads. Matches the score's own paper, which never changes.
+    static let scorePaper = Color.dynamic(lightHex: 0xFBFAF6, darkHex: 0x1E1B18)
 }
 
 enum MIMITypeSize {
@@ -37,31 +41,10 @@ enum MIMIRadius {
     static let sheet: CGFloat = 12
 }
 
-/// Names used by pages that are not redesigned yet, mapped onto the new palette.
-/// New code uses `MIMIPalette`, `MIMITypeSize` and `MIMIRadius`.
+/// Fonts, and the two status colours outside the core palette.
 enum MIMITheme {
-    static let paper = MIMIPalette.ground
-    static let paperWhite = MIMIPalette.surface
-    static let card = MIMIPalette.surface
-    static let navigationPaper = MIMIPalette.surface
-    static let navigationSearch = MIMIPalette.surface
-    static let navigationSegment = MIMIPalette.ground
-    static let navigationOutline = MIMIPalette.rule
-    static let navigationBorder = MIMIPalette.rule
-    static let navigationInk = MIMIPalette.ink
-    static let navigationBrown = MIMIPalette.muted
-    static let navigationMuted = MIMIPalette.muted
-    static let ink = MIMIPalette.ink
-    static let bodyInk = MIMIPalette.ink
-    static let mutedInk = MIMIPalette.muted
-    static let softBorder = MIMIPalette.rule
-    static let faintBorder = MIMIPalette.rule
-    static let warmGold = MIMIPalette.wound
-    static let darkGold = MIMIPalette.woundText
-    static let terracotta = MIMIPalette.soundingText
     static let signalBlue = Color.dynamic(lightHex: 0x1F6484, darkHex: 0x7CC4E4)
     static let green = Color.dynamic(lightHex: 0x2A6434, darkHex: 0x86CB8C)
-    static let cardRadius = MIMIRadius.sheet
 
     /// Songti for titles. Named explicitly: the system serif design picks New York for Latin
     /// text, which changes the typeface in the middle of a mixed title.
@@ -80,30 +63,6 @@ enum MIMITheme {
 
     static func proseFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
         .custom("Songti SC", size: size, relativeTo: .body).weight(weight)
-    }
-}
-
-/// The player shell keeps the previous look until it is redesigned on its own, so that the
-/// score and its controls change in one reviewed step.
-enum MIMILegacyTheme {
-    static let paper = Color.dynamic(lightHex: 0xFBFAF6, darkHex: 0x1E1B18)
-    static let paperWhite = Color.dynamic(lightHex: 0xFEFFFC, darkHex: 0x282420)
-    static let navigationSegment = Color.dynamic(lightHex: 0xF2ECE0, darkHex: 0x302B25)
-    static let card = Color.dynamic(lightHex: 0xFFFFFF, darkHex: 0x26221D)
-    static let ink = Color.dynamic(lightHex: 0x24201D, darkHex: 0xF5EFE6)
-    static let bodyInk = Color.dynamic(lightHex: 0x584A3B, darkHex: 0xDCD0BF)
-    static let mutedInk = Color.dynamic(lightHex: 0x8C7C6B, darkHex: 0x9E9182)
-    static let softBorder = Color.dynamic(lightHex: 0xE5DDD0, darkHex: 0x3D362E)
-    static let warmGold = Color.dynamic(lightHex: 0xC49A45, darkHex: 0xE0B65C)
-    static let darkGold = Color.dynamic(lightHex: 0x8F6B28, darkHex: 0xCFA348)
-    static let terracotta = Color.dynamic(lightHex: 0xC84B31, darkHex: 0xE06248)
-
-    static func displayFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .serif)
-    }
-
-    static func bodyFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight)
     }
 }
 
@@ -341,9 +300,9 @@ struct MIMILogoView: View {
             } else {
                 Text("M")
                     .font(MIMITheme.displayFont(size: size * 0.45, weight: .bold))
-                    .foregroundStyle(MIMITheme.paper)
+                    .foregroundStyle(MIMIPalette.ground)
                     .frame(width: size, height: size)
-                    .background(MIMITheme.ink, in: Circle())
+                    .background(MIMIPalette.ink, in: Circle())
             }
         }
         .frame(width: size, height: size)

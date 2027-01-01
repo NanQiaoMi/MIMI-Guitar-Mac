@@ -59,10 +59,9 @@ struct MotionExperienceView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("MIMI GUITAR / A QUIETER RHYTHM").font(.system(size: 11, weight: .semibold, design: .monospaced)).tracking(2.4).foregroundStyle(MIMITheme.darkGold)
-                Text("让每一次切换，\n都顺着你的手。").font(MIMITheme.displayFont(size: 45, weight: .medium)).foregroundStyle(MIMITheme.ink).lineSpacing(5)
+                Text("让每一次切换，\n都顺着你的手。").font(MIMITheme.displayFont(size: 34, weight: .medium)).foregroundStyle(MIMIPalette.ink).lineSpacing(5)
                 Text("从选一段谱，到打开工具，再回到练习。用轻柔、连贯的反馈，让注意力留在音乐里。")
-                    .font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMITheme.mutedInk).lineSpacing(6).frame(maxWidth: 650)
+                    .font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.muted).lineSpacing(6).frame(maxWidth: 650)
             }
             preferencePanel
             FeatureDemoSection()
@@ -70,13 +69,13 @@ struct MotionExperienceView: View {
                 PaperSectionTitle(title: "交互反馈体验", detail: "下方控件只保留此页面状态，不写入练习记录。")
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("一页安静的练习桌").font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMITheme.mutedInk)
-                        Text("选择、调整，然后继续。").font(MIMITheme.displayFont(size: 20, weight: .medium)).foregroundStyle(MIMITheme.ink)
+                        Text("一页安静的练习桌").font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.muted)
+                        Text("选择、调整，然后继续。").font(MIMITheme.displayFont(size: 18, weight: .medium)).foregroundStyle(MIMIPalette.ink)
                     }
                     Spacer()
                     HStack(spacing: 6) {
-                        Circle().fill(MIMITheme.warmGold).frame(width: 5, height: 5)
-                        Text("交互预览").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                        Circle().fill(MIMIPalette.wound).frame(width: 5, height: 5)
+                        Text("交互预览").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                     }
                 }
                 HStack(alignment: .top, spacing: 14) {
@@ -84,18 +83,18 @@ struct MotionExperienceView: View {
                         Text("控制反馈 · 200 ms").font(MIMITheme.bodyFont(size: 13, weight: .semibold))
                         PracticeDeskIllustration().scaleEffect(0.72).frame(width: 130, height: 145).frame(maxWidth: .infinity)
                         HStack { ForEach(0..<4, id: \.self) { index in
-                            Button { withAnimation(animation(duration: 0.2)) { selectedStep = index } } label: { Text("步骤 \(index + 1)").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(selectedStep == index ? .white : MIMITheme.bodyInk).padding(.horizontal, 11).frame(height: 35).background(selectedStep == index ? MIMITheme.ink : MIMITheme.paper, in: Capsule()) }
+                            Button { withAnimation(animation(duration: 0.2)) { selectedStep = index } } label: { Text("步骤 \(index + 1)").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(selectedStep == index ? MIMIPalette.ground : MIMIPalette.ink).padding(.horizontal, 11).frame(height: 35).background(selectedStep == index ? MIMIPalette.ink : MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control)) }
                                 .buttonStyle(.plain)
                         } }
-                        HStack(spacing: 7) { ForEach(0..<4, id: \.self) { index in Capsule().fill(index <= selectedStep ? MIMITheme.warmGold : MIMITheme.softBorder).frame(height: 4) } }
+                        HStack(spacing: 7) { ForEach(0..<4, id: \.self) { index in RoundedRectangle(cornerRadius: MIMIRadius.control).fill(index <= selectedStep ? MIMIPalette.wound : MIMIPalette.rule).frame(height: 4) } }
                             .animation(animation(duration: 0.2), value: selectedStep)
                         Text("焦点反馈立即稳定；轻柔偏好只保留短淡入，不移动内容。Reduce Motion 或静止模式会直接呈现目标状态。")
-                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).fixedSize(horizontal: false, vertical: true)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).fixedSize(horizontal: false, vertical: true)
                         Text("不着急，慢慢来。每一次细小调整，都是下一次进步的开始。")
-                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).fixedSize(horizontal: false, vertical: true)
-                        Button("试试快捷搜索 ↗") { model.presentCommandPalette() }
-                            .buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .semibold)).foregroundStyle(MIMITheme.darkGold)
-                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).fixedSize(horizontal: false, vertical: true)
+                        Button("试试快捷搜索") { model.presentCommandPalette() }
+                            .buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.woundText)
+                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 5) {
                             ForEach(Array(["热身", "分段", "回顾"].enumerated()), id: \.offset) { index, title in
@@ -103,88 +102,88 @@ struct MotionExperienceView: View {
                                     withAnimation(animation(duration: 0.2)) { selectedPracticePreview = index }
                                 } label: {
                                     Text(title).font(MIMITheme.bodyFont(size: 11, weight: selectedPracticePreview == index ? .semibold : .regular))
-                                        .foregroundStyle(selectedPracticePreview == index ? MIMITheme.ink : MIMITheme.mutedInk)
+                                        .foregroundStyle(selectedPracticePreview == index ? MIMIPalette.ink : MIMIPalette.muted)
                                         .padding(.horizontal, 10).frame(height: 30)
-                                        .background(selectedPracticePreview == index ? MIMITheme.paperWhite : .clear, in: Capsule())
+                                        .background(selectedPracticePreview == index ? MIMIPalette.surface : .clear, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                                 }.buttonStyle(.plain).accessibilityAddTraits(selectedPracticePreview == index ? .isSelected : [])
                             }
-                        }.padding(3).background(MIMITheme.paper, in: Capsule())
+                        }.padding(3).background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("\(practicePreview.index) / DAILY PRACTICE").font(.system(size: 9, weight: .semibold, design: .monospaced)).tracking(1.4).foregroundStyle(MIMITheme.darkGold)
-                            Text(practicePreview.title).font(MIMITheme.displayFont(size: 18, weight: .medium)).foregroundStyle(MIMITheme.ink)
-                            Text(practicePreview.body).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).lineSpacing(4)
-                            Text(practicePreview.mark).font(MIMITheme.bodyFont(size: 10, weight: .medium)).tracking(0.6).foregroundStyle(MIMITheme.darkGold).padding(.top, 2)
-                        }.frame(maxWidth: .infinity, minHeight: 116, alignment: .leading).padding(12).background(MIMITheme.paper, in: RoundedRectangle(cornerRadius: 11))
+                            Text("\(practicePreview.index) / DAILY PRACTICE").font(.system(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.woundText)
+                            Text(practicePreview.title).font(MIMITheme.displayFont(size: 18, weight: .medium)).foregroundStyle(MIMIPalette.ink)
+                            Text(practicePreview.body).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).lineSpacing(4)
+                            Text(practicePreview.mark).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.woundText).padding(.top, 2)
+                        }.frame(maxWidth: .infinity, minHeight: 116, alignment: .leading).padding(12).background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                         Button { withAnimation(animation(duration: 0.26)) { previewExpanded.toggle() } } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("练习设置").font(MIMITheme.bodyFont(size: 12, weight: .medium)).foregroundStyle(MIMITheme.bodyInk)
-                                    Text("调整节奏，保留你的步调").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                                    Text("练习设置").font(MIMITheme.bodyFont(size: 13, weight: .medium)).foregroundStyle(MIMIPalette.ink)
+                                    Text("调整节奏，保留你的步调").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                                 }
                                 Spacer()
-                                Image(systemName: previewExpanded ? "chevron.up" : "chevron.down").foregroundStyle(MIMITheme.mutedInk)
+                                Image(systemName: previewExpanded ? "chevron.up" : "chevron.down").foregroundStyle(MIMIPalette.muted)
                             }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 3)
                         }.buttonStyle(.plain)
                         if previewExpanded {
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack(alignment: .firstTextBaseline) {
-                                    Text("起步速度").font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMITheme.bodyInk)
+                                    Text("起步速度").font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.ink)
                                     Spacer()
-                                    Text("\(Int(practiceTempo))").font(MIMITheme.displayFont(size: 22, weight: .medium)).foregroundStyle(MIMITheme.ink).monospacedDigit()
-                                    Text("BPM").font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk)
+                                    Text("\(Int(practiceTempo))").font(MIMITheme.displayFont(size: 24, weight: .medium)).foregroundStyle(MIMIPalette.ink).monospacedDigit()
+                                    Text("BPM").font(.system(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.muted)
                                 }
-                                Slider(value: $practiceTempo, in: 40...120, step: 5).tint(MIMITheme.darkGold).accessibilityLabel("起步速度")
+                                Slider(value: $practiceTempo, in: 40...120, step: 5).tint(MIMIPalette.woundText).accessibilityLabel("起步速度")
                                 HStack(spacing: 12) {
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text("逐步提速").font(MIMITheme.bodyFont(size: 11, weight: .medium))
-                                        Text(gradualSpeedup ? "每次前进一小步" : "先保持舒适的速度").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                                        Text(gradualSpeedup ? "每次前进一小步" : "先保持舒适的速度").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                                     }
                                     Spacer()
                                     Toggle("逐步提速", isOn: $gradualSpeedup).labelsHidden().toggleStyle(.switch).controlSize(.small)
-                                }.padding(.top, 8).overlay(alignment: .top) { Rectangle().fill(MIMITheme.softBorder).frame(height: 1) }
+                                }.padding(.top, 8).overlay(alignment: .top) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
                             }
-                            .padding(12).background(MIMITheme.paper, in: RoundedRectangle(cornerRadius: 11))
+                            .padding(12).background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                                 .transition(motionEnabled ? .opacity.combined(with: .move(edge: .top)) : .identity)
                         }
                         HStack {
-                            Text("准备好了，就开始吧。").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                            Text("准备好了，就开始吧。").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                             Spacer(minLength: 5)
-                            Button("打开我的练习 →") { model.navigate(.practice(scoreID: nil)) }
-                                .buttonStyle(.plain).font(MIMITheme.bodyFont(size: 10, weight: .semibold)).foregroundStyle(MIMITheme.darkGold)
+                            Button("打开我的练习") { model.navigate(.practice(scoreID: nil)) }
+                                .buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.woundText)
                         }
                         Text("面板展开只调整容器高度；此处只预览控件状态，不写入练习记录。")
-                            .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk).fixedSize(horizontal: false, vertical: true)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).fixedSize(horizontal: false, vertical: true)
                         Text("减少动态效果时，内容直接显示。")
-                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).fixedSize(horizontal: false, vertical: true)
-                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).fixedSize(horizontal: false, vertical: true)
+                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
                 }
                 HStack(alignment: .top, spacing: 14) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("页面切换 · 280 ms").font(MIMITheme.bodyFont(size: 13, weight: .semibold))
                         HStack(spacing: 8) { ForEach(["曲库", "工坊", "练习"], id: \.self) { item in Button(item) { withAnimation(animation(duration: 0.28)) { selectedStep = ["曲库", "工坊", "练习"].firstIndex(of: item) ?? 0 } }.buttonStyle(PaperSecondaryButtonStyle()) } }
                         Text("搜索结果只淡入少量新卡片；离开页面缩短淡出到 160 ms。静止模式不运行过渡。")
-                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
-                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
                     VStack(alignment: .leading, spacing: 10) {
                         Text("装饰性动作 · 受偏好控制").font(MIMITheme.bodyFont(size: 13, weight: .semibold))
                         MotionPlaybackDemo(item: model.homeFeatured.first, controller: model.auditionController)
-                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
                 }
             }
             folioSection
             HStack(alignment: .center, spacing: 14) {
                 Text("动画偏好保存在本机应用设置中；下方练习与纸页预览只保留本页状态，不写入练习记录。")
-                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).fixedSize(horizontal: false, vertical: true)
+                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Button("去我的谱 ↗") { model.navigate(.library) }.buttonStyle(PaperProminentButtonStyle())
+                Button("去我的谱") { model.navigate(.library) }.buttonStyle(PaperProminentButtonStyle())
             }.padding(.top, 6)
             VStack(alignment: .leading, spacing: 8) {
                 PaperSectionTitle(title: "动效时间与状态")
                 Text("控制微反馈 120 ms；控件 200 ms；面板 260 ms；页面进入 280 ms、离开 160 ms；纸页翻动 360 ms。动效使用 cubic-bezier(0.2, 0, 0, 1)，收束使用 cubic-bezier(0.22, 1, 0.36, 1)。墨线绘制 1.4 秒，纸封面 3D 翻转 1.3 秒，声波纹 2.8 秒循环。纸页 reveal 只在再次滚入视口时触发，首屏不隐藏内容。")
-                    .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk).lineSpacing(5)
+                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted).lineSpacing(5)
                 Text("减少动态效果或“静止”模式会停用装饰运动和循环动画；“轻柔”只保留不超过 120 ms 的淡入与焦点反馈。偏好保存在本机应用设置中。")
-                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
-            }.padding(18).mimiCard(fill: MIMITheme.paperWhite)
+                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+            }.padding(18).mimiCard(fill: MIMIPalette.surface)
         }
         .frame(maxWidth: 1050, alignment: .leading).frame(maxWidth: .infinity, alignment: .top).padding(.top, 18)
         .onChange(of: preference) { _ in settleFolio() }
@@ -196,7 +195,7 @@ struct MotionExperienceView: View {
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     PaperSectionTitle(title: "动画偏好")
-                    Text(preferenceDescription).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).fixedSize(horizontal: false, vertical: true)
+                    Text(preferenceDescription).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Picker("动画偏好", selection: $storedPreference) { ForEach(MIMIMotionPreference.allCases) { item in Text(item.title).tag(item.rawValue) } }
@@ -206,12 +205,12 @@ struct MotionExperienceView: View {
                 Text(effectiveMotionDescription)
                 Text(motionPersistenceDescription)
             }
-            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
             .padding(.top, 11).frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .top) { Rectangle().fill(MIMITheme.faintBorder).frame(height: 1) }
+            .overlay(alignment: .top) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
             Text("设备系统的“减少动态效果”设置始终优先生效，手动选择也不会覆盖它。")
-                .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
-        }.padding(17).mimiCard(fill: MIMITheme.paperWhite)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+        }.padding(17).mimiCard(fill: MIMIPalette.surface)
     }
 
     private var folioSection: some View {
@@ -219,7 +218,7 @@ struct MotionExperienceView: View {
             HStack(alignment: .firstTextBaseline) {
                 PaperSectionTitle(title: "换一页，换一种心情。", detail: "试着翻动纸页，或用页码选择。以下为内置示例曲目，仅用于交互展示。")
                 Spacer()
-                Button("全部曲谱 →") { model.navigate(.catalog(.guitar)) }.buttonStyle(PaperSecondaryButtonStyle())
+                Button("全部曲谱") { model.navigate(.catalog(.guitar)) }.buttonStyle(PaperSecondaryButtonStyle())
                 Button("重播纸页开场") { replayFolioOpening() }.buttonStyle(PaperSecondaryButtonStyle())
             }
             HStack(alignment: .top, spacing: 18) {
@@ -227,12 +226,12 @@ struct MotionExperienceView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         ZStack(alignment: .topTrailing) {
                             CatalogThumbnail(reference: item.screenshotURL, contentRoot: model.contentRoot, size: CGSize(width: 460, height: 270))
-                                .frame(maxWidth: .infinity).frame(height: 270).clipShape(RoundedRectangle(cornerRadius: 13))
-                            VStack(alignment: .leading, spacing: 14) { Text("MIMI GUITAR").font(.system(size: 10, weight: .semibold, design: .monospaced)).tracking(2); Spacer(); Text(item.title).font(MIMITheme.displayFont(size: 24, weight: .semibold)); Text(item.artist ?? "MIMI GUITAR / PAPER FOLIO").font(MIMITheme.bodyFont(size: 11)); Text("FOLIO 0\(folioIndex + 1) / \(folioItems.count)").font(.system(size: 9, weight: .medium, design: .monospaced)).tracking(1.5) }
-                                .foregroundStyle(MIMITheme.paperWhite).padding(22).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                                .background(LinearGradient(colors: [Color(hex: 0x554331), Color(hex: 0x312820)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 13))
+                                .frame(maxWidth: .infinity).frame(height: 270).clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
+                            VStack(alignment: .leading, spacing: 14) { Text("MIMI GUITAR").font(.system(size: 11, weight: .semibold)); Spacer(); Text(item.title).font(MIMITheme.displayFont(size: 24, weight: .semibold)); Text(item.artist ?? "MIMI GUITAR / PAPER FOLIO").font(MIMITheme.bodyFont(size: 11)); Text("FOLIO 0\(folioIndex + 1) / \(folioItems.count)").font(.system(size: 11, weight: .medium)) }
+                                .foregroundStyle(MIMIPalette.surface).padding(22).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                                .background(MIMIPalette.ink, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                                 .rotation3DEffect(.degrees(folioCoverOpen ? -172 : 0), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.65)
-                                .overlay(alignment: .leading) { Rectangle().fill(Color(hex: 0xB39156)).frame(width: 7).opacity(0.8).padding(.vertical, 9) }
+                                .overlay(alignment: .leading) { Rectangle().fill(MIMIPalette.wound).frame(width: 7).opacity(0.8).padding(.vertical, 9) }
                                 .accessibilityHidden(folioCoverOpen)
                         }
                         HStack(spacing: 8) {
@@ -242,25 +241,25 @@ struct MotionExperienceView: View {
                             Spacer(); Button(folioCoverOpen ? "合上封面" : "翻开封面") { withAnimation(folioAnimation) { folioCoverOpen.toggle() } }.buttonStyle(PaperProminentButtonStyle())
                         }
                         Text("\(item.title) · \(item.artist ?? "未知演奏者") · \(item.sheetFormLabel)")
-                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                         HStack(spacing: 6) {
                             folioBadge(item.key.map { "\($0) 调" } ?? "原调")
                             if let difficulty = folioDifficulty(item.difficulty) { folioBadge(difficulty) }
                             Spacer()
-                            Label(item.displayHeat, systemImage: "flame.fill").font(MIMITheme.bodyFont(size: 10, weight: .medium)).foregroundStyle(MIMITheme.terracotta)
+                            Label(item.displayHeat, systemImage: "flame.fill").font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.soundingText)
                         }
                     }.frame(maxWidth: 580)
                 } else { ContentEmptyStrip(title: "示例曲谱尚未载入", detail: "等待本地曲库资源就绪后可翻阅示例。") }
                 VStack(alignment: .leading, spacing: 11) {
                     PaperSectionTitle(title: "纸页切换")
                     Text("每次翻页用 source catalog 中的真实曲谱和截图，页码变化后等待谱面稳定再解除翻页状态。重播会先复位，再播放 1.3 秒的封面翻转。")
-                        .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(5)
-                    Label("Reduce Motion：\(reduceMotion ? "已启用" : "未启用")", systemImage: "figure.walk.motion").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
-                    Label("当前偏好：\(preference.title)", systemImage: motionEnabled ? "sparkles" : "pause.circle").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                        .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink).lineSpacing(5)
+                    Label("Reduce Motion：\(reduceMotion ? "已启用" : "未启用")", systemImage: "figure.walk.motion").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+                    Label("当前偏好：\(preference.title)", systemImage: motionEnabled ? "sparkles" : "pause.circle").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                     Button("打开曲库") { model.navigate(.catalog(.guitar)) }.buttonStyle(PaperSecondaryButtonStyle())
-                }.frame(maxWidth: 280, alignment: .leading).padding(17).mimiCard(fill: MIMITheme.paperWhite)
+                }.frame(maxWidth: 280, alignment: .leading).padding(17).mimiCard(fill: MIMIPalette.surface)
             }
-        }.padding(19).mimiCard(radius: 22, fill: MIMITheme.paperWhite)
+        }.padding(19).mimiCard(radius: 22, fill: MIMIPalette.surface)
     }
     private var folioAnimation: Animation? { motionEnabled ? .timingCurve(0.2, 0, 0, 1, duration: 0.36) : nil }
     private func animation(duration: Double) -> Animation? { motionEnabled ? .timingCurve(0.2, 0, 0, 1, duration: preference == .gentle ? min(duration, 0.12) : duration) : nil }
@@ -268,8 +267,8 @@ struct MotionExperienceView: View {
     private func changeFolio(_ offset: Int) { guard !folioItems.isEmpty else { return }; selectFolio((folioIndex + offset + folioItems.count) % folioItems.count) }
     private func settleFolio() { replayGeneration += 1; folioCoverOpen = false }
     private func folioBadge(_ title: String) -> some View {
-        Text(title).font(MIMITheme.bodyFont(size: 10, weight: .medium)).foregroundStyle(MIMITheme.bodyInk)
-            .padding(.horizontal, 9).padding(.vertical, 5).background(MIMITheme.paper, in: Capsule())
+        Text(title).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.ink)
+            .padding(.horizontal, 9).padding(.vertical, 5).background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
     }
     private func folioDifficulty(_ value: Int) -> String? {
         guard (1...5).contains(value) else { return nil }
@@ -311,7 +310,7 @@ struct ShowcasePageView: View {
     @State private var showcaseSearch = ""
     @State private var gridSelection: String?
     private let navTabs = ["全部", "动效", "导航", "Hero", "卡片", "筛选", "微交互", "页脚", "播放器"]
-    private let colors: [Color] = [MIMITheme.warmGold, MIMITheme.terracotta, MIMITheme.green, MIMITheme.signalBlue]
+    private let colors: [Color] = [MIMIPalette.wound, MIMIPalette.soundingText, MIMITheme.green, MIMITheme.signalBlue]
 
     private var motionPreference: MIMIMotionPreference { MIMIMotionPreference(rawValue: storedMotionPreference) ?? .off }
     private var motionAllowed: Bool { !reduceMotion && motionPreference != .off && scenePhase == .active }
@@ -338,7 +337,7 @@ struct ShowcasePageView: View {
                         .buttonStyle(PaperPageTabStyle(selected: selectedShowcase == tab))
                         .accessibilityAddTraits(selectedShowcase == tab ? .isSelected : [])
                 }
-            }.padding(4).background(MIMITheme.paper, in: Capsule())
+            }.padding(4).background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
 
             Group {
                 if shouldShow("动效") { motionStatusPanel }
@@ -384,7 +383,7 @@ struct ShowcasePageView: View {
                 if shouldShow("页脚") { footerShowcasePanel }
                 if selectedShowcase == "全部" {
                     Text("展示控件对应原站导航、筛选、卡片、播放器与动效组件；示例只使用真实本地曲库数据。")
-                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).padding(.top, 5)
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).padding(.top, 5)
                 }
             }
         }
@@ -443,22 +442,22 @@ struct ShowcasePageView: View {
     private var showcaseBanner: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 8) {
-                Circle().fill(Color(hex: 0x22C55E)).frame(width: 7, height: 7)
+                Circle().fill(MIMITheme.green).frame(width: 7, height: 7)
                 Text("Design System · refero-styles Ui")
-                    .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.bodyInk)
+                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink)
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(MIMITheme.paper, in: Capsule())
-            .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
+            .background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
             Text("全站高级 UI 与动效全家桶 Showcase")
-                .font(MIMITheme.displayFont(size: 48, weight: .medium)).tracking(-0.96).foregroundStyle(MIMITheme.ink)
+                .font(MIMITheme.displayFont(size: 34, weight: .medium)).foregroundStyle(MIMIPalette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text("这里汇集站内预置的界面与交互动效示例，可试用曲库筛选、指板演示与纸页转场。展示曲目和数字均为内置示例，不代表实时目录统计；实际动画表现会随设备、浏览器和动效偏好变化。")
-                .font(MIMITheme.bodyFont(size: 14)).foregroundStyle(MIMITheme.mutedInk).lineSpacing(4)
+                .font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.muted).lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 760, alignment: .leading)
         }
         .padding(.bottom, 22)
-        .overlay(alignment: .bottom) { Rectangle().fill(MIMITheme.softBorder).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
     }
 
     private var navigationPanel: some View {
@@ -466,7 +465,7 @@ struct ShowcasePageView: View {
             PaperSectionTitle(title: "导航与搜索胶囊")
             HStack(spacing: 12) {
                 MIMILogoView(size: 38)
-                Text("MIMI Guitar").font(MIMITheme.displayFont(size: 19, weight: .semibold))
+                Text("MIMI Guitar").font(MIMITheme.displayFont(size: 18, weight: .semibold))
                 Spacer()
                 ForEach(["吉他谱", "尤克里里", "工坊", "专栏"], id: \.self) { label in
                     Button(label) {
@@ -479,11 +478,11 @@ struct ShowcasePageView: View {
                         }
                     }
                     .font(MIMITheme.bodyFont(size: 11)).padding(.horizontal, 10).frame(height: 33)
-                    .background(label == selectedTab ? MIMITheme.ink : MIMITheme.paper, in: Capsule())
-                    .foregroundStyle(label == selectedTab ? .white : MIMITheme.bodyInk).buttonStyle(.plain)
+                    .background(label == selectedTab ? MIMIPalette.ink : MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .foregroundStyle(label == selectedTab ? MIMIPalette.ground : MIMIPalette.ink).buttonStyle(.plain)
                 }
                 Button("搜索 ⌘K") { model.presentCommandPalette() }.buttonStyle(PaperSecondaryButtonStyle())
-            }.padding(14).mimiCard(radius: 20, fill: MIMITheme.paperWhite)
+            }.padding(14).mimiCard(radius: 20, fill: MIMIPalette.surface)
         }
     }
 
@@ -495,7 +494,7 @@ struct ShowcasePageView: View {
                 Button("打开吉他曲库") { model.navigate(.catalog(.guitar)) }.buttonStyle(PaperSecondaryButtonStyle())
                 Button("查看帮助中心") { model.navigate(.document(.help)) }.buttonStyle(PaperSecondaryButtonStyle())
             }
-        }.padding(17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+        }.padding(17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
     }
 
     private var heroShowcasePanel: some View {
@@ -503,38 +502,38 @@ struct ShowcasePageView: View {
             PaperSectionTitle(title: "5. Hero Showcase with Blur-Up & Particles", detail: "输入曲名、演奏者或和弦后回车进入真实搜索；也可打开命令面板。")
             GeometryReader { proxy in
                 ZStack {
-                    MIMITheme.paperWhite
+                    MIMIPalette.surface
                     ShowcaseHeroSpotlightLayer(spotlight: heroSpotlight)
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Label("全站曲库", systemImage: "music.note.list").font(MIMITheme.bodyFont(size: 11, weight: .semibold)).foregroundStyle(MIMITheme.darkGold)
+                            Label("全站曲库", systemImage: "music.note.list").font(MIMITheme.bodyFont(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.woundText)
                             Spacer()
-                            Text("\(model.catalogCount.formatted()) 首").font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk)
+                            Text("\(model.catalogCount.formatted()) 首").font(.system(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.muted)
                         }
                         Text("把下一首想练的曲子找出来。")
-                            .font(MIMITheme.displayFont(size: 22, weight: .semibold)).foregroundStyle(MIMITheme.ink)
+                            .font(MIMITheme.displayFont(size: 24, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
                         HStack(spacing: 8) {
-                            Image(systemName: "magnifyingglass").foregroundStyle(MIMITheme.mutedInk)
+                            Image(systemName: "magnifyingglass").foregroundStyle(MIMIPalette.muted)
                             TextField("曲名、歌手或和弦", text: $heroSearch).textFieldStyle(.plain).onSubmit(submitHeroSearch)
                             Button("检索") { submitHeroSearch() }.buttonStyle(PaperProminentButtonStyle())
-                        }.padding(.horizontal, 13).frame(height: 44).background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(MIMITheme.softBorder, lineWidth: 1))
+                        }.padding(.horizontal, 13).frame(height: 44).background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
+                            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(MIMIPalette.rule, lineWidth: 1))
                         HStack(spacing: 7) {
-                            Text("热门搜索").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                            Text("热门搜索").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                             ForEach(["周杰伦", "赵雷", "晴天", "G Em7 Cadd9"], id: \.self) { term in
                                 Button(term) { heroSearch = term; submitHeroSearch() }
-                                    .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.bodyInk)
-                                    .padding(.horizontal, 9).padding(.vertical, 5).background(MIMITheme.paper, in: Capsule())
+                                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.ink)
+                                    .padding(.horizontal, 9).padding(.vertical, 5).background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                                     .buttonStyle(.plain)
                             }
                             Spacer(minLength: 0)
                         }
                         Button { model.presentCommandPalette() } label: { Label("打开搜索与命令面板 ⌘K", systemImage: "command") }
-                            .buttonStyle(.plain).font(MIMITheme.bodyFont(size: 10, weight: .medium)).foregroundStyle(MIMITheme.darkGold)
+                            .buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.woundText)
                     }.padding(20)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 17).stroke(MIMITheme.softBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(MIMIPalette.rule, lineWidth: 1))
                 .onContinuousHover { phase in
                     guard spatialMotionAllowed, proxy.size.width > 0, proxy.size.height > 0 else {
                         heroSpotlight.center = UnitPoint(x: 0.5, y: 0.45)
@@ -549,7 +548,7 @@ struct ShowcasePageView: View {
                 }
             }
             .frame(height: 238)
-        }.padding(18).mimiCard(radius: 21, fill: MIMITheme.paperWhite)
+        }.padding(18).mimiCard(radius: 21, fill: MIMIPalette.surface)
     }
 
     private var footerShowcasePanel: some View {
@@ -558,13 +557,13 @@ struct ShowcasePageView: View {
             HStack(spacing: 11) {
                 MIMILogoView(size: 36)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("MIMI Guitar").font(MIMITheme.displayFont(size: 16, weight: .semibold))
-                    Text("纸本墨韵 · 专业数字乐谱工坊").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                    Text("MIMI Guitar").font(MIMITheme.displayFont(size: 15, weight: .semibold))
+                    Text("纸本墨韵 · 专业数字乐谱工坊").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                 }
                 Spacer()
                 ShowcaseFooterPlaybackControl(defaultItem: model.homeFeatured.first, controller: model.auditionController)
             }
-            Divider().overlay(MIMITheme.softBorder)
+            Divider().overlay(MIMIPalette.rule)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 115), alignment: .leading)], alignment: .leading, spacing: 8) {
                 Button("吉他曲库") { model.navigate(.catalog(.guitar)) }.buttonStyle(PaperSecondaryButtonStyle())
                 Button("尤克里里") { model.navigate(.catalog(.ukulele)) }.buttonStyle(PaperSecondaryButtonStyle())
@@ -576,8 +575,8 @@ struct ShowcasePageView: View {
                 Button("交互体验") { model.navigate(.motion) }.buttonStyle(PaperSecondaryButtonStyle())
             }
             Text("© MIMI Guitar · 示例页的试听与页面链接均使用当前应用中的真实状态。")
-                .font(MIMITheme.bodyFont(size: 9)).foregroundStyle(MIMITheme.mutedInk)
-        }.padding(18).mimiCard(radius: 21, fill: MIMITheme.paperWhite)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+        }.padding(18).mimiCard(radius: 21, fill: MIMIPalette.surface)
     }
 
     private var filterStatusPanel: some View {
@@ -590,28 +589,28 @@ struct ShowcasePageView: View {
                 ForEach(["全部谱型", "指弹", "弹唱", "六线 4", "六线 7"], id: \.self) { label in
                     let value = ["全部谱型": 0, "弹唱": 1, "指弹": 2, "六线 4": 4, "六线 7": 7][label] ?? 0
                     Button { selectedForm = value } label: {
-                        MIMIPill(title: label, tint: value == selectedForm ? MIMITheme.darkGold : MIMITheme.bodyInk, fill: value == selectedForm ? MIMITheme.warmGold.opacity(0.12) : MIMITheme.paper)
+                        MIMIPill(title: label, tint: value == selectedForm ? MIMIPalette.woundText : MIMIPalette.ink, fill: value == selectedForm ? MIMIPalette.wound.opacity(0.12) : MIMIPalette.ground)
                     }.buttonStyle(.plain)
                 }
             }
             Button("清空筛选") { selectedFilter = "全部难度"; selectedForm = 0 }.buttonStyle(PaperSecondaryButtonStyle())
-        }.padding(17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+        }.padding(17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
     }
 
     private var cardStylePanel: some View {
         VStack(alignment: .leading, spacing: 13) {
             PaperSectionTitle(title: "纸卡 / 标签")
-            HStack { Circle().fill(colors[selectedColor]).frame(width: 9); Text("精选曲目卡片").font(MIMITheme.bodyFont(size: 14, weight: .semibold)); Spacer(); Text("FOLIO 01").font(.system(size: 9, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk) }
-            Text("留白、纸纹、暖灰边线与金色标记构成曲谱卡片。选择标记颜色以预览状态。").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+            HStack { Circle().fill(colors[selectedColor]).frame(width: 9); Text("精选曲目卡片").font(MIMITheme.bodyFont(size: 15, weight: .semibold)); Spacer(); Text("FOLIO 01").font(.system(size: 11)).foregroundStyle(MIMIPalette.muted) }
+            Text("留白、纸纹、暖灰边线与金色标记构成曲谱卡片。选择标记颜色以预览状态。").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
             HStack {
                 ForEach(Array(colors.enumerated()), id: \.offset) { index, color in
                     Button { selectedColor = index } label: {
                         Circle().fill(color).frame(width: 24, height: 24)
-                            .overlay(Circle().stroke(.white, lineWidth: selectedColor == index ? 2 : 0))
+                            .overlay(Circle().stroke(MIMIPalette.rule, lineWidth: selectedColor == index ? 2 : 0))
                     }.buttonStyle(.plain).accessibilityLabel("选择标记颜色 \(index + 1)")
                 }
             }
-        }.padding(17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+        }.padding(17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
     }
 
     private var playerStatusPanel: some View {
@@ -627,12 +626,12 @@ struct ShowcasePageView: View {
             Button("切换示例状态") {
                 withAnimation(showcaseMotion) { selectedStep = (selectedStep + 1) % 4 }
             }.buttonStyle(PaperSecondaryButtonStyle())
-            ProgressView(value: Double(selectedStep + 1), total: 4).tint(MIMITheme.warmGold)
+            ProgressView(value: Double(selectedStep + 1), total: 4).tint(MIMIPalette.wound)
             Text("微反馈、控件、面板和页面切换的节奏与状态可在交互体验页逐项调整。")
-                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
-            Button("打开交互体验设置 →") { model.navigate(.motion) }
-                .buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .semibold)).foregroundStyle(MIMITheme.darkGold)
-        }.padding(17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+            Button("打开交互体验设置") { model.navigate(.motion) }
+                .buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.woundText)
+        }.padding(17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
     }
 
     private var holographicCardSection: some View {
@@ -647,9 +646,9 @@ struct ShowcasePageView: View {
                     spatialMotionAllowed: spatialMotionAllowed,
                     motion: showcaseMotion
                 )
-                .frame(height: 280).mimiCard(radius: 19, fill: MIMITheme.paperWhite)
+                .frame(height: 280).mimiCard(radius: 19, fill: MIMIPalette.surface)
             } else { ContentEmptyStrip(title: "等待本地曲谱载入", detail: "此区域会使用真实曲库截图。") }
-        }.padding(18).mimiCard(radius: 21, fill: MIMITheme.paperWhite)
+        }.padding(18).mimiCard(radius: 21, fill: MIMIPalette.surface)
     }
 
     private var cinematicOpeningSection: some View {
@@ -661,16 +660,10 @@ struct ShowcasePageView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .center, spacing: 22) {
                     VStack(alignment: .leading, spacing: 11) {
-                        Text("CINEMATIC OPENING ENGINE")
-                            .font(.system(size: 10, weight: .medium, design: .monospaced)).tracking(1.1)
-                            .foregroundStyle(Color(hex: 0xF5C07B))
-                            .padding(.horizontal, 11).padding(.vertical, 5)
-                            .background(Color(hex: 0xF5C07B).opacity(0.1), in: Capsule())
-                            .overlay(Capsule().stroke(Color(hex: 0xF5C07B).opacity(0.3), lineWidth: 1))
                         Text("电影级开场物理驻波与动力学字距")
-                            .font(MIMITheme.displayFont(size: 21, weight: .medium)).foregroundStyle(.white)
+                            .font(MIMITheme.displayFont(size: 24, weight: .medium)).foregroundStyle(MIMIPalette.ground)
                         Text("Mac 原生预览以本地曲库截图呈现纸页翻转；动画遵循当前动效偏好与系统减少动态效果设置。")
-                            .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(.white.opacity(0.72)).lineSpacing(4)
+                            .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ground.opacity(0.72)).lineSpacing(4)
                             .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 520, alignment: .leading)
                         Button(cinemaOpen ? "重播纸页开场" : "播放纸页开场") { replayCinemaOpening() }
                             .buttonStyle(PaperProminentButtonStyle()).disabled(!spatialMotionAllowed || showcaseItem == nil)
@@ -679,20 +672,20 @@ struct ShowcasePageView: View {
                     if let item = showcaseItem {
                         ZStack(alignment: .leading) {
                             CatalogThumbnail(reference: item.screenshotURL, contentRoot: model.contentRoot, size: CGSize(width: 420, height: 190))
-                                .frame(width: 320, height: 175).clipShape(RoundedRectangle(cornerRadius: 13))
+                                .frame(width: 320, height: 175).clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("MIMI GUITAR · PAPER SCORE").font(.system(size: 8, weight: .semibold, design: .monospaced)).tracking(1.3)
-                                Spacer(); Text(item.title).font(MIMITheme.displayFont(size: 17, weight: .semibold)); Text(item.artist ?? "未知演奏者").font(MIMITheme.bodyFont(size: 10))
-                            }.foregroundStyle(MIMITheme.paperWhite).padding(15).frame(width: 320, height: 175, alignment: .leading)
-                                .background(LinearGradient(colors: [Color(hex: 0x554331), Color(hex: 0x312820)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 13))
+                                Text("MIMI GUITAR · PAPER SCORE").font(.system(size: 11, weight: .semibold))
+                                Spacer(); Text(item.title).font(MIMITheme.displayFont(size: 18, weight: .semibold)); Text(item.artist ?? "未知演奏者").font(MIMITheme.bodyFont(size: 11))
+                            }.foregroundStyle(MIMIPalette.surface).padding(15).frame(width: 320, height: 175, alignment: .leading)
+                                .background(MIMIPalette.ink, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                                 .rotation3DEffect(.degrees(cinemaOpen ? -172 : 0), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.65)
                                 .accessibilityHidden(cinemaOpen)
-                        }.frame(width: 320, height: 175).clipShape(RoundedRectangle(cornerRadius: 13))
+                        }.frame(width: 320, height: 175).clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                     } else { ContentEmptyStrip(title: "开场示例尚未载入", detail: "等待真实谱面截图。") }
                 }
             }.padding(24)
-                .background(LinearGradient(colors: [Color(hex: 0x17171D), Color(hex: 0x0A0A0F)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: 0xF5C07B).opacity(0.2), lineWidth: 1))
+                .background(MIMIPalette.ink, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
+                .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(MIMIPalette.wound.opacity(0.2), lineWidth: 1))
         }
             .onAppear { cinemaSectionIsVisible = true }
             .onDisappear {
@@ -711,11 +704,11 @@ struct ShowcasePageView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Button { gridSelection = item.id; model.openCatalogItem(item) } label: {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    CatalogThumbnail(reference: item.screenshotURL, contentRoot: model.contentRoot, size: CGSize(width: 320, height: 145)).frame(height: 145).clipShape(RoundedRectangle(cornerRadius: 11))
-                                    Text(item.title).font(MIMITheme.bodyFont(size: 13, weight: .semibold)).foregroundStyle(MIMITheme.ink).lineLimit(1)
-                                    Text("\(item.artist ?? "未知演奏者") · \(item.key ?? "調性未標註")").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk).lineLimit(1)
-                                }.padding(10).background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 15))
-                                    .overlay(RoundedRectangle(cornerRadius: 15).stroke(gridSelection == item.id ? MIMITheme.warmGold : MIMITheme.softBorder, lineWidth: gridSelection == item.id ? 2 : 1))
+                                    CatalogThumbnail(reference: item.screenshotURL, contentRoot: model.contentRoot, size: CGSize(width: 320, height: 145)).frame(height: 145).clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
+                                    Text(item.title).font(MIMITheme.bodyFont(size: 13, weight: .semibold)).foregroundStyle(MIMIPalette.ink).lineLimit(1)
+                                    Text("\(item.artist ?? "未知演奏者") · \(item.key ?? "調性未標註")").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).lineLimit(1)
+                                }.padding(10).background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
+                                    .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(gridSelection == item.id ? MIMIPalette.wound : MIMIPalette.rule, lineWidth: gridSelection == item.id ? 2 : 1))
                             }.buttonStyle(.plain)
                             ShowcasePreviewButton(item: item, controller: model.auditionController)
                         }
@@ -723,7 +716,7 @@ struct ShowcasePageView: View {
                     }
                 }.animation(showcaseMotion, value: selectedFilter + "-\(selectedForm)")
             }
-        }.padding(18).mimiCard(radius: 21, fill: MIMITheme.paperWhite)
+        }.padding(18).mimiCard(radius: 21, fill: MIMIPalette.surface)
     }
 
     private var blurUpParticlesSection: some View {
@@ -732,19 +725,19 @@ struct ShowcasePageView: View {
             if let item = showcaseItem {
                 ZStack {
                     CatalogThumbnail(reference: item.screenshotURL, contentRoot: model.contentRoot, size: CGSize(width: 840, height: 240))
-                        .frame(height: 220).clipShape(RoundedRectangle(cornerRadius: 16))
+                        .frame(height: 220).clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                         .blur(radius: blurImageSettled || !spatialMotionAllowed ? 0 : 10)
                         .opacity(blurImageSettled || !motionAllowed ? 1 : 0.72)
                     GeometryReader { proxy in
                         ForEach(0..<7, id: \.self) { index in
                             Group {
                                 if particleMotionAllowed {
-                                    Circle().fill(index.isMultiple(of: 2) ? MIMITheme.warmGold : .white)
+                                    Circle().fill(index.isMultiple(of: 2) ? MIMIPalette.wound : MIMIPalette.surface)
                                         .frame(width: index.isMultiple(of: 3) ? 7 : 4, height: index.isMultiple(of: 3) ? 7 : 4)
                                         .offset(y: particlesShifted ? -9 : 0)
                                         .animation(.linear(duration: 2.8).repeatForever(autoreverses: true), value: particlesShifted)
                                 } else {
-                                    Circle().fill(index.isMultiple(of: 2) ? MIMITheme.warmGold : .white)
+                                    Circle().fill(index.isMultiple(of: 2) ? MIMIPalette.wound : MIMIPalette.surface)
                                         .frame(width: index.isMultiple(of: 3) ? 7 : 4, height: index.isMultiple(of: 3) ? 7 : 4)
                                 }
                             }
@@ -752,8 +745,8 @@ struct ShowcasePageView: View {
                             .opacity(0.68)
                         }.allowsHitTesting(false)
                     }.frame(height: 220)
-                    VStack { Spacer(); HStack { Text(item.title).font(MIMITheme.displayFont(size: 19, weight: .semibold)).foregroundStyle(.white); Spacer(); Button("重播 Blur-up") { replayBlurUp() }.buttonStyle(PaperSecondaryButtonStyle()) }.padding(14) }
-                }.frame(height: 220).clipShape(RoundedRectangle(cornerRadius: 16))
+                    VStack { Spacer(); HStack { Text(item.title).font(MIMITheme.displayFont(size: 18, weight: .semibold)).foregroundStyle(MIMIPalette.ground); Spacer(); Button("重播 Blur-up") { replayBlurUp() }.buttonStyle(PaperSecondaryButtonStyle()) }.padding(14) }
+                }.frame(height: 220).clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                     .onAppear {
                         blurSectionIsVisible = true
                         replayBlurUp()
@@ -764,7 +757,7 @@ struct ShowcasePageView: View {
                     }
             } else { ContentEmptyStrip(title: "Hero 截图尚未载入", detail: "等待真实曲库资源。") }
         }
-        .padding(18).mimiCard(radius: 21, fill: MIMITheme.paperWhite)
+        .padding(18).mimiCard(radius: 21, fill: MIMIPalette.surface)
     }
 
     private var actionControlsSection: some View {
@@ -778,7 +771,7 @@ struct ShowcasePageView: View {
                     Button { model.navigate(.studioClone(sourceID: item.id)) } label: { Label("改编到工坊", systemImage: "square.and.pencil") }.buttonStyle(PaperSecondaryButtonStyle())
                 }
             } else { ContentEmptyStrip(title: "没有可操作的曲谱", detail: "动作会在真实曲目载入后启用。") }
-        }.padding(18).mimiCard(radius: 21, fill: MIMITheme.paperWhite)
+        }.padding(18).mimiCard(radius: 21, fill: MIMIPalette.surface)
     }
 
     private var filterBarSection: some View {
@@ -791,8 +784,8 @@ struct ShowcasePageView: View {
                 Button("应用到曲库") { applyShowcaseFilters() }.buttonStyle(PaperProminentButtonStyle())
             }
             Text("当前预览：\(showcaseItems.count) 首 · \(selectedFilter) · \(selectedForm == 0 ? "全部谱型" : "谱型 \(selectedForm)")")
-                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
-        }.padding(18).mimiCard(radius: 21, fill: MIMITheme.paperWhite)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+        }.padding(18).mimiCard(radius: 21, fill: MIMIPalette.surface)
     }
 
     private var difficultyMatrixSection: some View {
@@ -804,15 +797,15 @@ struct ShowcasePageView: View {
                     let count = model.homeMasterpieces.filter { $0.difficulty == level }.count
                     Button { openDifficulty(level) } label: {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("LEVEL 0\(level)").font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(MIMITheme.darkGold)
-                            Text(label).font(MIMITheme.displayFont(size: 16, weight: .semibold)).foregroundStyle(MIMITheme.ink)
-                            Text("\(count) 首精选").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                            Text("LEVEL 0\(level)").font(.system(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.woundText)
+                            Text(label).font(MIMITheme.displayFont(size: 15, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
+                            Text("\(count) 首精选").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                             ProgressView(value: Double(count), total: Double(max(1, model.homeMasterpieces.count))).tint(colors[index % colors.count])
-                        }.padding(13).frame(maxWidth: .infinity, alignment: .leading).background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(MIMITheme.softBorder, lineWidth: 1))
+                        }.padding(13).frame(maxWidth: .infinity, alignment: .leading).background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet)).overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(MIMIPalette.rule, lineWidth: 1))
                     }.buttonStyle(.plain)
                 }
             }
-        }.padding(18).mimiCard(radius: 21, fill: MIMITheme.paperWhite)
+        }.padding(18).mimiCard(radius: 21, fill: MIMIPalette.surface)
     }
 
     private func replayCinemaOpening() {
@@ -915,7 +908,7 @@ private struct ShowcaseHeroSpotlightLayer: View {
     @ObservedObject var spotlight: ShowcaseHeroSpotlight
 
     var body: some View {
-        RadialGradient(colors: [MIMITheme.warmGold.opacity(0.17), .clear], center: spotlight.center, startRadius: 5, endRadius: 420)
+        RadialGradient(colors: [MIMIPalette.wound.opacity(0.17), .clear], center: spotlight.center, startRadius: 5, endRadius: 420)
     }
 }
 
@@ -933,17 +926,17 @@ private struct ShowcaseHolographicCard: View {
             ZStack(alignment: .bottomLeading) {
                 CatalogThumbnail(reference: item.screenshotURL, contentRoot: contentRoot, size: CGSize(width: 760, height: 300))
                     .frame(maxWidth: .infinity, maxHeight: .infinity).clipped()
-                LinearGradient(colors: [.clear, MIMITheme.ink.opacity(0.82)], startPoint: .center, endPoint: .bottom)
+                Color.clear
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("FOLIO · 0\(folioNumber)").font(.system(size: 9, weight: .semibold, design: .monospaced)).tracking(1.5)
-                    Text(item.title).font(MIMITheme.displayFont(size: 23, weight: .semibold))
+                    Text("FOLIO · 0\(folioNumber)").font(.system(size: 11, weight: .semibold))
+                    Text(item.title).font(MIMITheme.displayFont(size: 24, weight: .semibold))
                     Text("\(item.artist ?? "未知演奏者") · \(item.key ?? "调性未标注") · \(item.sheetFormLabel)").font(MIMITheme.bodyFont(size: 11))
-                }.foregroundStyle(.white).padding(18)
-                LinearGradient(colors: [.white.opacity(0.24), .clear, MIMITheme.warmGold.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                }.foregroundStyle(MIMIPalette.ground).padding(18)
+                MIMIPalette.ground.opacity(0.24)
                     .blendMode(.screen).opacity(spatialMotionAllowed ? min(0.38, abs(tilt.width + tilt.height) / 30) : 0)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(strokeColor.opacity(0.8), lineWidth: 1.5))
+            .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(strokeColor.opacity(0.8), lineWidth: 1.5))
             .rotation3DEffect(.degrees(Double(tilt.height)), axis: (x: 1, y: 0, z: 0), perspective: 0.72)
             .rotation3DEffect(.degrees(Double(tilt.width)), axis: (x: 0, y: 1, z: 0), perspective: 0.72)
             .gesture(DragGesture(minimumDistance: 0).onChanged { value in
@@ -983,21 +976,21 @@ private struct ShowcasePlayerStatusPanel: View {
             PaperSectionTitle(title: "播放器状态")
             if let item {
                 HStack(spacing: 13) {
-                    CatalogThumbnail(reference: item.screenshotURL, contentRoot: contentRoot, size: CGSize(width: 180, height: 108)).clipShape(RoundedRectangle(cornerRadius: 11))
+                    CatalogThumbnail(reference: item.screenshotURL, contentRoot: contentRoot, size: CGSize(width: 180, height: 108)).clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                     VStack(alignment: .leading, spacing: 5) {
                         Text(item.title).font(MIMITheme.displayFont(size: 18, weight: .semibold))
-                        Text(item.artist ?? "未知演奏者").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
-                        Text(playback.isActive ? playback.statusMessage : "准备就绪").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                        Text(item.artist ?? "未知演奏者").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+                        Text(playback.isActive ? playback.statusMessage : "准备就绪").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                     }
                     Spacer()
                     if playback.isLoading { ProgressView().controlSize(.small) }
                     Button { controller.toggle(item: item) } label: {
                         Image(systemName: playback.isActive && playback.isPlaying ? "pause.fill" : "play.fill")
                     }.buttonStyle(PaperProminentButtonStyle()).disabled(playback.isActive && !playback.canPlay && !playback.isLoading)
-                }.padding(13).mimiCard(fill: MIMITheme.paperWhite)
+                }.padding(13).mimiCard(fill: MIMIPalette.surface)
             } else {
                 Text("本地曲库载入后会显示真实示例曲目。没有可播放资源时按钮会保持禁用。")
-                    .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk)
+                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
             }
             HStack {
                 Text("试听时长")
@@ -1014,12 +1007,12 @@ private struct ShowcasePlayerStatusPanel: View {
                     }, set: { controller.seek(toRatio: $0) }), in: 0...1)
                         .disabled(!playback.canPlay || auditionState.clock.endTime <= 0)
                     Text("\(clock(auditionState.clock.currentTime)) / \(clock(auditionState.clock.endTime))")
-                        .font(.system(size: 10, design: .monospaced)).monospacedDigit()
+                        .font(.system(size: 11)).monospacedDigit()
                         .lineLimit(1)
                     Button("速度 \(playbackRateLabel)", action: onAdvanceRate).buttonStyle(PaperSecondaryButtonStyle()).disabled(!playback.canPlay)
                 }.transition(.opacity)
             }
-        }.padding(17).mimiCard(radius: 20, fill: MIMITheme.paperWhite)
+        }.padding(17).mimiCard(radius: 20, fill: MIMIPalette.surface)
     }
 
     private func clock(_ value: Double) -> String {
@@ -1073,7 +1066,7 @@ private struct MotionPlaybackDemo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
-                Image(systemName: "music.note").foregroundStyle(MIMITheme.darkGold)
+                Image(systemName: "music.note").foregroundStyle(MIMIPalette.woundText)
                 Text("点击播放试听示例")
                 Spacer()
                 Button {
@@ -1085,7 +1078,7 @@ private struct MotionPlaybackDemo: View {
                 .disabled(item == nil)
             }
             Text(playback.isActive ? playback.statusMessage : "准备就绪")
-                .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
         }
     }
 }
@@ -1106,7 +1099,7 @@ private struct ShowcaseFooterPlaybackControl: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(playback.isActive ? playback.statusMessage : "")
-                .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk).lineLimit(1)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).lineLimit(1)
             Button {
                 if let item = controller.activeItem ?? defaultItem { controller.toggle(item: item) }
             } label: {

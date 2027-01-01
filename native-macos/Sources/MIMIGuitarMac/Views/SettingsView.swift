@@ -15,8 +15,8 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("设置")
-                .font(MIMITheme.displayFont(size: 26, weight: .bold))
-                .foregroundStyle(MIMITheme.ink)
+                .font(MIMITheme.displayFont(size: 24, weight: .bold))
+                .foregroundStyle(MIMIPalette.ink)
 
             Form {
                 Section("外观与动效") {
@@ -77,7 +77,7 @@ struct SettingsView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     if let message = model.accountMessage {
-                        Text(message).font(.caption).foregroundStyle(model.accountMessageIsError ? Color.red : Color.secondary)
+                        Text(message).font(.caption).foregroundStyle(model.accountMessageIsError ? MIMIPalette.soundingText : Color.secondary)
                     }
                 }
             }
@@ -93,7 +93,7 @@ struct SettingsView: View {
             .padding(.horizontal, 6)
         }
         .padding(20)
-        .background(MIMITheme.paper.ignoresSafeArea())
+        .background(MIMIPalette.ground.ignoresSafeArea())
         .onAppear { accountAddress = model.accountServiceAddress }
     }
 }

@@ -96,15 +96,15 @@ struct NativeStudioPane: View {
                             editorSurface
                             if model.project == nil {
                                 emptyStudioState
-                                    .background(Color(red: 0.965, green: 0.948, blue: 0.914))
+                                    .background(MIMIPalette.surface)
                             }
                         }
                         .frame(minHeight: 560)
                     }
                     .padding(24)
                     .frame(maxWidth: 1240)
-                    .background(Color(red: 0.984, green: 0.976, blue: 0.957))
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(MIMIPalette.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous))
                     .frame(maxWidth: .infinity)
 
                     MIMISiteFooter()
@@ -117,7 +117,7 @@ struct NativeStudioPane: View {
             Divider()
             statusBar
         }
-        .background(Color(red: 0.965, green: 0.948, blue: 0.914))
+        .background(MIMIPalette.surface)
         .task {
             await model.loadInitial()
             didFinishInitialLoad = true
@@ -226,10 +226,10 @@ struct NativeStudioPane: View {
                     HStack(spacing: 8) {
                         Image(systemName: "music.note.list")
                             .font(.system(size: 15))
-                            .foregroundStyle(Color(red: 0.55, green: 0.39, blue: 0.12))
+                            .foregroundStyle(MIMIPalette.woundText)
 
                         TextField("作品标题", text: binding(project.title) { ["title": $0] })
-                            .font(.system(size: 18, weight: .bold, design: .serif))
+                            .font(.system(size: 18, weight: .bold))
                             .textFieldStyle(.plain)
                             .frame(minWidth: 150, maxWidth: 320)
 
@@ -237,7 +237,7 @@ struct NativeStudioPane: View {
                             .foregroundStyle(Color.secondary.opacity(0.5))
 
                         TextField("演奏者 / 艺人", text: binding(project.artist) { ["artist": $0] })
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 13, weight: .medium))
                             .textFieldStyle(.plain)
                             .frame(minWidth: 90, maxWidth: 180)
 
@@ -246,21 +246,21 @@ struct NativeStudioPane: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "slider.horizontal.2")
-                                    .font(.system(size: 8))
+                                    .font(.system(size: 11))
                                 Text("\(project.tracks.count) 轨 · \(project.bars.count) 小节")
-                                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                    .font(.system(size: 11, weight: .semibold))
                             }
                             .padding(.horizontal, 6)
                             .padding(.vertical, 3)
-                            .background(Color(red: 0.55, green: 0.48, blue: 0.40).opacity(0.12), in: Capsule())
-                            .foregroundStyle(Color(red: 0.45, green: 0.38, blue: 0.30))
+                            .background(MIMIPalette.ink.opacity(0.12), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                            .foregroundStyle(MIMIPalette.muted)
                         }
                         .buttonStyle(.plain)
                         .help("打开多轨配器与混音工作台")
 
                         if model.isDirty {
                             Circle()
-                                .fill(Color(red: 0.78, green: 0.39, blue: 0.25))
+                                .fill(MIMIPalette.sounding)
                                 .frame(width: 7, height: 7)
                                 .help("有未保存更改")
                         }
@@ -332,7 +332,7 @@ struct NativeStudioPane: View {
                             }
                         } label: {
                             Image(systemName: "ellipsis")
-                                .font(.system(size: 12, weight: .bold))
+                                .font(.system(size: 13, weight: .bold))
                                 .frame(width: 32, height: 32)
                         }
                         .menuStyle(.borderlessButton)
@@ -343,7 +343,7 @@ struct NativeStudioPane: View {
                 .padding(.top, 11)
                 .padding(.bottom, 8)
 
-                Divider().overlay(Color(red: 0.90, green: 0.86, blue: 0.79))
+                Divider().overlay(MIMIPalette.rule)
 
                 // Tier 2: Playback Transport & Responsive Controls
                 HStack(spacing: 8) {
@@ -363,7 +363,7 @@ struct NativeStudioPane: View {
 
                         Button { model.stopPlayback() } label: {
                             Image(systemName: "stop.fill")
-                                .font(.system(size: 10))
+                                .font(.system(size: 11))
                         }
                         .help("停止并回到谱首")
                         .buttonStyle(NativeStudioHeaderButtonStyle())
@@ -371,7 +371,7 @@ struct NativeStudioPane: View {
 
                         Button { model.seekToCursor() } label: {
                             Image(systemName: "scope")
-                                .font(.system(size: 10))
+                                .font(.system(size: 11))
                         }
                         .help("将谱面滚动到当前拍")
                         .buttonStyle(NativeStudioHeaderButtonStyle())
@@ -387,15 +387,15 @@ struct NativeStudioPane: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "metronome")
-                                .font(.system(size: 9))
-                                .foregroundStyle(Color(red: 0.55, green: 0.39, blue: 0.12))
+                                .font(.system(size: 11))
+                                .foregroundStyle(MIMIPalette.woundText)
                             Text("♩ \(project.initialTempo)")
-                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .font(.system(size: 11, weight: .bold))
 
                             Text("·").foregroundStyle(.secondary.opacity(0.6))
 
                             Text("\(project.timeSignatureNumerator)/\(project.timeSignatureDenominator)")
-                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .font(.system(size: 11, weight: .bold))
 
                             Text("·").foregroundStyle(.secondary.opacity(0.6))
 
@@ -405,19 +405,19 @@ struct NativeStudioPane: View {
                             if let track = model.currentTrack, track.capo > 0 {
                                 Text("·").foregroundStyle(.secondary.opacity(0.6))
                                 Text("Capo \(track.capo)品")
-                                    .font(.system(size: 10, weight: .bold))
-                                    .foregroundStyle(Color(red: 0.78, green: 0.39, blue: 0.25))
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(MIMIPalette.soundingText)
                             }
 
                             Image(systemName: "slider.horizontal.2")
-                                .font(.system(size: 9))
-                                .foregroundStyle(Color(red: 0.55, green: 0.39, blue: 0.12))
+                                .font(.system(size: 11))
+                                .foregroundStyle(MIMIPalette.woundText)
                         }
-                        .foregroundStyle(Color(red: 0.38, green: 0.30, blue: 0.22))
+                        .foregroundStyle(MIMIPalette.ink)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: Capsule())
-                        .overlay(Capsule().stroke(Color(red: 0.87, green: 0.83, blue: 0.76), lineWidth: 0.7))
+                        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                        .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 0.7))
                     }
                     .buttonStyle(.plain)
                     .help("轻触调节曲速、拍号、调性与变调夹 (支持触控滑块与快捷预设)")
@@ -457,10 +457,9 @@ struct NativeStudioPane: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
             }
-            .background(Color(red: 0.984, green: 0.976, blue: 0.957))
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color(red: 0.89, green: 0.85, blue: 0.78), lineWidth: 1))
-            .shadow(color: .black.opacity(0.035), radius: 10, y: 3)
+            .background(MIMIPalette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous).stroke(MIMIPalette.rule, lineWidth: 1))
             .padding(.horizontal, 10)
             .padding(.top, 8)
         }
@@ -506,14 +505,14 @@ struct NativeStudioPane: View {
                 if isDraft { model.openDraft(item) } else { model.openSavedProject(item) }
             } label: {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title.isEmpty ? "未命名工程" : item.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                    Text(item.title.isEmpty ? "未命名工程" : item.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
                     Text("\(item.tracks.count) 轨 · \(item.bars.count) 小节 · \(Date(timeIntervalSince1970: item.updatedAt / 1000), style: .date)")
-                        .font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                        .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 9).padding(.vertical, 8)
-                .background(model.project?.id == item.id ? Color.accentColor.opacity(0.12) : Color.clear)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .background(model.project?.id == item.id ? MIMIPalette.ink.opacity(0.1) : Color.clear)
+                .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.control))
             }.buttonStyle(.plain)
             Menu {
                 Button("打开工程") { if isDraft { model.openDraft(item) } else { model.openSavedProject(item) } }
@@ -530,14 +529,14 @@ struct NativeStudioPane: View {
             if model.project != nil {
                 if !model.conversionWarnings.isEmpty {
                     HStack(spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color(red: 0.59, green: 0.42, blue: 0.10))
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(MIMIPalette.woundText)
                         Text("导入转换报告 · \(model.conversionWarnings.count) 项需要检查；原文件备份保留。")
-                            .font(.system(size: 10, weight: .medium)).foregroundStyle(Color(red: 0.40, green: 0.31, blue: 0.18))
+                            .font(.system(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.ink)
                         Spacer(minLength: 4)
-                        Button("查看") { showStudioInfo = true }.buttonStyle(.plain).font(.system(size: 10, weight: .semibold))
+                        Button("查看") { showStudioInfo = true }.buttonStyle(.plain).font(.system(size: 11, weight: .semibold))
                     }
                     .padding(.horizontal, 14).padding(.vertical, 6)
-                    .background(Color(red: 1.0, green: 0.97, blue: 0.88))
+                    .background(MIMIPalette.surface)
                 }
 #if MIMI_RUNTIME_DIAGNOSTICS
                 if Self.runtimeStudioPruneTarget == "no-tools" {
@@ -555,7 +554,7 @@ struct NativeStudioPane: View {
             NativeStudioWebView(model: model)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 560)
-                .background(Color(red: 0.965, green: 0.948, blue: 0.914))
+                .background(MIMIPalette.surface)
             if let project = model.project {
                 notationStatus
                 studioDock(project)
@@ -570,9 +569,9 @@ struct NativeStudioPane: View {
                 Button { isDockCollapsed.toggle() } label: {
                     Label(isDockCollapsed ? "展开工作台" : "收起工作台", systemImage: isDockCollapsed ? "chevron.up" : "chevron.down")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(MIMIPalette.ground)
                         .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(Color(red: 0.17, green: 0.15, blue: 0.13), in: RoundedRectangle(cornerRadius: 10))
+                        .background(MIMIPalette.ink, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 }
                 .buttonStyle(.plain)
 
@@ -581,20 +580,20 @@ struct NativeStudioPane: View {
                         Button { selectedDockTab = tab } label: {
                             Label(tab.title, systemImage: tab.symbol)
                                 .font(.system(size: 11, weight: selectedDockTab == tab ? .semibold : .regular))
-                                .foregroundStyle(selectedDockTab == tab ? Color(red: 0.48, green: 0.34, blue: 0.12) : Color.secondary)
+                                .foregroundStyle(selectedDockTab == tab ? MIMIPalette.woundText : Color.secondary)
                                 .padding(.horizontal, 12).padding(.vertical, 8)
-                                .background(selectedDockTab == tab ? Color(red: 0.77, green: 0.61, blue: 0.27).opacity(0.16) : .clear, in: Capsule())
+                                .background(selectedDockTab == tab ? MIMIPalette.wound.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 .padding(3)
-                .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: Capsule())
+                .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
 
                 Spacer(minLength: 8)
                 Text("0–24 输入品数 · Space 播放 · Alt+1…6 切换时值")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(Color(red: 0.55, green: 0.48, blue: 0.40))
+                    .font(.system(size: 11))
+                    .foregroundStyle(MIMIPalette.muted)
                     .lineLimit(1)
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
@@ -612,10 +611,9 @@ struct NativeStudioPane: View {
 #endif
             }
         }
-        .background(Color(red: 0.984, green: 0.976, blue: 0.957))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(red: 0.89, green: 0.85, blue: 0.78), lineWidth: 1))
-        .shadow(color: .black.opacity(0.04), radius: 10, y: 3)
+        .background(MIMIPalette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.sheet))
+        .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(MIMIPalette.rule, lineWidth: 1))
         .padding(.horizontal, 10).padding(.vertical, 8)
     }
 
@@ -663,32 +661,32 @@ struct NativeStudioPane: View {
                         HStack(spacing: 6) {
                             Button { model.chooseTrack(index) } label: {
                                 HStack(spacing: 5) {
-                                    Text(String(format: "%02d", index + 1)).font(.system(size: 9, design: .monospaced)).foregroundStyle(.secondary)
+                                    Text(String(format: "%02d", index + 1)).font(.system(size: 11)).foregroundStyle(.secondary)
                                     Text(track.name).font(.system(size: 11, weight: .semibold)).lineLimit(1)
                                 }
                             }
-                            .buttonStyle(.plain).foregroundStyle(model.selectedTrack == index ? Color(red: 0.55, green: 0.37, blue: 0.11) : Color.primary)
+                            .buttonStyle(.plain).foregroundStyle(model.selectedTrack == index ? MIMIPalette.woundText : Color.primary)
                             Spacer(minLength: 0)
-                            if model.selectedTrack == index { Image(systemName: "scope").font(.system(size: 9)).foregroundStyle(Color(red: 0.59, green: 0.42, blue: 0.10)) }
+                            if model.selectedTrack == index { Image(systemName: "scope").font(.system(size: 11)).foregroundStyle(MIMIPalette.woundText) }
                         }
                         HStack(spacing: 5) {
                             Toggle("静音", isOn: trackBoolBinding(track.mute, field: "mute"))
                             Toggle("独奏", isOn: trackBoolBinding(track.solo, field: "solo"))
                         }
-                        .toggleStyle(.button).controlSize(.mini).font(.system(size: 9))
+                        .toggleStyle(.button).controlSize(.mini).font(.system(size: 11))
                         HStack(spacing: 5) {
-                            Image(systemName: "speaker.wave.1.fill").font(.system(size: 9)).foregroundStyle(.secondary)
-                            Slider(value: trackDoubleBinding(track.volume, field: "volume"), in: 0...1).tint(Color(red: 0.59, green: 0.42, blue: 0.10))
-                            Text("\(Int(track.volume * 100))").font(.system(size: 9, design: .monospaced)).frame(width: 26, alignment: .trailing)
+                            Image(systemName: "speaker.wave.1.fill").font(.system(size: 11)).foregroundStyle(.secondary)
+                            Slider(value: trackDoubleBinding(track.volume, field: "volume"), in: 0...1).tint(MIMIPalette.wound)
+                            Text("\(Int(track.volume * 100))").font(.system(size: 11)).frame(width: 26, alignment: .trailing)
                         }
                         HStack(spacing: 5) {
-                            Text("L").font(.system(size: 8, design: .monospaced)).foregroundStyle(.secondary)
-                            Slider(value: trackDoubleBinding(track.pan, field: "pan"), in: -1...1).tint(Color(red: 0.59, green: 0.42, blue: 0.10))
-                            Text("R").font(.system(size: 8, design: .monospaced)).foregroundStyle(.secondary)
+                            Text("L").font(.system(size: 11)).foregroundStyle(.secondary)
+                            Slider(value: trackDoubleBinding(track.pan, field: "pan"), in: -1...1).tint(MIMIPalette.wound)
+                            Text("R").font(.system(size: 11)).foregroundStyle(.secondary)
                         }
                         Divider()
                         HStack {
-                            Text("\(track.tuningName) · Capo \(track.capo)").font(.system(size: 9)).foregroundStyle(.secondary).lineLimit(1)
+                            Text("\(track.tuningName) · Capo \(track.capo)").font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
                             Spacer(minLength: 0)
                             Button { showTrackSettings = true; model.chooseTrack(index) } label: { Image(systemName: "slider.horizontal.3") }
                                 .buttonStyle(.plain).help("音轨属性")
@@ -696,23 +694,23 @@ struct NativeStudioPane: View {
                     }
                     .padding(10)
                     .frame(width: 218, height: 204, alignment: .topLeading)
-                    .background(Color(red: 1.0, green: 0.995, blue: 0.98), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(Color(red: 0.89, green: 0.85, blue: 0.78), lineWidth: 1))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous).stroke(MIMIPalette.rule, lineWidth: 1))
                 }
                 Button { model.apply("track", arguments: ["field": "add"]) } label: {
                     VStack(spacing: 7) {
-                        Image(systemName: "plus.circle").font(.system(size: 20))
-                        Text("新增音轨").font(.system(size: 10, weight: .medium))
+                        Image(systemName: "plus.circle").font(.system(size: 18))
+                        Text("新增音轨").font(.system(size: 11, weight: .medium))
                     }
-                    .foregroundStyle(Color(red: 0.55, green: 0.42, blue: 0.22))
+                    .foregroundStyle(MIMIPalette.woundText)
                     .frame(width: 105, height: 204)
-                    .background(Color(red: 0.96, green: 0.94, blue: 0.90), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous))
                 }.buttonStyle(.plain)
             }
             .padding(.horizontal, 10).padding(.vertical, 6)
         }
         .scrollIndicators(.hidden)
-        .background(Color(red: 0.976, green: 0.965, blue: 0.940))
+        .background(MIMIPalette.surface)
     }
 
     private func projectDetailsSheet(_ project: StudioProject) -> some View {
@@ -729,13 +727,13 @@ struct NativeStudioPane: View {
                     if let source = project.source {
                         VStack(alignment: .leading, spacing: 5) {
                             Label(source.kind == "library" ? "曲库引用" : "本机原件", systemImage: source.kind == "library" ? "books.vertical" : "doc.text")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 13, weight: .semibold))
                             Text("\(source.fileName) · \(source.format.uppercased())")
                             Text("来源编号：\(source.id)")
                         }
-                        .font(.system(size: 11)).foregroundStyle(Color(red: 0.45, green: 0.38, blue: 0.29))
+                        .font(.system(size: 11)).foregroundStyle(MIMIPalette.muted)
                         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(red: 0.96, green: 0.94, blue: 0.90), in: RoundedRectangle(cornerRadius: 10))
+                        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                         .textSelection(.enabled)
                     }
                 }
@@ -744,13 +742,13 @@ struct NativeStudioPane: View {
             }
             HStack {
                 Text("\(project.bars.count) 小节 · \(project.tracks.count) 轨")
-                    .font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary)
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
                 Spacer()
                 Button("完成") { showProjectDetails = false }.buttonStyle(NativeStudioHeaderButtonStyle(prominent: true))
             }
         }
         .padding(18)
-        .background(Color(red: 0.984, green: 0.976, blue: 0.957))
+        .background(MIMIPalette.surface)
     }
 
     private func trackSettingsSheet(_ project: StudioProject) -> some View {
@@ -773,7 +771,7 @@ struct NativeStudioPane: View {
                         HStack { Text("声像").frame(width: 46, alignment: .leading); Slider(value: trackDoubleBinding(track.pan, field: "pan"), in: -1...1); Text(track.pan < -0.15 ? "左" : (track.pan > 0.15 ? "右" : "中")).frame(width: 42) }
                         HStack { Toggle("静音", isOn: trackBoolBinding(track.mute, field: "mute")); Toggle("独奏", isOn: trackBoolBinding(track.solo, field: "solo")) }
                         TextField("调弦名称", text: trackTextBinding(track.tuningName, field: "tuningName"))
-                        TextField("弦高到低 MIDI 音高，以逗号分隔", text: tuningBinding(track.tuning)).font(.system(size: 11, design: .monospaced))
+                        TextField("弦高到低 MIDI 音高，以逗号分隔", text: tuningBinding(track.tuning)).font(.system(size: 11))
                         HStack {
                             Button("试听选中音符") { model.previewSelectedNote() }.buttonStyle(NativeStudioHeaderButtonStyle())
                             Spacer()
@@ -789,7 +787,7 @@ struct NativeStudioPane: View {
             }
         }
         .padding(18)
-        .background(Color(red: 0.984, green: 0.976, blue: 0.957))
+        .background(MIMIPalette.surface)
         .sheet(isPresented: $showGMInstrumentBrowser) { gmInstrumentBrowser.frame(minWidth: 620, minHeight: 520) }
     }
 
@@ -822,7 +820,7 @@ struct NativeStudioPane: View {
             }
         }
         .padding(18)
-        .background(Color(red: 0.984, green: 0.976, blue: 0.957))
+        .background(MIMIPalette.surface)
     }
 
     private func studioInfoSheet(_ project: StudioProject) -> some View {
@@ -836,7 +834,7 @@ struct NativeStudioPane: View {
                                 Text("\(index + 1). \(warning)").font(.system(size: 11)).fixedSize(horizontal: false, vertical: true)
                             }
                             Text("原文件字节单独保存在原始备份中。")
-                                .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
+                                .font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
                         }
                     }
                     if let linkedID = model.linkedPracticeScoreID {
@@ -857,7 +855,7 @@ struct NativeStudioPane: View {
                     inspectorSection("当前工程") {
                         Text("\(project.title) · \(project.tracks.count) 轨 · \(project.bars.count) 小节")
                             .font(.system(size: 11)).textSelection(.enabled)
-                        if let source = project.source { Text("来源：\(source.fileName) · \(source.format.uppercased())").font(.system(size: 10)).textSelection(.enabled) }
+                        if let source = project.source { Text("来源：\(source.fileName) · \(source.format.uppercased())").font(.system(size: 11)).textSelection(.enabled) }
                     }
                 }
                 .padding(.bottom, 6)
@@ -865,14 +863,14 @@ struct NativeStudioPane: View {
             HStack { Spacer(); Button("完成") { showStudioInfo = false }.buttonStyle(NativeStudioHeaderButtonStyle(prominent: true)) }
         }
         .padding(18)
-        .background(Color(red: 0.984, green: 0.976, blue: 0.957))
+        .background(MIMIPalette.surface)
     }
 
     private func sheetHeading(_ title: String, symbol: String, close: @escaping () -> Void) -> some View {
         HStack(spacing: 8) {
-            Label(title, systemImage: symbol).font(.system(size: 17, weight: .semibold, design: .serif))
+            Label(title, systemImage: symbol).font(.system(size: 18, weight: .semibold))
             Spacer()
-            Button("完成", action: close).buttonStyle(.plain).foregroundStyle(Color(red: 0.45, green: 0.37, blue: 0.28))
+            Button("完成", action: close).buttonStyle(.plain).foregroundStyle(MIMIPalette.muted)
         }
         .padding(.bottom, 3)
     }
@@ -887,7 +885,7 @@ struct NativeStudioPane: View {
                         HStack {
                             Text("速度 (BPM)").font(.system(size: 13, weight: .semibold))
                             Spacer()
-                            Text("\(project.initialTempo)").font(.system(size: 20, weight: .bold, design: .monospaced))
+                            Text("\(project.initialTempo)").font(.system(size: 18, weight: .bold))
                             Text("BPM").font(.caption).foregroundStyle(.secondary)
                         }
                         HStack(spacing: 12) {
@@ -898,7 +896,7 @@ struct NativeStudioPane: View {
                             } label: {
                                 Image(systemName: "minus")
                                     .frame(width: 36, height: 36)
-                                    .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
+                                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                             }.buttonStyle(.plain)
 
                             Slider(
@@ -909,7 +907,7 @@ struct NativeStudioPane: View {
                                 in: 30...300,
                                 step: 1
                             )
-                            .tint(Color(red: 0.55, green: 0.39, blue: 0.12))
+                            .tint(MIMIPalette.wound)
 
                             Button {
                                 if project.initialTempo < 300 {
@@ -918,7 +916,7 @@ struct NativeStudioPane: View {
                             } label: {
                                 Image(systemName: "plus")
                                     .frame(width: 36, height: 36)
-                                    .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
+                                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                             }.buttonStyle(.plain)
                         }
 
@@ -930,14 +928,14 @@ struct NativeStudioPane: View {
                                 .font(.system(size: 11, weight: project.initialTempo == bpm ? .bold : .regular))
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 5)
-                                .background(project.initialTempo == bpm ? Color(red: 0.17, green: 0.15, blue: 0.13) : Color(red: 0.93, green: 0.90, blue: 0.84), in: Capsule())
-                                .foregroundStyle(project.initialTempo == bpm ? .white : Color(red: 0.35, green: 0.28, blue: 0.20))
+                                .background(project.initialTempo == bpm ? MIMIPalette.ink : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                                .foregroundStyle(project.initialTempo == bpm ? MIMIPalette.ground : MIMIPalette.ink)
                                 .buttonStyle(.plain)
                             }
                         }
                     }
                     .padding(12)
-                    .background(Color(red: 0.96, green: 0.94, blue: 0.90), in: RoundedRectangle(cornerRadius: 12))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
 
                     // 2. Time Signature
                     VStack(alignment: .leading, spacing: 8) {
@@ -948,17 +946,17 @@ struct NativeStudioPane: View {
                                 Button(sig) {
                                     model.apply("metadata", arguments: ["values": ["timeSignatureNumerator": num, "timeSignatureDenominator": den]])
                                 }
-                                .font(.system(size: 12, weight: isSel ? .bold : .regular))
+                                .font(.system(size: 13, weight: isSel ? .bold : .regular))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 7)
-                                .background(isSel ? Color(red: 0.55, green: 0.39, blue: 0.12) : Color(red: 0.93, green: 0.90, blue: 0.84), in: Capsule())
-                                .foregroundStyle(isSel ? .white : Color(red: 0.35, green: 0.28, blue: 0.20))
+                                .background(isSel ? MIMIPalette.wound : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                                .foregroundStyle(isSel ? MIMIPalette.ground : MIMIPalette.ink)
                                 .buttonStyle(.plain)
                             }
                         }
                     }
                     .padding(12)
-                    .background(Color(red: 0.96, green: 0.94, blue: 0.90), in: RoundedRectangle(cornerRadius: 12))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
 
                     // 3. Key
                     VStack(alignment: .leading, spacing: 8) {
@@ -970,18 +968,18 @@ struct NativeStudioPane: View {
                                     Button(k) {
                                         model.apply("metadata", arguments: ["values": ["key": k]])
                                     }
-                                    .font(.system(size: 12, weight: isSel ? .bold : .regular))
+                                    .font(.system(size: 13, weight: isSel ? .bold : .regular))
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 7)
-                                    .background(isSel ? Color(red: 0.55, green: 0.39, blue: 0.12) : Color(red: 0.93, green: 0.90, blue: 0.84), in: Capsule())
-                                    .foregroundStyle(isSel ? .white : Color(red: 0.35, green: 0.28, blue: 0.20))
+                                    .background(isSel ? MIMIPalette.wound : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                                    .foregroundStyle(isSel ? MIMIPalette.ground : MIMIPalette.ink)
                                     .buttonStyle(.plain)
                                 }
                             }
                         }
                     }
                     .padding(12)
-                    .background(Color(red: 0.96, green: 0.94, blue: 0.90), in: RoundedRectangle(cornerRadius: 12))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
 
                     // 4. Capo
                     if let track = model.currentTrack {
@@ -994,18 +992,18 @@ struct NativeStudioPane: View {
                                         Button(c == 0 ? "无" : "\(c)品") {
                                             model.apply("track", arguments: ["field": "capo", "value": c])
                                         }
-                                        .font(.system(size: 12, weight: isSel ? .bold : .regular))
+                                        .font(.system(size: 13, weight: isSel ? .bold : .regular))
                                         .padding(.horizontal, 11)
                                         .padding(.vertical, 7)
-                                        .background(isSel ? Color(red: 0.55, green: 0.39, blue: 0.12) : Color(red: 0.93, green: 0.90, blue: 0.84), in: Capsule())
-                                        .foregroundStyle(isSel ? .white : Color(red: 0.35, green: 0.28, blue: 0.20))
+                                        .background(isSel ? MIMIPalette.wound : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                                        .foregroundStyle(isSel ? MIMIPalette.ground : MIMIPalette.ink)
                                         .buttonStyle(.plain)
                                     }
                                 }
                             }
                         }
                         .padding(12)
-                        .background(Color(red: 0.96, green: 0.94, blue: 0.90), in: RoundedRectangle(cornerRadius: 12))
+                        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                     }
                 }
             }
@@ -1017,7 +1015,7 @@ struct NativeStudioPane: View {
         }
         .padding(18)
         .frame(minWidth: 480, maxWidth: 540, minHeight: 460)
-        .background(Color(red: 0.984, green: 0.976, blue: 0.957))
+        .background(MIMIPalette.surface)
     }
 
     private func studioSectionBlueprintBar(_ project: StudioProject) -> some View {
@@ -1026,15 +1024,15 @@ struct NativeStudioPane: View {
             // Label
             HStack(spacing: 4) {
                 Image(systemName: "map.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(Color(red: 0.55, green: 0.39, blue: 0.12))
+                    .font(.system(size: 11))
+                    .foregroundStyle(MIMIPalette.woundText)
                 Text("曲式蓝图")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(red: 0.55, green: 0.39, blue: 0.12))
+                    .foregroundStyle(MIMIPalette.woundText)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Color(red: 0.55, green: 0.39, blue: 0.12).opacity(0.12), in: Capsule())
+            .background(MIMIPalette.wound.opacity(0.12), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
 
             // Scrollable Section Pills
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1078,13 +1076,13 @@ struct NativeStudioPane: View {
                             .background(
                                 isCurrent
                                     ? sec.themeColor.opacity(0.18)
-                                    : Color(red: 0.94, green: 0.91, blue: 0.85),
-                                in: Capsule()
+                                    : MIMIPalette.surface,
+                                in: RoundedRectangle(cornerRadius: MIMIRadius.control)
                             )
                             .overlay(
-                                Capsule().stroke(isCurrent ? sec.themeColor : Color.clear, lineWidth: 1.2)
+                                RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(isCurrent ? sec.themeColor : Color.clear, lineWidth: 1.2)
                             )
-                            .foregroundStyle(isCurrent ? Color(red: 0.17, green: 0.15, blue: 0.13) : Color(red: 0.38, green: 0.32, blue: 0.25))
+                            .foregroundStyle(isCurrent ? MIMIPalette.ink : MIMIPalette.ink)
                         }
                         .buttonStyle(.plain)
                     }
@@ -1107,22 +1105,22 @@ struct NativeStudioPane: View {
             } label: {
                 HStack(spacing: 3) {
                     Image(systemName: "bookmark")
-                        .font(.system(size: 10))
+                        .font(.system(size: 11))
                     Text("标记第 \(model.cursor.barIndex + 1) 小节…")
                         .font(.system(size: 11, weight: .medium))
                 }
                 .padding(.horizontal, 9)
                 .padding(.vertical, 5)
-                .background(Color(red: 0.92, green: 0.88, blue: 0.81), in: Capsule())
-                .foregroundStyle(Color(red: 0.32, green: 0.26, blue: 0.19))
+                .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                .foregroundStyle(MIMIPalette.ink)
             }
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
-        .background(Color(red: 0.965, green: 0.948, blue: 0.918))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color(red: 0.89, green: 0.85, blue: 0.78), lineWidth: 0.8))
+        .background(MIMIPalette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.control, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control, style: .continuous).stroke(MIMIPalette.rule, lineWidth: 0.8))
     }
 
     private func studioArrangerSheet(_ project: StudioProject) -> some View {
@@ -1141,15 +1139,15 @@ struct NativeStudioPane: View {
                                 } label: {
                                     HStack(spacing: 5) {
                                         Circle()
-                                            .fill(isCurrent ? Color(red: 0.88, green: 0.35, blue: 0.22) : Color.gray.opacity(0.4))
+                                            .fill(isCurrent ? MIMIPalette.sounding : Color.gray.opacity(0.4))
                                             .frame(width: 8, height: 8)
                                         Text(isCurrent ? "当前编辑轨" : "切换为当前")
-                                            .font(.system(size: 10, weight: .bold))
+                                            .font(.system(size: 11, weight: .bold))
                                     }
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
-                                    .background(isCurrent ? Color(red: 0.88, green: 0.35, blue: 0.22).opacity(0.12) : Color.clear, in: Capsule())
-                                    .foregroundStyle(isCurrent ? Color(red: 0.88, green: 0.35, blue: 0.22) : Color.secondary)
+                                    .background(isCurrent ? MIMIPalette.sounding.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                                    .foregroundStyle(isCurrent ? MIMIPalette.soundingText : Color.secondary)
                                 }
                                 .buttonStyle(.plain)
 
@@ -1168,7 +1166,7 @@ struct NativeStudioPane: View {
                                     Text("S")
                                         .font(.system(size: 11, weight: .bold))
                                         .frame(width: 26, height: 26)
-                                        .background(track.solo ? Color.yellow : Color.gray.opacity(0.15), in: Circle())
+                                        .background(track.solo ? MIMIPalette.wound.opacity(0.45) : Color.gray.opacity(0.15), in: Circle())
                                         .foregroundStyle(track.solo ? Color.black : Color.primary)
                                 }
                                 .buttonStyle(.plain)
@@ -1180,8 +1178,8 @@ struct NativeStudioPane: View {
                                     Text("M")
                                         .font(.system(size: 11, weight: .bold))
                                         .frame(width: 26, height: 26)
-                                        .background(track.mute ? Color.red : Color.gray.opacity(0.15), in: Circle())
-                                        .foregroundStyle(track.mute ? Color.white : Color.primary)
+                                        .background(track.mute ? MIMIPalette.sounding : Color.gray.opacity(0.15), in: Circle())
+                                        .foregroundStyle(track.mute ? MIMIPalette.onSounding : Color.primary)
                                 }
                                 .buttonStyle(.plain)
                                 .help("静音 Mute")
@@ -1221,13 +1219,13 @@ struct NativeStudioPane: View {
                                         in: 0.0...1.5
                                     )
                                     Text("\(Int(track.volume * 100))%")
-                                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                        .font(.system(size: 11, weight: .medium))
                                         .frame(width: 38, alignment: .trailing)
                                 }
 
                                 HStack(spacing: 6) {
                                     Text("L")
-                                        .font(.system(size: 10, weight: .bold))
+                                        .font(.system(size: 11, weight: .bold))
                                         .foregroundStyle(.secondary)
                                     Slider(
                                         value: Binding(
@@ -1237,26 +1235,26 @@ struct NativeStudioPane: View {
                                         in: -1.0...1.0
                                     )
                                     Text("R")
-                                        .font(.system(size: 10, weight: .bold))
+                                        .font(.system(size: 11, weight: .bold))
                                         .foregroundStyle(.secondary)
                                 }
                                 .frame(maxWidth: 160)
                             }
                         }
                         .padding(12)
-                        .background(isCurrent ? Color(red: 0.985, green: 0.97, blue: 0.94) : Color(red: 0.95, green: 0.93, blue: 0.89))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(isCurrent ? MIMIPalette.surface : MIMIPalette.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.control, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(isCurrent ? Color(red: 0.88, green: 0.35, blue: 0.22).opacity(0.4) : Color.clear, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: MIMIRadius.control, style: .continuous)
+                                .stroke(isCurrent ? MIMIPalette.sounding.opacity(0.4) : Color.clear, lineWidth: 1)
                         )
                     }
 
                     // Add Track Presets Section
                     VStack(alignment: .leading, spacing: 8) {
                         Text("新增乐器分轨")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(Color(red: 0.55, green: 0.39, blue: 0.12))
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(MIMIPalette.woundText)
 
                         HStack(spacing: 6) {
                             ForEach(StudioTrackPreset.standardPresets) { preset in
@@ -1265,14 +1263,14 @@ struct NativeStudioPane: View {
                                 } label: {
                                     HStack(spacing: 4) {
                                         Image(systemName: preset.iconName)
-                                            .font(.system(size: 10))
+                                            .font(.system(size: 11))
                                         Text("+ \(preset.name)")
                                             .font(.system(size: 11, weight: .medium))
                                     }
                                     .padding(.horizontal, 9)
                                     .padding(.vertical, 6)
-                                    .background(Color(red: 0.92, green: 0.88, blue: 0.81), in: Capsule())
-                                    .foregroundStyle(Color(red: 0.25, green: 0.20, blue: 0.15))
+                                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                                    .foregroundStyle(MIMIPalette.ink)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -1280,8 +1278,8 @@ struct NativeStudioPane: View {
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(red: 0.96, green: 0.94, blue: 0.90))
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(MIMIPalette.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.control, style: .continuous))
                 }
             }
 
@@ -1293,7 +1291,7 @@ struct NativeStudioPane: View {
         }
         .padding(18)
         .frame(minWidth: 540, maxWidth: 620, minHeight: 480)
-        .background(Color(red: 0.984, green: 0.976, blue: 0.957))
+        .background(MIMIPalette.surface)
     }
 
     private func trackSelector(_ project: StudioProject) -> some View {
@@ -1309,22 +1307,22 @@ struct NativeStudioPane: View {
                         HStack(spacing: 5) {
                             Image(systemName: track.mute ? "speaker.slash" : "guitars")
                             Text(track.name).lineLimit(1)
-                            if track.solo { Text("S").font(.caption2.bold()).foregroundStyle(.orange) }
+                            if track.solo { Text("S").font(.caption2.bold()).foregroundStyle(MIMIPalette.woundText) }
                         }
-                        .font(.system(size: 12, weight: model.selectedTrack == index ? .semibold : .regular))
+                        .font(.system(size: 13, weight: model.selectedTrack == index ? .semibold : .regular))
                         .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(model.selectedTrack == index ? Color(red: 0.17, green: 0.15, blue: 0.13) : Color.clear)
-                        .foregroundStyle(model.selectedTrack == index ? Color.white : Color(red: 0.45, green: 0.37, blue: 0.28))
-                        .clipShape(Capsule())
+                        .background(model.selectedTrack == index ? MIMIPalette.ink : Color.clear)
+                        .foregroundStyle(model.selectedTrack == index ? MIMIPalette.ground : MIMIPalette.muted)
+                        .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.control))
                     }
                     .buttonStyle(.plain)
                 }
                 Button { model.apply("track", arguments: ["field": "add"]) } label: { Image(systemName: "plus.circle.fill") }
-                    .buttonStyle(.plain).foregroundStyle(Color(red: 0.59, green: 0.42, blue: 0.10)).help("新增音轨")
+                    .buttonStyle(.plain).foregroundStyle(MIMIPalette.woundText).help("新增音轨")
                 Spacer(minLength: 0)
-                if model.isPlaying { Label("播放中", systemImage: "waveform").foregroundStyle(Color(red: 0.59, green: 0.42, blue: 0.10)) }
+                if model.isPlaying { Label("播放中", systemImage: "waveform").foregroundStyle(MIMIPalette.woundText) }
             }
-            .font(.system(size: 10, weight: .medium))
+            .font(.system(size: 11, weight: .medium))
             .padding(.horizontal, 7).padding(.vertical, 2)
         }
         .equatable()
@@ -1334,7 +1332,7 @@ struct NativeStudioPane: View {
         HStack {
             Label("音符边界由 AlphaTab BoundsLookup 命中", systemImage: "scope")
             Spacer()
-            if model.isPlaying { Label("演奏中", systemImage: "waveform").foregroundStyle(.orange) }
+            if model.isPlaying { Label("演奏中", systemImage: "waveform").foregroundStyle(MIMIPalette.woundText) }
             Text("小节 \(model.cursor.barIndex + 1) · 拍 \(model.cursor.beatIndex + 1) · \(model.cursor.stringIndex) 弦")
                 .monospacedDigit().foregroundStyle(.secondary)
         }.font(.caption).padding(.horizontal, 14).padding(.vertical, 6)
@@ -1496,14 +1494,14 @@ struct NativeStudioPane: View {
                         let isSelected = chordRoot == root
                         Button { chordRoot = root } label: {
                             Text(root == "ALL" ? "全部" : root)
-                                .font(.system(size: 9, weight: .semibold))
-                                .foregroundStyle(isSelected ? Color.white : Color(red: 0.42, green: 0.34, blue: 0.25))
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(isSelected ? MIMIPalette.ground : MIMIPalette.muted)
                                 .padding(.horizontal, 7).padding(.vertical, 4)
                                 .background(
-                                    isSelected ? Color(red: 0.18, green: 0.16, blue: 0.14) : Color(red: 0.94, green: 0.91, blue: 0.85),
-                                    in: Capsule()
+                                    isSelected ? MIMIPalette.ink : MIMIPalette.surface,
+                                    in: RoundedRectangle(cornerRadius: MIMIRadius.control)
                                 )
-                                .overlay(Capsule().stroke(Color(red: 0.87, green: 0.83, blue: 0.76), lineWidth: isSelected ? 0 : 0.8))
+                                .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: isSelected ? 0 : 0.8))
                         }
                         .buttonStyle(.plain)
                         .fixedSize()
@@ -1513,11 +1511,11 @@ struct NativeStudioPane: View {
                         if let chord = library.first(where: { $0.name == name }) {
                             Button { selectChord(chord) } label: {
                                 Text(name)
-                                    .font(.system(size: 9, weight: .semibold))
-                                    .foregroundStyle(Color(red: 0.48, green: 0.34, blue: 0.12))
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(MIMIPalette.woundText)
                                     .padding(.horizontal, 7).padding(.vertical, 4)
-                                    .background(Color(red: 0.98, green: 0.96, blue: 0.91), in: Capsule())
-                                    .overlay(Capsule().stroke(Color(red: 0.87, green: 0.83, blue: 0.76), lineWidth: 0.8))
+                                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                                    .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 0.8))
                             }
                             .buttonStyle(.plain)
                             .fixedSize()
@@ -1535,17 +1533,17 @@ struct NativeStudioPane: View {
                                 HStack(spacing: 6) {
                                     NativeStudioChordDiagram(chord: chord)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(chord.name).font(.system(size: 12, weight: .bold, design: .serif)).foregroundStyle(Color(red: 0.59, green: 0.42, blue: 0.10))
+                                        Text(chord.name).font(.system(size: 13, weight: .bold)).foregroundStyle(MIMIPalette.woundText)
                                         Text(chord.frets.map { $0 < 0 ? "x" : String($0) }.joined(separator: " "))
-                                            .font(.system(size: 8, design: .monospaced)).foregroundStyle(.secondary)
-                                        Text(chord.detail).font(.system(size: 8)).foregroundStyle(.secondary).lineLimit(2)
+                                            .font(.system(size: 11)).foregroundStyle(.secondary)
+                                        Text(chord.detail).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
                                     }
                                     Spacer(minLength: 0)
                                 }
                                 .padding(4)
                                 .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-                                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 7))
-                                .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color(red: 0.87, green: 0.83, blue: 0.76), lineWidth: 1))
+                                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                                .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
                             }
                             .buttonStyle(.plain)
                             .help("试听并将 \(chord.name) 指法写入当前拍")
@@ -1592,14 +1590,14 @@ struct NativeStudioPane: View {
             List(filteredGMRows) { row in
                 Button { chooseGMInstrument(row.program) } label: {
                     HStack(spacing: 10) {
-                        Text(String(format: "%03d", row.program + 1)).font(.system(.body, design: .monospaced)).foregroundStyle(.secondary).frame(width: 46, alignment: .trailing)
+                        Text(String(format: "%03d", row.program + 1)).font(.system(.body)).foregroundStyle(.secondary).frame(width: 46, alignment: .trailing)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(row.name).font(.system(size: 13, weight: .medium))
                             Text("\(row.family) · GM \(row.program + 1)").font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                         if model.currentTrack?.program == row.program { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
-                        Image(systemName: "waveform").foregroundStyle(Color(red: 0.59, green: 0.42, blue: 0.10))
+                        Image(systemName: "waveform").foregroundStyle(MIMIPalette.woundText)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
@@ -1682,22 +1680,22 @@ struct NativeStudioPane: View {
                     if model.lyricsTargetMatchesCurrentProject, let trackID = model.lyricTargetTrackID,
                        let track = project.tracks.first(where: { $0.id == trackID }) {
                         Text("\(project.title) · \(track.name)").lineLimit(1).foregroundStyle(.secondary)
-                    } else { Text("草稿绑定到原工程；切换到当前工程后再应用").foregroundStyle(.orange) }
+                    } else { Text("草稿绑定到原工程；切换到当前工程后再应用").foregroundStyle(MIMIPalette.woundText) }
                 }.font(.caption)
                 if !model.lyricsTargetMatchesRevision {
                     Label("工程内容已变化；草稿仍保留。请重载目标歌词后再应用。", systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(MIMIPalette.woundText)
                 }
             }
             TextEditor(text: Binding(
                 get: { model.lyricDraft },
                 set: { value in Task { @MainActor in model.updateLyricsDraft(value) } }
             ))
-                .font(.system(size: 14, design: .serif))
+                .font(.system(size: 15))
                 .scrollContentBackground(.hidden)
                 .padding(8)
-                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 9))
-                .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color(nsColor: .separatorColor), lineWidth: 1))
+                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(Color(nsColor: .separatorColor), lineWidth: 1))
             HStack {
                 Button("重载当前工程歌词") { model.discardCurrentLyricsDraftAndReload() }
                 Button("丢弃未应用草稿…", role: .destructive) { showDiscardLyricsAlert = true }
@@ -1716,13 +1714,13 @@ struct NativeStudioPane: View {
 
     private func inspectorSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(size: 12, weight: .semibold))
+            Text(title).font(.system(size: 13, weight: .semibold))
             content()
         }
         .font(.system(size: 11))
         .padding(10)
         .background(Color(nsColor: .textBackgroundColor))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: MIMIRadius.control))
     }
 
     private func timingSummary(_ bar: StudioBar) -> some View {
@@ -1740,7 +1738,7 @@ struct NativeStudioPane: View {
             Text(abs(delta) < 0.001 ? "小节时值完整" : (delta > 0 ? "超出 \(String(format: "%.2f", delta)) 拍" : "还差 \(String(format: "%.2f", abs(delta))) 拍"))
             Spacer()
             Text("\(beats.count) 拍").monospacedDigit()
-        }.foregroundStyle(abs(delta) < 0.001 ? .green : .orange).font(.caption)
+        }.foregroundStyle(abs(delta) < 0.001 ? MIMITheme.green : MIMIPalette.woundText).font(.caption)
     }
 
     private var editTools: some View {
@@ -1771,7 +1769,7 @@ struct NativeStudioPane: View {
 
     private var emptyStudioState: some View {
         VStack(spacing: 14) {
-            Image(systemName: "music.note.list").font(.system(size: 38)).foregroundStyle(.secondary)
+            Image(systemName: "music.note.list").font(.system(size: 34)).foregroundStyle(.secondary)
             Text("MIMI Guitar Studio").font(.title2.weight(.semibold))
             Text("选择乐器模板开始编曲，或导入原谱创建可编辑副本。音轨、歌词、原件与草稿分别保存。")
                 .multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 500)
@@ -1782,7 +1780,7 @@ struct NativeStudioPane: View {
                 Button("乐队") { model.createProject(instrument: "band") }
                 Button("导入乐谱…") { model.importFromPanel() }
             }.buttonStyle(.borderedProminent)
-            if let error = model.engineError { Text(error).foregroundStyle(.red).textSelection(.enabled) }
+            if let error = model.engineError { Text(error).foregroundStyle(MIMIPalette.soundingText).textSelection(.enabled) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity).padding(32)
     }
@@ -1792,8 +1790,8 @@ struct NativeStudioPane: View {
             if model.isBusy { ProgressView().controlSize(.small) }
             Text(model.status).lineLimit(1).textSelection(.enabled)
             Spacer()
-            if model.isDirty { Label("有未保存更改", systemImage: "doc.text").foregroundStyle(.orange) }
-            if let error = model.engineError { Text(error).foregroundStyle(.red).lineLimit(1) }
+            if model.isDirty { Label("有未保存更改", systemImage: "doc.text").foregroundStyle(MIMIPalette.woundText) }
+            if let error = model.engineError { Text(error).foregroundStyle(MIMIPalette.soundingText).lineLimit(1) }
         }.font(.caption).padding(.horizontal, 12).padding(.vertical, 6)
     }
 
@@ -1824,7 +1822,7 @@ struct NativeStudioPane: View {
                 Text("全部").tag("all"); Text("编辑").tag("edit"); Text("节奏").tag("rhythm"); Text("技法").tag("technique"); Text("播放").tag("playback"); Text("工程与草稿").tag("project")
             }.frame(width: 145) }
             Table(filteredShortcuts) {
-                TableColumn("按键") { Text($0.key).font(.system(.body, design: .monospaced)) }.width(min: 110, ideal: 150)
+                TableColumn("按键") { Text($0.key).font(.system(.body)) }.width(min: 110, ideal: 150)
                 TableColumn("操作说明") { Text($0.desc).fixedSize(horizontal: false, vertical: true) }
             }
         }.padding(20)

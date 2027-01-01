@@ -397,14 +397,14 @@ struct PersonalLibraryView: View {
                 )
 
                 HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(MIMITheme.mutedInk)
+                    Image(systemName: "magnifyingglass").foregroundStyle(MIMIPalette.muted)
                     TextField("输入曲名或艺人名搜索…", text: $catalogQuery)
                         .textFieldStyle(.plain)
                         .font(MIMITheme.bodyFont(size: 13))
                         .onSubmit(searchCatalog)
                     if !catalogQuery.isEmpty {
                         Button { catalogQuery = ""; invalidateCatalogSearch() } label: { Image(systemName: "xmark.circle.fill") }
-                            .buttonStyle(.plain).foregroundStyle(MIMITheme.mutedInk)
+                            .buttonStyle(.plain).foregroundStyle(MIMIPalette.muted)
                     }
                 }
                 .padding(.horizontal, 12).frame(height: 37)
@@ -420,8 +420,8 @@ struct PersonalLibraryView: View {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text("正在搜索“\(catalogQuery.trimmingCharacters(in: .whitespacesAndNewlines))”…")
-                        .font(MIMITheme.bodyFont(size: 12))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .font(MIMITheme.bodyFont(size: 13))
+                        .foregroundStyle(MIMIPalette.muted)
                 }
                 .padding(.vertical, 4)
             }
@@ -433,7 +433,7 @@ struct PersonalLibraryView: View {
             if !catalogResults.isEmpty {
                 Text("显示 \(catalogResults.count) 个搜索结果")
                     .font(MIMITheme.bodyFont(size: 11))
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .foregroundStyle(MIMIPalette.muted)
 
                 LazyVStack(spacing: 0) {
                     ForEach(catalogResults) { item in
@@ -607,7 +607,7 @@ struct PersonalLibraryView: View {
     private func orderButton(_ symbol: String, help: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(MIMIPalette.ink.opacity(isEnabled ? 1 : 0.3))
                 .frame(width: 28, height: 32)
                 .contentShape(Rectangle())

@@ -53,21 +53,21 @@ private struct NativeStudioToolButtonFace<Label: View>: View {
 
     var body: some View {
         label
-            .font(.system(size: 12))
-            .foregroundStyle(isActive ? Color(red: 0.99, green: 0.98, blue: 0.95) : tone)
+            .font(.system(size: 13))
+            .foregroundStyle(isActive ? MIMIPalette.ground : tone)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
-                RoundedRectangle(cornerRadius: 5)
-                    .fill(isActive ? Color(red: 0.17, green: 0.15, blue: 0.13) : (isPressed ? tone.opacity(0.14) : (isHovered ? tone.opacity(0.08) : .clear)))
+                RoundedRectangle(cornerRadius: MIMIRadius.control)
+                    .fill(isActive ? MIMIPalette.ink : (isPressed ? tone.opacity(0.14) : (isHovered ? tone.opacity(0.08) : .clear)))
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 5).stroke(
-                    isFocused ? Color(red: 0.59, green: 0.42, blue: 0.10) : (isActive ? Color(red: 0.17, green: 0.15, blue: 0.13) : Color(red: 0.87, green: 0.83, blue: 0.76)),
+                RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(
+                    isFocused ? MIMIPalette.wound : (isActive ? MIMIPalette.ink : MIMIPalette.rule),
                     lineWidth: isFocused ? 2 : 0.75
                 )
             }
             .opacity(isEnabled ? 1 : 0.45)
-            .contentShape(RoundedRectangle(cornerRadius: 5))
+            .contentShape(RoundedRectangle(cornerRadius: MIMIRadius.control))
             .onHover { isHovered = $0 }
     }
 }
@@ -79,15 +79,15 @@ struct NativeStudioHeaderButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 11, weight: .medium))
-            .foregroundStyle(prominent ? Color(red: 0.99, green: 0.98, blue: 0.95) : Color(red: 0.42, green: 0.34, blue: 0.25))
+            .foregroundStyle(prominent ? MIMIPalette.ground : MIMIPalette.muted)
             .padding(.horizontal, 11)
             .frame(minHeight: 31)
             .background {
-                Capsule(style: .continuous).fill(prominent
-                    ? Color(red: 0.17, green: 0.15, blue: 0.13)
-                    : (configuration.isPressed ? Color(red: 0.89, green: 0.84, blue: 0.74) : Color(red: 0.94, green: 0.91, blue: 0.85)))
+                RoundedRectangle(cornerRadius: MIMIRadius.control).fill(prominent
+                    ? MIMIPalette.ink
+                    : (configuration.isPressed ? MIMIPalette.rule : MIMIPalette.surface))
             }
-            .overlay(Capsule(style: .continuous).stroke(Color(red: 0.87, green: 0.83, blue: 0.76), lineWidth: prominent ? 0 : 0.8))
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: prominent ? 0 : 0.8))
             .opacity(isEnabled ? 1 : 0.46)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
     }
@@ -191,7 +191,7 @@ struct NativeStudioEditTools: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: cat.symbol)
-                                    .font(.system(size: 10))
+                                    .font(.system(size: 11))
                                 Text(cat.title)
                                     .font(.system(size: 11, weight: selectedCategory == cat ? .bold : .medium))
                             }
@@ -199,32 +199,32 @@ struct NativeStudioEditTools: View {
                             .padding(.vertical, 6)
                             .background(
                                 selectedCategory == cat
-                                    ? Color(red: 0.17, green: 0.15, blue: 0.13)
+                                    ? MIMIPalette.ink
                                     : Color.clear,
-                                in: Capsule()
+                                in: RoundedRectangle(cornerRadius: MIMIRadius.control)
                             )
                             .foregroundStyle(
                                 selectedCategory == cat
-                                    ? Color.white
-                                    : Color(red: 0.45, green: 0.37, blue: 0.28)
+                                    ? MIMIPalette.ground
+                                    : MIMIPalette.muted
                             )
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 .padding(3)
-                .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: Capsule())
+                .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
 
                 Spacer(minLength: 4)
 
                 // Quick cursor status info
                 HStack(spacing: 6) {
                     Text("当前光标: \(pitch.stringIndex) 弦 · \(pitch.fret) 品")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(Color(red: 0.55, green: 0.39, blue: 0.12))
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(MIMIPalette.woundText)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Color(red: 0.55, green: 0.39, blue: 0.12).opacity(0.12), in: Capsule())
+                        .background(MIMIPalette.wound.opacity(0.12), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 }
             }
             .padding(.horizontal, 14)
@@ -272,9 +272,9 @@ struct NativeStudioEditTools: View {
             .frame(minHeight: 44)
         }
         .padding(.vertical, 3)
-        .background(Color(red: 0.965, green: 0.941, blue: 0.902))
-        .overlay(alignment: .top) { Rectangle().fill(Color(red: 0.89, green: 0.85, blue: 0.78)).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(Color(red: 0.89, green: 0.85, blue: 0.78)).frame(height: 1) }
+        .background(MIMIPalette.surface)
+        .overlay(alignment: .top) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
     }
 
     private var notesBar: some View {
@@ -297,11 +297,11 @@ struct NativeStudioEditTools: View {
                         .frame(height: 36)
                         .background(
                             isActive
-                                ? Color(red: 0.17, green: 0.15, blue: 0.13)
-                                : Color(red: 0.93, green: 0.90, blue: 0.84),
-                            in: RoundedRectangle(cornerRadius: 8)
+                                ? MIMIPalette.ink
+                                : MIMIPalette.surface,
+                            in: RoundedRectangle(cornerRadius: MIMIRadius.control)
                         )
-                        .foregroundStyle(isActive ? Color.white : Color(red: 0.28, green: 0.24, blue: 0.20))
+                        .foregroundStyle(isActive ? MIMIPalette.ground : MIMIPalette.ink)
                     }
                     .buttonStyle(.plain)
                     .help("时值 \(durationTitle(value))")
@@ -317,8 +317,8 @@ struct NativeStudioEditTools: View {
                         .font(.system(size: 11, weight: rhythm.dot ? .bold : .medium))
                         .padding(.horizontal, 8)
                         .frame(height: 36)
-                        .background(rhythm.dot ? Color(red: 0.55, green: 0.39, blue: 0.12) : Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
-                        .foregroundStyle(rhythm.dot ? Color.white : Color(red: 0.28, green: 0.24, blue: 0.20))
+                        .background(rhythm.dot ? MIMIPalette.wound : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                        .foregroundStyle(rhythm.dot ? MIMIPalette.ground : MIMIPalette.ink)
                 }
                 .buttonStyle(.plain)
 
@@ -327,8 +327,8 @@ struct NativeStudioEditTools: View {
                         .font(.system(size: 11, weight: rhythm.triplet ? .bold : .medium))
                         .padding(.horizontal, 8)
                         .frame(height: 36)
-                        .background(rhythm.triplet ? Color(red: 0.55, green: 0.39, blue: 0.12) : Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
-                        .foregroundStyle(rhythm.triplet ? Color.white : Color(red: 0.28, green: 0.24, blue: 0.20))
+                        .background(rhythm.triplet ? MIMIPalette.wound : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                        .foregroundStyle(rhythm.triplet ? MIMIPalette.ground : MIMIPalette.ink)
                 }
                 .buttonStyle(.plain)
 
@@ -337,8 +337,8 @@ struct NativeStudioEditTools: View {
                         .font(.system(size: 11, weight: rhythm.rest ? .bold : .medium))
                         .padding(.horizontal, 8)
                         .frame(height: 36)
-                        .background(rhythm.rest ? Color(red: 0.70, green: 0.27, blue: 0.19) : Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
-                        .foregroundStyle(rhythm.rest ? Color.white : Color(red: 0.28, green: 0.24, blue: 0.20))
+                        .background(rhythm.rest ? MIMIPalette.sounding : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                        .foregroundStyle(rhythm.rest ? MIMIPalette.ground : MIMIPalette.ink)
                 }
                 .buttonStyle(.plain)
             }
@@ -352,8 +352,8 @@ struct NativeStudioEditTools: View {
                         .font(.system(size: 11, weight: .medium))
                         .padding(.horizontal, 8)
                         .frame(height: 36)
-                        .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
-                        .foregroundStyle(Color(red: 0.28, green: 0.24, blue: 0.20))
+                        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                        .foregroundStyle(MIMIPalette.ink)
                 }
                 .buttonStyle(.plain)
                 .help("在当前拍后插入一个空白拍")
@@ -363,8 +363,8 @@ struct NativeStudioEditTools: View {
                         .font(.system(size: 11, weight: .medium))
                         .padding(.horizontal, 8)
                         .frame(height: 36)
-                        .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
-                        .foregroundStyle(Color(red: 0.70, green: 0.27, blue: 0.19))
+                        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                        .foregroundStyle(MIMIPalette.soundingText)
                 }
                 .buttonStyle(.plain)
                 .help("删除当前拍")
@@ -374,8 +374,8 @@ struct NativeStudioEditTools: View {
                         .font(.system(size: 11, weight: rhythm.chordMode ? .bold : .medium))
                         .padding(.horizontal, 9)
                         .frame(height: 36)
-                        .background(rhythm.chordMode ? Color(red: 0.55, green: 0.39, blue: 0.12) : Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
-                        .foregroundStyle(rhythm.chordMode ? Color.white : Color(red: 0.28, green: 0.24, blue: 0.20))
+                        .background(rhythm.chordMode ? MIMIPalette.wound : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                        .foregroundStyle(rhythm.chordMode ? MIMIPalette.ground : MIMIPalette.ink)
                 }
                 .buttonStyle(.plain)
                 .help("和弦模式：同一拍录入多弦；单步进：输入后光标自动后移")
@@ -414,7 +414,7 @@ struct NativeStudioEditTools: View {
                     .font(.system(size: 11))
                     .padding(.horizontal, 8)
                     .frame(height: 36)
-                    .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                     .foregroundStyle(Color.secondary)
                     .buttonStyle(.plain)
                     .disabled(brush.direction == nil)
@@ -429,18 +429,18 @@ struct NativeStudioEditTools: View {
             model.apply("technique", arguments: ["technique": key])
         } label: {
             HStack(spacing: 3) {
-                Text(symbol).font(.system(size: 11, weight: .bold, design: .monospaced))
+                Text(symbol).font(.system(size: 11, weight: .bold))
                 Text(title).font(.system(size: 11, weight: isActive ? .bold : .medium))
             }
             .padding(.horizontal, 9)
             .frame(height: 36)
             .background(
                 isActive
-                    ? Color(red: 0.17, green: 0.15, blue: 0.13)
-                    : Color(red: 0.93, green: 0.90, blue: 0.84),
-                in: RoundedRectangle(cornerRadius: 8)
+                    ? MIMIPalette.ink
+                    : MIMIPalette.surface,
+                in: RoundedRectangle(cornerRadius: MIMIRadius.control)
             )
-            .foregroundStyle(isActive ? Color.white : Color(red: 0.28, green: 0.24, blue: 0.20))
+            .foregroundStyle(isActive ? MIMIPalette.ground : MIMIPalette.ink)
         }
         .buttonStyle(.plain)
         .help("\(title) (\(key))")
@@ -457,11 +457,11 @@ struct NativeStudioEditTools: View {
                 .frame(height: 36)
                 .background(
                     isActive
-                        ? Color(red: 0.55, green: 0.39, blue: 0.12)
-                        : Color(red: 0.93, green: 0.90, blue: 0.84),
-                    in: RoundedRectangle(cornerRadius: 8)
+                        ? MIMIPalette.wound
+                        : MIMIPalette.surface,
+                    in: RoundedRectangle(cornerRadius: MIMIRadius.control)
                 )
-                .foregroundStyle(isActive ? Color.white : Color(red: 0.28, green: 0.24, blue: 0.20))
+                .foregroundStyle(isActive ? MIMIPalette.ground : MIMIPalette.ink)
         }
         .buttonStyle(.plain)
         .disabled(!brush.canEdit)
@@ -475,8 +475,8 @@ struct NativeStudioEditTools: View {
                     .font(.system(size: 11, weight: .bold))
                     .padding(.horizontal, 12)
                     .frame(height: 36)
-                    .background(Color(red: 0.55, green: 0.39, blue: 0.12), in: RoundedRectangle(cornerRadius: 8))
-                    .foregroundStyle(.white)
+                    .background(MIMIPalette.wound, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .foregroundStyle(MIMIPalette.ground)
             }
             .buttonStyle(.plain)
             .help("在当前位置插入一个小节并光标后移")
@@ -486,8 +486,8 @@ struct NativeStudioEditTools: View {
                     .font(.system(size: 11, weight: .medium))
                     .padding(.horizontal, 11)
                     .frame(height: 36)
-                    .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
-                    .foregroundStyle(Color(red: 0.28, green: 0.24, blue: 0.20))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .foregroundStyle(MIMIPalette.ink)
             }
             .buttonStyle(.plain)
             .help("复制当前小节并追加")
@@ -497,8 +497,8 @@ struct NativeStudioEditTools: View {
                     .font(.system(size: 11, weight: .medium))
                     .padding(.horizontal, 11)
                     .frame(height: 36)
-                    .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
-                    .foregroundStyle(Color(red: 0.70, green: 0.27, blue: 0.19))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .foregroundStyle(MIMIPalette.soundingText)
             }
             .buttonStyle(.plain)
             .help("删除当前小节")
@@ -510,8 +510,8 @@ struct NativeStudioEditTools: View {
                     .font(.system(size: 11, weight: .medium))
                     .padding(.horizontal, 12)
                     .frame(height: 36)
-                    .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
-                    .foregroundStyle(Color(red: 0.28, green: 0.24, blue: 0.20))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .foregroundStyle(MIMIPalette.ink)
             }
             .buttonStyle(.plain)
             .help("设定当前小节调号、变节拍、反复记号与跳房子")
@@ -523,7 +523,7 @@ struct NativeStudioEditTools: View {
         HStack(spacing: 10) {
             // String selector
             HStack(spacing: 3) {
-                Text("琴弦").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0.55, green: 0.45, blue: 0.35))
+                Text("琴弦").font(.system(size: 11, weight: .bold)).foregroundStyle(MIMIPalette.muted)
                 ForEach(1...pitch.stringCount, id: \.self) { str in
                     let isCur = pitch.stringIndex == str
                     Button {
@@ -535,11 +535,11 @@ struct NativeStudioEditTools: View {
                             .frame(height: 36)
                             .background(
                                 isCur
-                                    ? Color(red: 0.17, green: 0.15, blue: 0.13)
-                                    : Color(red: 0.93, green: 0.90, blue: 0.84),
-                                in: RoundedRectangle(cornerRadius: 8)
+                                    ? MIMIPalette.ink
+                                    : MIMIPalette.surface,
+                                in: RoundedRectangle(cornerRadius: MIMIRadius.control)
                             )
-                            .foregroundStyle(isCur ? Color.white : Color(red: 0.28, green: 0.24, blue: 0.20))
+                            .foregroundStyle(isCur ? MIMIPalette.ground : MIMIPalette.ink)
                     }
                     .buttonStyle(.plain)
                 }
@@ -549,7 +549,7 @@ struct NativeStudioEditTools: View {
 
             // Quick fret buttons
             HStack(spacing: 3) {
-                Text("常用品位").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0.55, green: 0.45, blue: 0.35))
+                Text("常用品位").font(.system(size: 11, weight: .bold)).foregroundStyle(MIMIPalette.muted)
                 ForEach([0, 1, 2, 3, 5, 7, 9, 12] as [Int], id: \.self) { (fr: Int) in
                     let isSel = pitch.fret == fr
                     Button {
@@ -557,17 +557,17 @@ struct NativeStudioEditTools: View {
                         model.enterFret(fr, string: pitch.stringIndex)
                     } label: {
                         Text(fr == 0 ? "空弦" : "\(fr)")
-                            .font(.system(size: 11, weight: isSel ? .bold : .medium, design: .monospaced))
+                            .font(.system(size: 11, weight: isSel ? .bold : .medium))
                             .padding(.horizontal, 7)
                             .frame(minWidth: 32)
                             .frame(height: 36)
                             .background(
                                 isSel
-                                    ? Color(red: 0.55, green: 0.39, blue: 0.12)
-                                    : Color(red: 0.93, green: 0.90, blue: 0.84),
-                                in: RoundedRectangle(cornerRadius: 8)
+                                    ? MIMIPalette.wound
+                                    : MIMIPalette.surface,
+                                in: RoundedRectangle(cornerRadius: MIMIRadius.control)
                             )
-                            .foregroundStyle(isSel ? Color.white : Color(red: 0.28, green: 0.24, blue: 0.20))
+                            .foregroundStyle(isSel ? MIMIPalette.ground : MIMIPalette.ink)
                     }
                     .buttonStyle(.plain)
                 }
@@ -581,23 +581,23 @@ struct NativeStudioEditTools: View {
                     if pitch.fret > 0 { model.enterFret(pitch.fret - 1, string: pitch.stringIndex) }
                 } label: {
                     Image(systemName: "minus")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 11, weight: .bold))
                         .frame(width: 32, height: 36)
-                        .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
+                        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 }
                 .buttonStyle(.plain)
 
                 Text("\(pitch.fret)品")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .font(.system(size: 13, weight: .bold))
                     .frame(width: 36, alignment: .center)
 
                 Button {
                     if pitch.fret < 24 { model.enterFret(pitch.fret + 1, string: pitch.stringIndex) }
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 11, weight: .bold))
                         .frame(width: 32, height: 36)
-                        .background(Color(red: 0.93, green: 0.90, blue: 0.84), in: RoundedRectangle(cornerRadius: 8))
+                        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 }
                 .buttonStyle(.plain)
 
@@ -611,8 +611,8 @@ struct NativeStudioEditTools: View {
                     .font(.system(size: 11, weight: .bold))
                     .padding(.horizontal, 12)
                     .frame(height: 36)
-                    .background(Color(red: 0.55, green: 0.39, blue: 0.12), in: RoundedRectangle(cornerRadius: 8))
-                    .foregroundStyle(.white)
+                    .background(MIMIPalette.wound, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .foregroundStyle(MIMIPalette.ground)
                 }
                 .buttonStyle(.plain)
             }
@@ -643,7 +643,7 @@ struct NativeStudioEditTools: View {
             HStack(spacing: 5) {
                 Text("走向:")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(red: 0.55, green: 0.39, blue: 0.12))
+                    .foregroundStyle(MIMIPalette.woundText)
 
                 ForEach(ChordProgressionPreset.presets.prefix(3)) { prog in
                     Button {
@@ -653,8 +653,8 @@ struct NativeStudioEditTools: View {
                             .font(.system(size: 11, weight: .medium))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 5)
-                            .background(Color(red: 0.93, green: 0.89, blue: 0.82), in: Capsule())
-                            .foregroundStyle(Color(red: 0.28, green: 0.22, blue: 0.16))
+                            .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                            .foregroundStyle(MIMIPalette.ink)
                     }
                     .buttonStyle(.plain)
                     .help(prog.description)
@@ -667,7 +667,7 @@ struct NativeStudioEditTools: View {
             HStack(spacing: 4) {
                 Text("和弦:")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(red: 0.55, green: 0.39, blue: 0.12))
+                    .foregroundStyle(MIMIPalette.woundText)
 
                 ForEach(["C", "G", "Am", "Em", "F", "Fmaj7", "Dm", "G7", "Cadd9", "G/B"], id: \.self) { chordName in
                     Button {
@@ -675,17 +675,17 @@ struct NativeStudioEditTools: View {
                         model.applyAccompanimentPattern(chordName: chordName, pattern: selectedPattern)
                     } label: {
                         Text(chordName)
-                            .font(.system(size: 11, weight: selectedChordName == chordName ? .bold : .medium, design: .rounded))
+                            .font(.system(size: 11, weight: selectedChordName == chordName ? .bold : .medium))
                             .frame(minWidth: 30)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 5)
                             .background(
                                 selectedChordName == chordName
-                                    ? Color(red: 0.88, green: 0.35, blue: 0.22)
-                                    : Color(red: 0.94, green: 0.91, blue: 0.85),
-                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    ? MIMIPalette.sounding
+                                    : MIMIPalette.surface,
+                                in: RoundedRectangle(cornerRadius: MIMIRadius.control, style: .continuous)
                             )
-                            .foregroundStyle(selectedChordName == chordName ? Color.white : Color(red: 0.24, green: 0.19, blue: 0.14))
+                            .foregroundStyle(selectedChordName == chordName ? MIMIPalette.ground : MIMIPalette.ink)
                     }
                     .buttonStyle(.plain)
                     .help("为当前小节写入 \(chordName) 和弦伴奏")
@@ -703,7 +703,7 @@ struct NativeStudioEditTools: View {
                     } label: {
                         HStack(spacing: 3) {
                             Image(systemName: pat.category.symbol)
-                                .font(.system(size: 9))
+                                .font(.system(size: 11))
                             Text(pat.name)
                                 .font(.system(size: 11, weight: selectedPattern.id == pat.id ? .bold : .regular))
                         }
@@ -711,14 +711,14 @@ struct NativeStudioEditTools: View {
                         .padding(.vertical, 5)
                         .background(
                             selectedPattern.id == pat.id
-                                ? Color(red: 0.17, green: 0.15, blue: 0.13)
+                                ? MIMIPalette.ink
                                 : Color.clear,
-                            in: Capsule()
+                            in: RoundedRectangle(cornerRadius: MIMIRadius.control)
                         )
                         .foregroundStyle(
                             selectedPattern.id == pat.id
-                                ? Color.white
-                                : Color(red: 0.42, green: 0.34, blue: 0.25)
+                                ? MIMIPalette.ground
+                                : MIMIPalette.muted
                         )
                     }
                     .buttonStyle(.plain)

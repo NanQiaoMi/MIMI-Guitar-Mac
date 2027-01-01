@@ -29,7 +29,7 @@ struct CatalogListView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(model.isLoading && model.totalMatches == 0 ? "正在检索本地曲库…" : "共找到 \(model.totalMatches.formatted()) 份曲谱")
                     .font(MIMITheme.bodyFont(size: 12))
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .foregroundStyle(MIMIPalette.muted)
                 Spacer()
                 if model.isLoading { ProgressView().controlSize(.small) }
                 Menu {
@@ -38,14 +38,14 @@ struct CatalogListView: View {
                 } label: {
                     Label("试听 \(previewSeconds) 秒", systemImage: "waveform")
                         .font(MIMITheme.bodyFont(size: 11, weight: .medium))
-                        .foregroundStyle(MIMITheme.bodyInk)
+                        .foregroundStyle(MIMIPalette.ink)
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize(horizontal: true, vertical: false)
                 .help("试听时长从实际播放开始计时")
                 Text("第 \(model.catalogPage) / \(model.catalogPageCount) 页")
                     .font(.system(size: MIMITypeSize.body).monospacedDigit())
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .foregroundStyle(MIMIPalette.muted)
             }
             if let message = model.bootstrapMessage {
                 WorkspaceUnavailableView(title: "本地曲库暂不可用", message: message)
@@ -113,7 +113,7 @@ struct CatalogListView: View {
 
     private var searchField: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(MIMITheme.mutedInk)
+            Image(systemName: "magnifyingglass").foregroundStyle(MIMIPalette.muted)
             TextField("搜索曲名或歌手", text: $model.searchText)
                 .textFieldStyle(.plain)
                 .font(MIMITheme.bodyFont(size: 13))
@@ -125,7 +125,7 @@ struct CatalogListView: View {
                     Text("只搜歌手").tag(CatalogSearchField.artist)
                 }
             } label: {
-                Image(systemName: "slider.horizontal.3").foregroundStyle(MIMITheme.bodyInk)
+                Image(systemName: "slider.horizontal.3").foregroundStyle(MIMIPalette.ink)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
@@ -300,7 +300,7 @@ struct CatalogListView: View {
             .buttonStyle(PageButtonStyle())
             ForEach(pageNumbers, id: \.self) { page in
                 if page == -1 {
-                    Text("…").foregroundStyle(MIMITheme.mutedInk).frame(width: 30)
+                    Text("…").foregroundStyle(MIMIPalette.muted).frame(width: 30)
                 } else {
                     Button("\(page)") { model.setCatalogPage(page) }
                         .buttonStyle(PageNumberStyle(selected: page == model.catalogPage))
@@ -330,28 +330,28 @@ struct CatalogListView: View {
     private var emptyState: some View {
         VStack(spacing: 13) {
             Image(systemName: model.searchText.isEmpty ? "music.note.list" : "magnifyingglass")
-                .font(.system(size: 30, weight: .light)).foregroundStyle(MIMITheme.warmGold)
+                .font(.system(size: 30, weight: .light)).foregroundStyle(MIMIPalette.wound)
             Text(model.searchText.isEmpty ? "这里暂时没有曲谱" : "没有找到匹配的曲谱")
-                .font(MIMITheme.displayFont(size: 21, weight: .semibold)).foregroundStyle(MIMITheme.ink)
+                .font(MIMITheme.displayFont(size: 21, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
             Text(model.searchText.isEmpty ? "试试清除筛选，或浏览其他分类。" : "试试更短的曲名、歌手或清除部分筛选条件。")
-                .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk)
+                .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
             Button("清除筛选", action: resetFilters)
-            .buttonStyle(.bordered).tint(MIMITheme.darkGold)
+            .buttonStyle(.bordered).tint(MIMIPalette.woundText)
         }
         .frame(maxWidth: .infinity, minHeight: 270)
     }
 
     private var loadError: some View {
         HStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(MIMITheme.terracotta)
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(MIMIPalette.soundingText)
             VStack(alignment: .leading, spacing: 4) {
                 Text("本页曲谱暂时无法载入").font(MIMITheme.bodyFont(size: 14, weight: .semibold))
-                Text(model.loadMessage ?? "请稍后重试。").font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk)
+                Text(model.loadMessage ?? "请稍后重试。").font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMIPalette.muted)
             }
             Spacer()
             Button("重试") { model.updateSearch() }.buttonStyle(.bordered)
         }
-        .padding(20).mimiCard(fill: MIMITheme.paperWhite)
+        .padding(20).mimiCard(fill: MIMIPalette.surface)
     }
 
     private func isSelected(_ category: CatalogCategory) -> Bool {

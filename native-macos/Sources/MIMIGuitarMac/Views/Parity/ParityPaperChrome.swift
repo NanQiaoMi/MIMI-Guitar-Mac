@@ -6,8 +6,8 @@ struct PaperPageHeader: View {
     let subtitle: String
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(MIMITheme.displayFont(size: MIMITypeSize.title, weight: .bold)).foregroundStyle(MIMITheme.ink)
-            Text(subtitle).font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMITheme.mutedInk)
+            Text(title).font(MIMITheme.displayFont(size: MIMITypeSize.title, weight: .bold)).foregroundStyle(MIMIPalette.ink)
+            Text(subtitle).font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.muted)
                 .lineSpacing(5).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 760, alignment: .leading)
         }
     }
@@ -42,8 +42,8 @@ struct PaperSectionTitle: View {
     var detail: String? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(MIMITheme.displayFont(size: MIMITypeSize.subheading, weight: .bold)).foregroundStyle(MIMITheme.ink)
-            if let detail { Text(detail).font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk) }
+            Text(title).font(MIMITheme.displayFont(size: MIMITypeSize.subheading, weight: .bold)).foregroundStyle(MIMIPalette.ink)
+            if let detail { Text(detail).font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMIPalette.muted) }
         }
     }
 }
@@ -52,15 +52,15 @@ struct PaperSectionTitle: View {
 struct PaperProminentButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(MIMITheme.bodyFont(size: 12, weight: .semibold)).foregroundStyle(MIMIPalette.ground)
-            .padding(.horizontal, 14).frame(minHeight: 37).background(MIMITheme.ink.opacity(configuration.isPressed ? 0.82 : 1), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+            .padding(.horizontal, 14).frame(minHeight: 37).background(MIMIPalette.ink.opacity(configuration.isPressed ? 0.82 : 1), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
     }
 }
 
 struct PaperSecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(MIMITheme.bodyFont(size: 12, weight: .medium)).foregroundStyle(MIMITheme.bodyInk)
+        configuration.label.font(MIMITheme.bodyFont(size: 12, weight: .medium)).foregroundStyle(MIMIPalette.ink)
             .padding(.horizontal, 14).frame(minHeight: 37).background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
-            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMITheme.softBorder, lineWidth: 1)).opacity(configuration.isPressed ? 0.7 : 1)
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1)).opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
@@ -79,6 +79,6 @@ struct PaperPageTabStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(MIMITheme.bodyFont(size: 12, weight: selected ? .semibold : .regular))
             .foregroundStyle(selected ? MIMIPalette.ground : MIMIPalette.ink).padding(.horizontal, 14).frame(height: 36)
-            .background(selected ? MIMITheme.ink.opacity(configuration.isPressed ? 0.8 : 1) : .clear, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+            .background(selected ? MIMIPalette.ink.opacity(configuration.isPressed ? 0.8 : 1) : .clear, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
     }
 }

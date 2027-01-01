@@ -16,26 +16,26 @@ struct AccountAuthView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text(isReset ? "Reset" : isRegister ? "Sign up" : "Sign in").font(.system(size: 11, weight: .semibold, design: .monospaced)).tracking(2).foregroundStyle(MIMITheme.mutedInk)
-            Text(isReset ? "重置密码" : isRegister ? "注册 MIMI Guitar" : "登录 MIMI Guitar").font(MIMITheme.displayFont(size: 28, weight: .bold)).foregroundStyle(MIMITheme.ink)
+            Text(isReset ? "Reset" : isRegister ? "Sign up" : "Sign in").font(.system(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.muted)
+            Text(isReset ? "重置密码" : isRegister ? "注册 MIMI Guitar" : "登录 MIMI Guitar").font(MIMITheme.displayFont(size: 24, weight: .bold)).foregroundStyle(MIMIPalette.ink)
             Text(isReset ? "密码重置需要短信验证码服务。当前环境尚未配置真实短信服务，因此此功能暂不可用。" : isRegister ? "使用手机号或邮箱注册，登录后可使用收藏与文章发布。公开曲谱投稿当前暂停。" : "登录后可收藏曲谱、同步浏览记录与上传作品。公开曲谱投稿当前暂停；本机个人资料仍独立保存在本地。")
-                .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk).fixedSize(horizontal: false, vertical: true)
+                .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted).fixedSize(horizontal: false, vertical: true)
 
             if isReset {
                 VStack(alignment: .leading, spacing: 13) {
-                    VStack(alignment: .leading, spacing: 5) { Text("手机号").font(MIMITheme.bodyFont(size: 12, weight: .semibold)); TextField("输入手机号", text: $model.resetPhone).textFieldStyle(.roundedBorder) }
+                    VStack(alignment: .leading, spacing: 5) { Text("手机号").font(MIMITheme.bodyFont(size: 13, weight: .semibold)); TextField("输入手机号", text: $model.resetPhone).textFieldStyle(.roundedBorder) }
                     HStack(spacing: 9) { TextField("短信验证码", text: $model.resetCode).textFieldStyle(.roundedBorder); Button("发送验证码") { model.sendResetCode() }.buttonStyle(PaperSecondaryButtonStyle()).disabled(model.accountBusy) }
-                    VStack(alignment: .leading, spacing: 5) { Text("新密码").font(MIMITheme.bodyFont(size: 12, weight: .semibold)); SecureField("设置新密码", text: $model.resetPasswordValue).textFieldStyle(.roundedBorder) }
+                    VStack(alignment: .leading, spacing: 5) { Text("新密码").font(MIMITheme.bodyFont(size: 13, weight: .semibold)); SecureField("设置新密码", text: $model.resetPasswordValue).textFieldStyle(.roundedBorder) }
                     Text("当前服务返回 503 时会如实显示短信服务未配置，不会填入或伪造验证码。")
-                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                     HStack { Button("重置密码") { model.resetPassword() }.buttonStyle(PaperProminentButtonStyle()).disabled(model.accountBusy || model.resetPhone.isEmpty || model.resetCode.isEmpty || model.resetPasswordValue.isEmpty); if model.accountBusy { ProgressView().controlSize(.small) } }
                 }
             } else {
                 VStack(alignment: .leading, spacing: 13) {
-                    VStack(alignment: .leading, spacing: 5) { Text("手机号或邮箱").font(MIMITheme.bodyFont(size: 12, weight: .semibold)); TextField("手机号或邮箱", text: $model.authAccount).textContentType(.username).textFieldStyle(.roundedBorder) }
-                    if isRegister { VStack(alignment: .leading, spacing: 5) { Text("昵称").font(MIMITheme.bodyFont(size: 12, weight: .semibold)); TextField("设置昵称", text: $model.authNickname).textFieldStyle(.roundedBorder) } }
+                    VStack(alignment: .leading, spacing: 5) { Text("手机号或邮箱").font(MIMITheme.bodyFont(size: 13, weight: .semibold)); TextField("手机号或邮箱", text: $model.authAccount).textContentType(.username).textFieldStyle(.roundedBorder) }
+                    if isRegister { VStack(alignment: .leading, spacing: 5) { Text("昵称").font(MIMITheme.bodyFont(size: 13, weight: .semibold)); TextField("设置昵称", text: $model.authNickname).textFieldStyle(.roundedBorder) } }
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("密码").font(MIMITheme.bodyFont(size: 12, weight: .semibold))
+                        Text("密码").font(MIMITheme.bodyFont(size: 13, weight: .semibold))
                         if isRegister {
                             SecureField("密码", text: $model.authPassword).textFieldStyle(.roundedBorder).onSubmit { submit() }
                         } else {
@@ -47,16 +47,16 @@ struct AccountAuthView: View {
                         Button(isRegister ? "注册" : "登录", action: submit).buttonStyle(PaperProminentButtonStyle()).disabled(model.accountBusy || model.authAccount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || model.authPassword.isEmpty || (isRegister && model.authNickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
                         if model.accountBusy { ProgressView().controlSize(.small) }
                         Spacer()
-                        if !isRegister { Button("忘记密码？") { model.navigate(.resetPassword) }.buttonStyle(.plain).foregroundStyle(MIMITheme.darkGold) }
+                        if !isRegister { Button("忘记密码？") { model.navigate(.resetPassword) }.buttonStyle(.plain).foregroundStyle(MIMIPalette.woundText) }
                     }
-                    HStack(spacing: 5) { Text(isRegister ? "已有账号？" : "还没有账号？").foregroundStyle(MIMITheme.mutedInk); Button(isRegister ? "去登录" : "立即注册") { model.navigate(isRegister ? .login : .register) }.buttonStyle(.plain).foregroundStyle(MIMITheme.darkGold) }.font(MIMITheme.bodyFont(size: 12))
+                    HStack(spacing: 5) { Text(isRegister ? "已有账号？" : "还没有账号？").foregroundStyle(MIMIPalette.muted); Button(isRegister ? "去登录" : "立即注册") { model.navigate(isRegister ? .login : .register) }.buttonStyle(.plain).foregroundStyle(MIMIPalette.woundText) }.font(MIMITheme.bodyFont(size: 13))
                 }
             }
-            Divider().overlay(MIMITheme.softBorder)
-            HStack(alignment: .top, spacing: 8) { Image(systemName: "lock.shield").foregroundStyle(MIMITheme.darkGold); Text("账号会话令牌保存在 macOS 钥匙串。HTTP 仅允许 localhost / IPv4 loopback / ::1，其他账号服务必须使用 HTTPS。退出账号不会删除本机收藏、练习或导入曲谱。") }
-                .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+            Divider().overlay(MIMIPalette.rule)
+            HStack(alignment: .top, spacing: 8) { Image(systemName: "lock.shield").foregroundStyle(MIMIPalette.woundText); Text("账号会话令牌保存在 macOS 钥匙串。HTTP 仅允许 localhost / IPv4 loopback / ::1，其他账号服务必须使用 HTTPS。退出账号不会删除本机收藏、练习或导入曲谱。") }
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
         }
-        .padding(32).frame(maxWidth: 448, alignment: .leading).mimiCard(radius: 22, fill: MIMITheme.paperWhite)
+        .padding(32).frame(maxWidth: 448, alignment: .leading).mimiCard(radius: 22, fill: MIMIPalette.surface)
         .frame(maxWidth: .infinity, alignment: .top)
     }
     private func submit() { if isRegister { model.register() } else { model.login() } }
@@ -75,7 +75,7 @@ struct AccountView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             HStack(alignment: .firstTextBaseline) {
-                Text(area.title).font(MIMITheme.displayFont(size: 44, weight: .medium)).tracking(-0.88).foregroundStyle(MIMITheme.ink)
+                Text(area.title).font(MIMITheme.displayFont(size: 34, weight: .medium)).foregroundStyle(MIMIPalette.ink)
                 Spacer()
                 if area == .favorites {
                     Button("继续找谱") { model.navigate(.catalog(.all)) }
@@ -99,10 +99,10 @@ struct AccountView: View {
         HStack(spacing: 4) {
             ForEach(AccountArea.allCases) { candidate in
                 Button(candidate.title) { model.navigate(.account(candidate)) }
-                    .font(MIMITheme.bodyFont(size: 14, weight: candidate == area ? .medium : .regular))
-                    .foregroundStyle(MIMITheme.bodyInk)
+                    .font(MIMITheme.bodyFont(size: 15, weight: candidate == area ? .medium : .regular))
+                    .foregroundStyle(MIMIPalette.ink)
                     .padding(.horizontal, 16).padding(.vertical, 8)
-                    .background(candidate == area ? MIMITheme.navigationSegment : .clear, in: RoundedRectangle(cornerRadius: 18))
+                    .background(candidate == area ? MIMIPalette.ground : .clear, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
                     .buttonStyle(.plain)
             }
             Spacer(minLength: 8)
@@ -113,7 +113,7 @@ struct AccountView: View {
             }
         }
         .padding(8)
-        .mimiCard(radius: 24, fill: MIMITheme.paperWhite, border: MIMITheme.softBorder, shadowOpacity: 0.025)
+        .mimiCard(radius: 24, fill: MIMIPalette.surface, border: MIMIPalette.rule, shadowOpacity: 0.025)
     }
     private var favoritesPanel: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -122,23 +122,23 @@ struct AccountView: View {
             let localFavorites = model.personalScores.filter { model.personalSnapshot.favorites.contains($0.id) }
             if localFavorites.isEmpty {
                 Text("还没有本设备收藏的曲谱。")
-                    .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk)
-                    .padding(20).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
+                    .padding(20).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
             }
             ForEach(localFavorites) { score in
                 HStack(spacing: 12) {
-                    Image(systemName: "heart.fill").foregroundStyle(MIMITheme.terracotta)
+                    Image(systemName: "heart.fill").foregroundStyle(MIMIPalette.soundingText)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(score.title).font(MIMITheme.bodyFont(size: 14, weight: .semibold))
+                        Text(score.title).font(MIMITheme.bodyFont(size: 15, weight: .semibold))
                         Text(score.source == "catalog" ? "\(score.artist) · \(score.category == "ukulele" ? "尤克里里" : "曲库") · 本设备引用" : "\(score.artist) · 个人谱 · 本设备")
-                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                     }
                     Spacer()
                     Button("打开") { model.openPersonalScore(score) }.buttonStyle(PaperSecondaryButtonStyle())
                     Button("取消收藏", role: .destructive) { removeLocalFavorite(score) }
                         .buttonStyle(PaperSecondaryButtonStyle()).disabled(isRemovingLocalFavorite)
                 }
-                .padding(12).mimiCard(radius: 12, fill: MIMITheme.paperWhite, shadowOpacity: 0.02)
+                .padding(12).mimiCard(radius: 12, fill: MIMIPalette.surface, shadowOpacity: 0.02)
             }
 
             HStack { PaperSectionTitle(title: "旧版云端收藏", detail: model.remoteUser == nil ? "登录后读取账号数据库中的旧收藏。" : "这些条目不会自动迁入本机收藏，两类收藏分别管理。") ; Spacer(); if model.accountBusy { ProgressView().controlSize(.small) } }
@@ -146,19 +146,19 @@ struct AccountView: View {
                 accountRequired("登录后查看服务器中的旧收藏。", returnArea: .favorites)
             } else if model.remoteFavorites.isEmpty && !model.accountBusy {
                 Text("服务器没有可读取的旧收藏。若服务不可用，错误会显示在页面上；空列表不代表本机收藏已删除。")
-                    .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk).padding(20).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted).padding(20).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
             }
             ForEach(model.remoteFavorites) { favorite in
                 let local = model.personalSnapshot.favorites.contains("catalog:\(favorite.id)") || model.personalSnapshot.favorites.contains(favorite.id)
                 HStack(spacing: 12) {
-                    Image(systemName: "heart.fill").foregroundStyle(MIMITheme.terracotta)
-                    VStack(alignment: .leading, spacing: 3) { Text(favorite.title).font(MIMITheme.displayFont(size: 17, weight: .semibold)); Text("\(favorite.artist ?? "未知演奏者") · \(favorite.category) · \(favorite.key ?? "调性未标注") · 热度 \(favorite.heat.formatted())").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk) }
+                    Image(systemName: "heart.fill").foregroundStyle(MIMIPalette.soundingText)
+                    VStack(alignment: .leading, spacing: 3) { Text(favorite.title).font(MIMITheme.displayFont(size: 18, weight: .semibold)); Text("\(favorite.artist ?? "未知演奏者") · \(favorite.category) · \(favorite.key ?? "调性未标注") · 热度 \(favorite.heat.formatted())").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted) }
                     Spacer()
                     Button(local ? "已在本机收藏" : "迁入本机") { model.migrateRemoteFavorite(favorite) }.buttonStyle(PaperSecondaryButtonStyle()).disabled(local || model.accountBusy)
                     Button("从服务器取消") { model.removeRemoteFavorite(favorite) }.buttonStyle(.bordered).disabled(model.accountBusy)
-                }.padding(15).mimiCard(radius: 15, fill: MIMITheme.paperWhite, shadowOpacity: 0.02)
+                }.padding(15).mimiCard(radius: 15, fill: MIMIPalette.surface, shadowOpacity: 0.02)
             }
-        }.padding(18).mimiCard(radius: 20, fill: MIMITheme.paperWhite, shadowOpacity: 0.025)
+        }.padding(18).mimiCard(radius: 20, fill: MIMIPalette.surface, shadowOpacity: 0.025)
     }
     private var creatorPanel: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -166,11 +166,11 @@ struct AccountView: View {
             VStack(alignment: .leading, spacing: 10) {
                 PaperSectionTitle(title: "公开投稿已暂停")
                 Text("首期提供个人练习和本地曲谱导入。上传与审核 API 会返回“暂未开放”，不会把模拟审核标记为公开成功。之前的投稿记录会保留；此页面不再提供修改或审核入口。")
-                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(4)
+                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink).lineSpacing(4)
                 HStack(spacing: 9) { Button("前往“我的谱”本地导入") { model.navigate(.library) }.buttonStyle(PaperProminentButtonStyle()); Button("查看数据与备份") { model.navigate(.dataSettings) }.buttonStyle(PaperSecondaryButtonStyle()) }
                 Text("历史投稿计数由旧服务页面提供；当前原生快照不伪造服务器计数。若账号服务不可用，请检查错误提示。")
-                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
-            }.padding(32).frame(maxWidth: 576, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+            }.padding(32).frame(maxWidth: 576, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
         }
     }
     private var historyPanel: some View {
@@ -181,25 +181,25 @@ struct AccountView: View {
             }
             if let historyMessage { PaperNotice(text: historyMessage, error: historyMessage.contains("失败")) }
             if model.recentEntries.isEmpty { Text("本机还没有浏览记录。清空历史后，可在这里撤销恢复刚才清除的记录。")
-                .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk).padding(20).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted).padding(20).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
             } else { ForEach(model.recentEntries) { entry in
-                HStack(spacing: 12) { Image(systemName: "clock.arrow.circlepath").foregroundStyle(MIMITheme.darkGold); VStack(alignment: .leading, spacing: 3) { Text(entry.title).font(MIMITheme.bodyFont(size: 14, weight: .semibold)); Text("\(entry.artist ?? "") · \(Date(timeIntervalSince1970: entry.time / 1000).formatted(date: .abbreviated, time: .shortened))").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk) }; Spacer(); Button("打开") { if let score = model.personalScores.first(where: { $0.id == entry.id || $0.sourceId == entry.id || $0.id == "catalog:\(entry.id)" }) { model.openPersonalScore(score) } else { model.navigate(.score(id: entry.id.hasPrefix("catalog:") ? String(entry.id.dropFirst("catalog:".count)) : entry.id)) } }.buttonStyle(PaperSecondaryButtonStyle()) }
-                    .padding(12).mimiCard(radius: 12, fill: MIMITheme.paperWhite, shadowOpacity: 0.02)
+                HStack(spacing: 12) { Image(systemName: "clock.arrow.circlepath").foregroundStyle(MIMIPalette.woundText); VStack(alignment: .leading, spacing: 3) { Text(entry.title).font(MIMITheme.bodyFont(size: 15, weight: .semibold)); Text("\(entry.artist ?? "") · \(Date(timeIntervalSince1970: entry.time / 1000).formatted(date: .abbreviated, time: .shortened))").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted) }; Spacer(); Button("打开") { if let score = model.personalScores.first(where: { $0.id == entry.id || $0.sourceId == entry.id || $0.id == "catalog:\(entry.id)" }) { model.openPersonalScore(score) } else { model.navigate(.score(id: entry.id.hasPrefix("catalog:") ? String(entry.id.dropFirst("catalog:".count)) : entry.id)) } }.buttonStyle(PaperSecondaryButtonStyle()) }
+                    .padding(12).mimiCard(radius: 12, fill: MIMIPalette.surface, shadowOpacity: 0.02)
             } }
-        }.padding(18).mimiCard(radius: 20, fill: MIMITheme.paperWhite, shadowOpacity: 0.025)
+        }.padding(18).mimiCard(radius: 20, fill: MIMIPalette.surface, shadowOpacity: 0.025)
     }
     private var profilePanel: some View {
         VStack(alignment: .leading, spacing: 16) {
             if let user = model.remoteUser {
-                HStack(spacing: 15) { Text((user.nickname ?? user.email ?? user.phone ?? "U").prefix(1).uppercased()).font(MIMITheme.displayFont(size: 26, weight: .semibold)).foregroundStyle(MIMITheme.darkGold).frame(width: 64, height: 64).background(Color(hex: 0xF5F0E6), in: Circle()); VStack(alignment: .leading, spacing: 3) { Text(user.nickname ?? "未设置昵称").font(MIMITheme.displayFont(size: 21, weight: .semibold)); Text(user.email ?? user.phone ?? "未绑定手机/邮箱").font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk) }; Spacer(); if model.accountBusy { ProgressView().controlSize(.small) } }
+                HStack(spacing: 15) { Text((user.nickname ?? user.email ?? user.phone ?? "U").prefix(1).uppercased()).font(MIMITheme.displayFont(size: 24, weight: .semibold)).foregroundStyle(MIMIPalette.woundText).frame(width: 64, height: 64).background(MIMIPalette.surface, in: Circle()); VStack(alignment: .leading, spacing: 3) { Text(user.nickname ?? "未设置昵称").font(MIMITheme.displayFont(size: 24, weight: .semibold)); Text(user.email ?? user.phone ?? "未绑定手机/邮箱").font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted) }; Spacer(); if model.accountBusy { ProgressView().controlSize(.small) } }
                 HStack(spacing: 30) { labeledValue("账号类型", user.email == nil ? "手机账号" : "邮箱账号"); labeledValue("注册时间", user.createdAt ?? "-"); labeledValue("本机资料", "独立保存") }
                 Text("退出只清除此服务的会话令牌，不会删除本机个人资料、收藏、练习记录、工程或备份。")
-                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
             } else { accountRequired("登录后查看个人资料。", returnArea: .profile) }
-        }.padding(32).frame(maxWidth: 576, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+        }.padding(32).frame(maxWidth: 576, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
     }
     private func accountRequired(_ text: String, returnArea: AccountArea) -> some View {
-        VStack(spacing: 11) { Text(text).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk); HStack { Button("去登录") { model.navigate(.login) }.buttonStyle(PaperProminentButtonStyle()); Button("注册") { model.navigate(.register) }.buttonStyle(PaperSecondaryButtonStyle()) } }.frame(maxWidth: .infinity, minHeight: 110)
+        VStack(spacing: 11) { Text(text).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted); HStack { Button("去登录") { model.navigate(.login) }.buttonStyle(PaperProminentButtonStyle()); Button("注册") { model.navigate(.register) }.buttonStyle(PaperSecondaryButtonStyle()) } }.frame(maxWidth: .infinity, minHeight: 110)
     }
     private func removeLocalFavorite(_ score: PersonalScore) {
         guard !isRemovingLocalFavorite, let store = model.personalStore else { return }
@@ -218,7 +218,7 @@ struct AccountView: View {
             }
         }
     }
-    private func labeledValue(_ label: String, _ value: String) -> some View { VStack(alignment: .leading, spacing: 3) { Text(label).font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk); Text(value).font(MIMITheme.bodyFont(size: 12, weight: .medium)) } }
+    private func labeledValue(_ label: String, _ value: String) -> some View { VStack(alignment: .leading, spacing: 3) { Text(label).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted); Text(value).font(MIMITheme.bodyFont(size: 13, weight: .medium)) } }
     private func clearHistory() {
         guard let store = model.personalStore else { return }; let old = model.personalSnapshot.history; isClearingHistory = true; historyMessage = nil
         Task { @MainActor in defer { isClearingHistory = false }; do { var data = try await store.snapshot(); data.history = []; _ = try await store.commit(data, expectedRevision: data.revision); clearedHistory = old; historyMessage = "已清空 \(old.count) 条浏览记录；曲谱和练习内容保留。"; model.personalDataDidChange() } catch { historyMessage = "清空失败：\(error.localizedDescription)" } }
@@ -322,9 +322,9 @@ struct DocumentPageView: View {
         VStack(alignment: .leading, spacing: page == .help ? 24 : 15) {
             ForEach(sections) { section in
                 VStack(alignment: .leading, spacing: 7) {
-                    Text(section.heading).font(MIMITheme.displayFont(size: 20, weight: .semibold)).foregroundStyle(MIMITheme.ink)
-                    Text(section.body).font(MIMITheme.bodyFont(size: 14)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(6).fixedSize(horizontal: false, vertical: true)
-                }.padding(page == .help ? 24 : 17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(radius: 17, fill: MIMITheme.paperWhite, shadowOpacity: 0.02)
+                    Text(section.heading).font(MIMITheme.displayFont(size: 18, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
+                    Text(section.body).font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.ink).lineSpacing(6).fixedSize(horizontal: false, vertical: true)
+                }.padding(page == .help ? 24 : 17).frame(maxWidth: .infinity, alignment: .leading).mimiCard(radius: 17, fill: MIMIPalette.surface, shadowOpacity: 0.02)
             }
             if page == .uploadPolicy { PaperNotice(text: "公开曲谱投稿当前暂停。上方原文保留为来源政策说明，不代表原生应用接受或提交投稿。") }
         }
@@ -332,13 +332,13 @@ struct DocumentPageView: View {
     private var aboutContent: some View {
         VStack(alignment: .leading, spacing: 17) {
             Text("本站是「谱全了」（guistudy.com）的功能复刻学习项目，采用其核心的产品形态与交互逻辑，并套用 refero「General Intelligence Company」编辑风设计系统重新落地视觉。项目从零实现了曲谱数据管线、在线播放器、排行榜、筛选排序、搜索、文章等内容。")
-                .font(MIMITheme.bodyFont(size: 14)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(6)
+                .font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.ink).lineSpacing(6)
             PaperSectionTitle(title: "核心能力")
-            ForEach(["吉他谱 / 尤克里里谱：弹唱谱、指弹谱、和弦谱、六线谱", "在线播放：高亮同步、自动滚动、变速、节拍器、变调夹、循环、多音轨混音", "排行与筛选：热门 / 最新榜单，按难度、调性、调弦、谱型筛选", "导出：打印乐谱、生成 PDF 并选择保存位置", "搜索：按曲名 / 艺人检索全站曲谱", "个人资料：本地收藏、待练、导入、练习记录与完整备份"], id: \.self) { item in Label(item, systemImage: "checkmark.circle.fill").font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.bodyInk) }
+            ForEach(["吉他谱 / 尤克里里谱：弹唱谱、指弹谱、和弦谱、六线谱", "在线播放：高亮同步、自动滚动、变速、节拍器、变调夹、循环、多音轨混音", "排行与筛选：热门 / 最新榜单，按难度、调性、调弦、谱型筛选", "导出：打印乐谱、生成 PDF 并选择保存位置", "搜索：按曲名 / 艺人检索全站曲谱", "个人资料：本地收藏、待练、导入、练习记录与完整备份"], id: \.self) { item in Label(item, systemImage: "checkmark.circle.fill").font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink) }
             PaperSectionTitle(title: "就从今天，踏上你的音乐之旅")
             Text("无论你是零基础新手，还是想要进阶的乐手，这里都有适合你的曲谱。如有任何问题，欢迎通过联系我们与我们沟通。")
-                .font(MIMITheme.bodyFont(size: 14)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(5)
-        }.padding(21).mimiCard(radius: 19, fill: MIMITheme.paperWhite, shadowOpacity: 0.025)
+                .font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.ink).lineSpacing(5)
+        }.padding(21).mimiCard(radius: 19, fill: MIMIPalette.surface, shadowOpacity: 0.025)
     }
     private var contactContent: some View {
         VStack(alignment: .leading, spacing: 13) {
@@ -347,12 +347,12 @@ struct DocumentPageView: View {
                 contactCard(title: "版权与商务", body: "涉及曲谱版权、授权合作等事宜，请通过以下渠道联系，邮件主题请注明「版权」或「商务」。", email: "legal@mimi-guitar.local")
             }
             VStack(alignment: .leading, spacing: 7) { PaperSectionTitle(title: "项目说明"); Text("本项目是「谱全了」guistudy.com 的全站功能复刻学习项目，为本地开发与演示版本。如需部署、商用或数据授权，请通过上方联系方式沟通。")
-                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(5) }.padding(19).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink).lineSpacing(5) }.padding(19).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
         }
     }
     private func contactCard(title: String, body: String, email: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) { PaperSectionTitle(title: title); Text(body).font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(4); Button("邮箱：\(email)") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(email, forType: .string); model.presentAlert(title: "邮箱地址已复制", message: email) }.buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .semibold)).foregroundStyle(MIMITheme.darkGold) }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+        VStack(alignment: .leading, spacing: 8) { PaperSectionTitle(title: title); Text(body).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink).lineSpacing(4); Button("邮箱：\(email)") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(email, forType: .string); model.presentAlert(title: "邮箱地址已复制", message: email) }.buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.woundText) }
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
     }
     private var licensesContent: some View {
         let sources: [(String, String, String, String)] = [
@@ -367,21 +367,21 @@ struct DocumentPageView: View {
             ("SONiVOX SoundFont", "随包授权文件", "内置 General MIDI 音源；分发条件以随包授权和 NOTICE 为准", "https://www.sonivoxmi.com/")
         ]
         return VStack(alignment: .leading, spacing: 14) {
-            Text(introductoryText).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(5)
+            Text(introductoryText).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink).lineSpacing(5)
             ForEach(sources, id: \.0) { name, license, role, url in
                 HStack(alignment: .top, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 3) { Text(name).font(MIMITheme.bodyFont(size: 14, weight: .semibold)); Text(role).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk) }
+                    VStack(alignment: .leading, spacing: 3) { Text(name).font(MIMITheme.bodyFont(size: 15, weight: .semibold)); Text(role).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted) }
                     Spacer(minLength: 6)
                     VStack(alignment: .trailing, spacing: 5) {
-                        Text(license).font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(MIMITheme.darkGold)
+                        Text(license).font(.system(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.woundText)
                         if url == "—" {
-                            Text("—").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                            Text("—").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                         } else {
-                            Button("官网") { if let destination = URL(string: url) { NSWorkspace.shared.open(destination) } }.buttonStyle(.plain).font(MIMITheme.bodyFont(size: 10, weight: .medium)).foregroundStyle(MIMITheme.signalBlue)
+                            Button("官网") { if let destination = URL(string: url) { NSWorkspace.shared.open(destination) } }.buttonStyle(.plain).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMITheme.signalBlue)
                         }
                     }
                 }.padding(.vertical, 9)
-                Divider().overlay(MIMITheme.faintBorder)
+                Divider().overlay(MIMIPalette.rule)
             }
             if let resource = Bundle.main.resourceURL {
                 VStack(alignment: .leading, spacing: 9) {
@@ -394,10 +394,10 @@ struct DocumentPageView: View {
                     bundledLicenseButton("SONiVOX SoundFont NOTICE", resource: resource, relativePath: "Licenses/SONiVOX/NOTICE.md")
                     bundledLicenseButton("SONiVOX SoundFont 来源说明", resource: resource, relativePath: "Licenses/SONiVOX/README-source.md")
                     Text("按钮会从应用包打开实际随附文件；路径缺失时会显示明确提示。许可和 NOTICE 以应用包内原文为准。")
-                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
-                }.padding(14).background(MIMITheme.paper, in: RoundedRectangle(cornerRadius: 14))
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+                }.padding(14).background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
             }
-        }.padding(20).mimiCard(radius: 19, fill: MIMITheme.paperWhite)
+        }.padding(20).mimiCard(radius: 19, fill: MIMIPalette.surface)
     }
 
     private func bundledLicenseButton(_ title: String, resource: URL, relativePath: String) -> some View {
@@ -421,14 +421,14 @@ struct PublicUploadDisabledView: View {
         VStack(alignment: .leading, spacing: 19) {
             PaperPageHeader(title: "公开投稿已暂停", subtitle: "公开上传与审核仍关闭。原站上传 API 会返回“暂未开放”；本页面不会尝试提交或伪造审核结果。")
             VStack(alignment: .leading, spacing: 12) {
-                Label("本地导入仍可使用", systemImage: "square.and.arrow.down.fill").font(MIMITheme.displayFont(size: 20, weight: .semibold)).foregroundStyle(MIMITheme.ink)
+                Label("本地导入仍可使用", systemImage: "square.and.arrow.down.fill").font(MIMITheme.displayFont(size: 18, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
                 Text("把你有权使用的曲谱导入本机个人资料。原件与可播放副本会分别保存；单个文件最大 30 MiB。导入内容不会公开发布。")
-                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(4)
+                    .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink).lineSpacing(4)
                 HStack { Button("导入到我的谱") { model.importScoreWithPanel() }.buttonStyle(PaperProminentButtonStyle()).disabled(model.isImporting); Button("查看数据与备份") { model.navigate(.dataSettings) }.buttonStyle(PaperSecondaryButtonStyle()) }
-            }.padding(22).frame(maxWidth: 700, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+            }.padding(22).frame(maxWidth: 700, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
             VStack(alignment: .leading, spacing: 7) { PaperSectionTitle(title: "政策与联系"); Text("原站上传政策保留用于说明内容规范，但不表示当前公开投稿入口已经开放。版权投诉与授权问题请查看版权政策和联系我们页面。")
-                .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk); HStack { documentButton("查看上传政策", .uploadPolicy); documentButton("版权政策", .copyright); documentButton("联系我们", .contact) } }
-                .padding(18).frame(maxWidth: 700, alignment: .leading).mimiCard(fill: MIMITheme.paperWhite)
+                .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted); HStack { documentButton("查看上传政策", .uploadPolicy); documentButton("版权政策", .copyright); documentButton("联系我们", .contact) } }
+                .padding(18).frame(maxWidth: 700, alignment: .leading).mimiCard(fill: MIMIPalette.surface)
         }.frame(maxWidth: 920, alignment: .leading).frame(maxWidth: .infinity, alignment: .top).padding(.top, 9)
     }
     private func documentButton(_ title: String, _ page: DocumentPage) -> some View { Button(title) { model.navigate(.document(page)) }.buttonStyle(PaperSecondaryButtonStyle()) }

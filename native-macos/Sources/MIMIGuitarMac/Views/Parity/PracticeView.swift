@@ -175,7 +175,7 @@ struct PracticeView: View {
                     onToggleFocus: { model.toggleScoreFullscreen() }
                 )
                 .frame(minHeight: model.isScoreFocused ? (viewportHeight ?? 640) : 640, maxHeight: model.isScoreFocused ? .infinity : nil)
-                .mimiCard(radius: 20, fill: MIMITheme.paperWhite)
+                .mimiCard(radius: 20, fill: MIMIPalette.surface)
             } else if let selectionErrorMessage {
                 PaperNotice(text: selectionErrorMessage, error: true)
             } else if activeScoreID != nil {
@@ -539,19 +539,19 @@ struct PracticeView: View {
             HStack { PaperSectionTitle(title: "会话详情", detail: "\(session.timezone) · \(statusLabel(session.state))"); Spacer(); Button("关闭回顾") { focusedReviewSessionID = nil }.buttonStyle(PaperSecondaryButtonStyle()) }
             let score = scores.first(where: { $0.id == session.scoreId })
             Text("曲目：\(score?.title ?? "曲谱已不可用")\(score?.artist.isEmpty == false ? " · \(score!.artist)" : "")")
-                .font(MIMITheme.bodyFont(size: 13, weight: .semibold)).foregroundStyle(MIMITheme.ink)
+                .font(MIMITheme.bodyFont(size: 13, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
             Text("开始：\(timestampLabel(session.startedAt, timezone: session.timezone)) · 最近更新：\(timestampLabel(session.updatedAt, timezone: session.timezone))\(session.endedAt.map { " · 结束：\(timestampLabel($0, timezone: session.timezone))" } ?? "")")
-                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
-            if !session.note.isEmpty { Text("会话备注：\n\(session.note)").font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.bodyInk).textSelection(.enabled) }
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+            if !session.note.isEmpty { Text("会话备注：\n\(session.note)").font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.ink).textSelection(.enabled) }
             if let plan = session.speedPlan {
                 Text("速度计划：\(plan.startBpm, specifier: "%.0f") → \(plan.targetBpm, specifier: "%.0f") BPM；每级 +\(plan.stepBpm, specifier: "%.0f")，每级 \(plan.lapsPerLevel) 圈；当前 \(plan.currentBpm, specifier: "%.0f") BPM，已完成 \(plan.completedLaps) 圈。\(plan.loopRange.map { "循环 tick \($0.startTick)–\($0.endTick)。" } ?? "")")
-                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.bodyInk)
+                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.ink)
             }
             PaperSectionTitle(title: "播放时段", detail: "按会话中保存的片段去重；跨本地午夜的片段按实际时长拆分到每日汇总。")
-            if session.slices.isEmpty { Text("此会话尚无有效播放时段。") .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk) }
+            if session.slices.isEmpty { Text("此会话尚无有效播放时段。") .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted) }
             ForEach(session.slices.sorted { $0.sequence < $1.sequence }) { slice in
-                HStack { Text("第 \(slice.sequence + 1) 段 · \(timestampLabel(slice.startedAt, timezone: session.timezone))"); Spacer(); Text(durationLabel(slice.durationMs)); Text(slice.epoch).foregroundStyle(MIMITheme.mutedInk) }
-                    .font(MIMITheme.bodyFont(size: 10)).padding(.vertical, 5).overlay(alignment: .bottom) { Rectangle().fill(MIMITheme.faintBorder).frame(height: 1) }
+                HStack { Text("第 \(slice.sequence + 1) 段 · \(timestampLabel(slice.startedAt, timezone: session.timezone))"); Spacer(); Text(durationLabel(slice.durationMs)); Text(slice.epoch).foregroundStyle(MIMIPalette.muted) }
+                    .font(MIMITheme.bodyFont(size: 11)).padding(.vertical, 5).overlay(alignment: .bottom) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
             }
         }
         .padding(16).mimiCard()
@@ -595,8 +595,8 @@ struct PracticeDeskIllustration: View {
                 path.addLine(to: CGPoint(x: 132, y: 174))
                 path.closeSubpath()
             }
-            outer.fill(Color(hex: 0xEBE1CF))
-            outer.stroke(Color(hex: 0xC2AD8D), lineWidth: 1)
+            outer.fill(MIMIPalette.surface)
+            outer.stroke(MIMIPalette.rule, lineWidth: 1)
 
             let inner = Path { path in
                 path.move(to: CGPoint(x: 56, y: 164))
@@ -605,28 +605,28 @@ struct PracticeDeskIllustration: View {
                 path.addLine(to: CGPoint(x: 124, y: 164))
                 path.closeSubpath()
             }
-            inner.fill(Color(hex: 0xFAF5EB))
-            inner.stroke(Color(hex: 0xD8CAB4), lineWidth: 1)
+            inner.fill(MIMIPalette.surface)
+            inner.stroke(MIMIPalette.rule, lineWidth: 1)
 
             Path { path in
                 path.move(to: CGPoint(x: 87, y: 154))
                 path.addLine(to: CGPoint(x: 105, y: 47))
             }
-            .stroke(Color(hex: 0x725C3B), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            .stroke(MIMIPalette.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round))
 
             RoundedRectangle(cornerRadius: 3)
-                .fill(Color(hex: 0x9C7743))
+                .fill(MIMIPalette.wound)
                 .frame(width: 15, height: 24)
                 .rotationEffect(.degrees(10))
                 .position(x: 101.5, y: 87)
 
-            Circle().fill(Color(hex: 0x755C37)).frame(width: 14, height: 14).position(x: 87, y: 154)
+            Circle().fill(MIMIPalette.ink).frame(width: 14, height: 14).position(x: 87, y: 154)
 
             Path { path in
                 path.move(to: CGPoint(x: 70, y: 179))
                 path.addLine(to: CGPoint(x: 110, y: 179))
             }
-            .stroke(Color(hex: 0x755C37), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            .stroke(MIMIPalette.ink, style: StrokeStyle(lineWidth: 4, lineCap: .round))
 
             Path { path in
                 for (x, y) in [(70.0, 66.0), (67, 83), (64, 100), (61, 117), (58, 134)] {
@@ -634,7 +634,7 @@ struct PracticeDeskIllustration: View {
                     path.addLine(to: CGPoint(x: x + 12, y: y))
                 }
             }
-            .stroke(Color(hex: 0xD4C5AC), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            .stroke(MIMIPalette.rule, style: StrokeStyle(lineWidth: 2, lineCap: .round))
         }
         .frame(width: 180, height: 200)
         .accessibilityHidden(true)

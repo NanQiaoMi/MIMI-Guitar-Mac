@@ -18,7 +18,7 @@ struct MIMISectionHeading: View {
                 if let subtitle {
                     Text(subtitle)
                         .font(MIMITheme.bodyFont(size: 13))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .foregroundStyle(MIMIPalette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -197,7 +197,7 @@ struct CatalogThumbnail: View {
 
     var body: some View {
         ZStack {
-            MIMITheme.paper
+            MIMIPalette.ground
             if let displayImage = currentImage {
                 Image(decorative: displayImage, scale: 1, orientation: .up)
                     .resizable()
@@ -205,11 +205,11 @@ struct CatalogThumbnail: View {
             } else if !loadFailed {
                 Image(systemName: "music.note")
                     .font(.system(size: 28, weight: .light))
-                    .foregroundStyle(MIMITheme.warmGold.opacity(0.8))
+                    .foregroundStyle(MIMIPalette.wound.opacity(0.8))
             } else {
                 Image(systemName: "music.note.list")
                     .font(.system(size: 26, weight: .light))
-                    .foregroundStyle(MIMITheme.mutedInk.opacity(0.65))
+                    .foregroundStyle(MIMIPalette.muted.opacity(0.65))
             }
         }
         .frame(width: size.width, height: size.height)
@@ -352,7 +352,7 @@ struct PaperMenuPicker<T: Hashable>: View {
                 Text("\(prefix)\(currentOption?.title ?? title)")
                     .font(MIMITheme.bodyFont(size: 12, weight: .medium))
             }
-            .foregroundStyle(MIMITheme.ink)
+            .foregroundStyle(MIMIPalette.ink)
         }
         .menuStyle(.borderlessButton)
         .padding(.horizontal, 14)

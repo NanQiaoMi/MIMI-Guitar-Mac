@@ -36,7 +36,7 @@ struct BackupSettingsView: View {
             PaperPageHeader(title: "数据与备份", subtitle: "查看本设备资料、导出完整备份，或先校验备份内容再合并恢复。")
             if let notice { PaperNotice(text: notice) }
             if let errorMessage { PaperNotice(text: errorMessage, error: true) }
-            if isBusy { HStack(spacing: 10) { ProgressView().controlSize(.small); Text(progress.isEmpty ? "正在处理个人资料…" : progress).font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk) }.padding(12).mimiCard(radius: 12, fill: MIMITheme.paperWhite, shadowOpacity: 0.02) }
+            if isBusy { HStack(spacing: 10) { ProgressView().controlSize(.small); Text(progress.isEmpty ? "正在处理个人资料…" : progress).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted) }.padding(12).mimiCard(radius: 12, fill: MIMIPalette.surface, shadowOpacity: 0.02) }
             GroupBox {
                 VStack(alignment: .leading, spacing: 14) {
                     PaperSectionTitle(title: "本机资料状态", detail: "SQLite 个人资料与曲库快照分开保存在 Application Support 中。")
@@ -51,7 +51,7 @@ struct BackupSettingsView: View {
                         dataMetric("浏览历史", data.history.count, "clock.arrow.circlepath")
                     }
                     HStack { Label("Revision \(data.revision)", systemImage: "number"); Spacer(); Label("\(referencedAssetCount) 份引用附件", systemImage: "paperclip"); Spacer(); Label(data.migrationCompleted ? "本机资料已就绪" : "迁移未完成", systemImage: data.migrationCompleted ? "checkmark.circle" : "exclamationmark.triangle") }
-                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(data.migrationCompleted ? MIMITheme.mutedInk : MIMITheme.terracotta)
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(data.migrationCompleted ? MIMIPalette.muted : MIMIPalette.soundingText)
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.groupBoxStyle(PaperGroupBoxStyle())
 
@@ -61,7 +61,7 @@ struct BackupSettingsView: View {
                     HStack(spacing: 10) {
                         Button("生成完整 v1 JSON…", action: exportV1).buttonStyle(PaperProminentButtonStyle()).disabled(isBusy || !data.migrationCompleted)
                         Text("最多 64 MiB；单附件 30 MiB、附件合计 927 MiB、最多 500 份附件与 10,000 个资料实体。")
-                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.groupBoxStyle(PaperGroupBoxStyle())
@@ -72,7 +72,7 @@ struct BackupSettingsView: View {
                     HStack(spacing: 10) {
                         Button("生成 v2 备份文件夹…", action: exportV2).buttonStyle(PaperProminentButtonStyle()).disabled(isBusy || !data.migrationCompleted)
                         Text("最多 128 卷，总文件大小不超过 1 GiB；生成后清单与卷文件都会写入所选位置下的新文件夹。")
-                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.groupBoxStyle(PaperGroupBoxStyle())
@@ -86,7 +86,7 @@ struct BackupSettingsView: View {
                     }
                     if let preview = v1Preview {
                         backupPreview(title: "v1 完整性校验通过", revision: preview.expectedRevision, scoreCount: preview.data.scores.count, attachmentCount: preview.assets.count, fileSize: preview.fileSize, detail: "Schema \(preview.manifest.schemaVersion) · \(preview.data.favorites.count) 收藏 · \(preview.data.practiceItems.count) 练习条目 · \(preview.data.sessions.count) 会话 · \(preview.data.projects.count) 工程")
-                        HStack { Button("合并并恢复此备份", action: restoreV1).buttonStyle(PaperProminentButtonStyle()).disabled(isBusy); Text("恢复会将这份通过校验的快照合并到当前资料，遇到冲突由存储层保留可恢复的双方记录。") .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk) }
+                        HStack { Button("合并并恢复此备份", action: restoreV1).buttonStyle(PaperProminentButtonStyle()).disabled(isBusy); Text("恢复会将这份通过校验的快照合并到当前资料，遇到冲突由存储层保留可恢复的双方记录。") .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted) }
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.groupBoxStyle(PaperGroupBoxStyle())
@@ -100,12 +100,12 @@ struct BackupSettingsView: View {
                     }
                     if let preview = v2Preview {
                         backupPreview(title: "v2 全部卷校验通过", revision: preview.expectedRevision, scoreCount: preview.data.scores.count, attachmentCount: preview.assetCount, fileSize: preview.fileSize, detail: "Schema \(preview.manifest.schemaVersion) · \(preview.volumeCount) 卷 · \(preview.data.favorites.count) 收藏 · \(preview.data.practiceItems.count) 练习条目 · \(preview.data.sessions.count) 会话 · \(preview.data.projects.count) 工程")
-                        HStack { Button("合并并恢复此备份", action: restoreV2).buttonStyle(PaperProminentButtonStyle()).disabled(isBusy); Text("暂存附件须全部通过长度与 SHA-256 校验后，才会用单个事务提交。") .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk) }
+                        HStack { Button("合并并恢复此备份", action: restoreV2).buttonStyle(PaperProminentButtonStyle()).disabled(isBusy); Text("暂存附件须全部通过长度与 SHA-256 校验后，才会用单个事务提交。") .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted) }
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.groupBoxStyle(PaperGroupBoxStyle())
             Text("备份只包含本机个人资料，不读取浏览器 IndexedDB 或浏览器 localStorage。请保留原备份文件；原生资料目录：\(model.userDataDirectory?.path ?? "初始化后显示")")
-                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).textSelection(.enabled)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).textSelection(.enabled)
         }
         .onAppear { model.refreshPersonalData(); if let store { coordinator = BackupCoordinator(store: store) } }
         .onChange(of: model.personalSnapshot.revision) { _ in if let store { coordinator = BackupCoordinator(store: store) } }
@@ -113,16 +113,16 @@ struct BackupSettingsView: View {
     }
 
     private func dataMetric(_ title: String, _ count: Int, _ symbol: String) -> some View {
-        HStack(spacing: 9) { Image(systemName: symbol).foregroundStyle(MIMITheme.darkGold); VStack(alignment: .leading, spacing: 2) { Text(title).font(.system(size: 10)).foregroundStyle(MIMITheme.mutedInk); Text(count.formatted()).font(.system(size: 17, weight: .semibold, design: .rounded).monospacedDigit()).foregroundStyle(MIMITheme.ink) } }
-            .padding(11).frame(maxWidth: .infinity, alignment: .leading).background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(MIMITheme.softBorder, lineWidth: 1))
+        HStack(spacing: 9) { Image(systemName: symbol).foregroundStyle(MIMIPalette.woundText); VStack(alignment: .leading, spacing: 2) { Text(title).font(.system(size: 11)).foregroundStyle(MIMIPalette.muted); Text(count.formatted()).font(.system(size: 18, weight: .semibold).monospacedDigit()).foregroundStyle(MIMIPalette.ink) } }
+            .padding(11).frame(maxWidth: .infinity, alignment: .leading).background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet)).overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(MIMIPalette.rule, lineWidth: 1))
     }
     private func backupPreview(title: String, revision: Int, scoreCount: Int, attachmentCount: Int, fileSize: Int, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: "checkmark.seal.fill").font(MIMITheme.bodyFont(size: 13, weight: .semibold)).foregroundStyle(MIMITheme.green)
-            Text(detail).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.bodyInk)
+            Text(detail).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.ink)
             Text("\(scoreCount) 份曲谱 · \(attachmentCount) 份附件 · \(String(format: "%.2f", Double(fileSize) / 1_048_576)) MiB · 预览基于本机 revision \(revision)")
-                .font(.system(size: 10, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk)
-        }.padding(13).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: 0xEEF5ED), in: RoundedRectangle(cornerRadius: 12))
+                .font(.system(size: 11)).foregroundStyle(MIMIPalette.muted)
+        }.padding(13).frame(maxWidth: .infinity, alignment: .leading).background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
     }
 
     private func exportV1() {

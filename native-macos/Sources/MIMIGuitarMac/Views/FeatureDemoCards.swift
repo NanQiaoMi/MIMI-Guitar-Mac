@@ -12,7 +12,7 @@ struct SynthesizerTimeBadge: View {
         let cur = max(0, Int((clockState.clock.currentTime / 1000.0).rounded()))
         let end = max(0, Int((clockState.clock.endTime / 1000.0).rounded()))
         Text(String(format: "%d:%02d / %d:%02d", cur / 60, cur % 60, end / 60, end % 60))
-            .font(.system(size: 10, weight: .medium, design: .monospaced).monospacedDigit())
+            .font(.system(size: 11, weight: .medium).monospacedDigit())
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
     }
@@ -39,7 +39,7 @@ struct SynthesizerEqualizerBars: View {
                 let totalSpacing = spacing * CGFloat(count - 1)
                 let barWidth = max(2.5, (w - totalSpacing) / CGFloat(count))
                 let now = timeline.date.timeIntervalSinceReferenceDate
-                let gradient = Gradient(colors: [Color(hex: 0x8F6D2B), MIMITheme.warmGold])
+                let gradient = Gradient(colors: [MIMIPalette.wound, MIMIPalette.wound])
 
                 for (i, base) in Self.baseHeights.enumerated() {
                     let dynamicPercent: Double
@@ -73,7 +73,7 @@ struct SynthesizerEqualizerBars: View {
         .frame(height: 76)
         .padding(.horizontal, 10)
         .padding(.top, 4)
-        .background(MIMITheme.paper, in: RoundedRectangle(cornerRadius: 14))
+        .background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
         .accessibilityHidden(true)
     }
 }
@@ -98,20 +98,20 @@ struct SynthesizerBentoCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 17) {
             HStack {
-                Label(playing ? "正在试听原谱" : "60FPS AUDIO SYNTHESIZER", systemImage: playing ? "waveform" : "waveform.path")
-                    .font(.system(size: 10, weight: .semibold, design: .monospaced)).foregroundStyle(.white).padding(.horizontal, 11).padding(.vertical, 6).background(MIMITheme.ink, in: Capsule())
+                Label(playing ? "正在试听原谱" : "吉他音源", systemImage: playing ? "waveform" : "waveform.path")
+                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(MIMIPalette.ground).padding(.horizontal, 11).padding(.vertical, 6).background(MIMIPalette.ink, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 Spacer()
                 Text(playing ? playback.statusMessage : "高保真原谱音源")
-                    .font(MIMITheme.bodyFont(size: 10, weight: .medium)).foregroundStyle(MIMITheme.terracotta).lineLimit(1)
+                    .font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.soundingText).lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 7) {
-                Text("内置原声吉他 SoundFont 高清合成器")
-                    .font(MIMITheme.displayFont(size: 21, weight: .bold))
-                    .foregroundStyle(MIMITheme.ink)
+                Text("自带原声吉他音色")
+                    .font(MIMITheme.displayFont(size: 24, weight: .bold))
+                    .foregroundStyle(MIMIPalette.ink)
                     .padding(.vertical, 1)
                 Text("通过捆绑的谱面渲染与本地音源播放，谱面和声音保持同步。点击试听以打开真实随包原谱，不自动播放。")
-                    .font(MIMITheme.bodyFont(size: 12))
-                    .foregroundStyle(MIMITheme.bodyInk)
+                    .font(MIMITheme.bodyFont(size: 13))
+                    .foregroundStyle(MIMIPalette.ink)
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -127,11 +127,11 @@ struct SynthesizerBentoCard: View {
                         SynthesizerTimeBadge(controller: controller)
                     } else {
                         Text("30s")
-                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .font(.system(size: 11, weight: .medium))
                     }
                 }
-                .font(MIMITheme.bodyFont(size: 12, weight: .semibold)).foregroundStyle(MIMITheme.bodyInk)
-                .padding(12).background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(MIMITheme.softBorder, lineWidth: 1))
+                .font(MIMITheme.bodyFont(size: 13, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
+                .padding(12).background(MIMIPalette.surface.opacity(0.9), in: RoundedRectangle(cornerRadius: MIMIRadius.sheet)).overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(MIMIPalette.rule, lineWidth: 1))
             }.buttonStyle(.plain).disabled(item?.scoreURL == nil)
 
             // High-performance equalizer bars rendered via Metal Canvas (0 subviews, 0% idle CPU)
@@ -140,11 +140,11 @@ struct SynthesizerBentoCard: View {
             HStack {
                 Label("SONiVOX SoundFont", systemImage: "speaker.wave.2.fill")
                 Spacer()
-                Text("声音初始化时间不计入试听").foregroundStyle(MIMITheme.mutedInk)
-            }.font(.system(size: 10, weight: .medium)).foregroundStyle(MIMITheme.bodyInk)
+                Text("声音初始化时间不计入试听").foregroundStyle(MIMIPalette.muted)
+            }.font(.system(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.ink)
         }
         .padding(22).frame(maxWidth: .infinity, minHeight: 360, alignment: .leading)
-        .background(LinearGradient(colors: [.white, Color(hex: 0xFAF6EE)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .background(MIMIPalette.surface)
         .mimiCard(radius: 25)
     }
 }
@@ -157,18 +157,18 @@ struct NotationBentoCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
             HStack {
-                MIMIPill(title: "🎼 简六双排", tint: MIMITheme.bodyInk, fill: MIMITheme.paper)
+                MIMIPill(title: "简谱与六线谱", tint: MIMIPalette.ink, fill: MIMIPalette.ground)
                 Spacer()
-                Text("同步预览").font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk)
+                Text("同步预览").font(.system(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.muted)
             }
             Text("简谱 · 六线谱 · 和弦一键切换")
                 .font(MIMITheme.displayFont(size: 18, weight: .bold))
-                .foregroundStyle(MIMITheme.ink)
+                .foregroundStyle(MIMIPalette.ink)
                 .lineLimit(1)
                 .padding(.vertical, 1)
-            Text("首创简谱与六线谱完美对齐技术，歌词、唱名、左右手指法一目了然。")
+            Text("简谱和六线谱上下对齐，歌词、唱名和指法一起看。")
                 .font(MIMITheme.bodyFont(size: 11))
-                .foregroundStyle(MIMITheme.bodyInk)
+                .foregroundStyle(MIMIPalette.ink)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 3) {
@@ -180,37 +180,36 @@ struct NotationBentoCard: View {
                     } label: {
                         Text(choice.0)
                             .font(MIMITheme.bodyFont(size: 11, weight: activeNotation == choice.1 ? .semibold : .medium))
-                            .foregroundStyle(activeNotation == choice.1 ? MIMITheme.ink : MIMITheme.bodyInk)
+                            .foregroundStyle(activeNotation == choice.1 ? MIMIPalette.ink : MIMIPalette.ink)
                             .frame(maxWidth: .infinity)
                             .frame(height: 29)
-                            .background(activeNotation == choice.1 ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .shadow(color: activeNotation == choice.1 ? Color.black.opacity(0.06) : .clear, radius: 2, y: 1)
+                            .background(activeNotation == choice.1 ? MIMIPalette.surface : Color.clear, in: RoundedRectangle(cornerRadius: MIMIRadius.control, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
             }
             .padding(3)
-            .background(Color(hex: 0xEDE5D8), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet, style: .continuous))
 
             VStack(spacing: 8) {
                 if activeNotation == "mixed" || activeNotation == "jianpu" {
                     HStack {
                         ForEach(["1", "2", "3", "5"], id: \.self) { value in
                             Text(value)
-                                .font(.system(size: 13, weight: .bold, design: .monospaced))
-                                .foregroundStyle(MIMITheme.terracotta)
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(MIMIPalette.soundingText)
                                 .frame(maxWidth: .infinity)
                         }
                     }
                     .padding(.bottom, 6)
-                    .overlay(alignment: .bottom) { Rectangle().fill(Color(hex: 0xF0EAE0)).frame(height: 1) }
+                    .overlay(alignment: .bottom) { Rectangle().fill(MIMIPalette.surface).frame(height: 1) }
                 }
                 if activeNotation == "mixed" || activeNotation == "tab" {
                     HStack {
                         ForEach(Array(["0", "2", "3", "2"].enumerated()), id: \.offset) { _, value in
                             Text(value)
-                                .font(.system(size: 12, weight: .medium, design: .monospaced))
-                                .foregroundStyle(Color(hex: 0x5C4A38))
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(MIMIPalette.ink)
                                 .frame(maxWidth: .infinity)
                         }
                     }
@@ -219,11 +218,11 @@ struct NotationBentoCard: View {
             .frame(maxWidth: .infinity, minHeight: 98, alignment: .center)
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
-            .background(.white, in: RoundedRectangle(cornerRadius: 13))
-            .overlay(RoundedRectangle(cornerRadius: 13).stroke(Color(hex: 0xE8E2D4), lineWidth: 1))
+            .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.sheet).stroke(MIMIPalette.rule, lineWidth: 1))
         }
         .padding(20).frame(maxWidth: .infinity, minHeight: 360, alignment: .topLeading)
-        .mimiCard(radius: 25, fill: MIMITheme.paperWhite)
+        .mimiCard(radius: 25, fill: MIMIPalette.surface)
     }
 }
 
@@ -246,40 +245,40 @@ struct TrackMixerBentoCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack {
-                MIMIPill(title: "🎚 多轨调音台", tint: MIMITheme.bodyInk, fill: MIMITheme.paper)
+                MIMIPill(title: "调音台", tint: MIMIPalette.ink, fill: MIMIPalette.ground)
                 Spacer()
-                Text("MIXER").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk)
+                Text("MIXER").font(.system(size: 11, weight: .bold)).foregroundStyle(MIMIPalette.muted)
             }
-            Text("为每件乐器单独调整聆听重点").font(MIMITheme.displayFont(size: 19, weight: .bold)).foregroundStyle(MIMITheme.ink)
+            Text("为每件乐器单独调整聆听重点").font(MIMITheme.displayFont(size: 18, weight: .bold)).foregroundStyle(MIMIPalette.ink)
             Text("静音按钮改变当前预览轨道状态，进入播放器可对真实音轨进行完整混音。")
-                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.bodyInk).lineSpacing(3)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.ink).lineSpacing(3)
             VStack(spacing: 10) {
                 ForEach(tracks) { track in
                     HStack(spacing: 10) {
-                        Image(systemName: track.symbol).frame(width: 20).foregroundStyle(mutedTracks.contains(track.id) ? MIMITheme.mutedInk : MIMITheme.darkGold)
-                        Text(track.title).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMITheme.ink).frame(width: 66, alignment: .leading)
+                        Image(systemName: track.symbol).frame(width: 20).foregroundStyle(mutedTracks.contains(track.id) ? MIMIPalette.muted : MIMIPalette.woundText)
+                        Text(track.title).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.ink).frame(width: 66, alignment: .leading)
                         ZStack(alignment: .leading) {
-                            Capsule().fill(MIMITheme.softBorder).frame(height: 5)
+                            RoundedRectangle(cornerRadius: MIMIRadius.control).fill(MIMIPalette.rule).frame(height: 5)
                             if !mutedTracks.contains(track.id) {
-                                Capsule().fill(MIMITheme.warmGold.gradient)
+                                RoundedRectangle(cornerRadius: MIMIRadius.control).fill(MIMIPalette.wound.gradient)
                                     .frame(height: 5)
                                     .scaleEffect(x: track.volume, y: 1, anchor: .leading)
                             }
                         }
                         .frame(maxWidth: .infinity)
                         .frame(height: 14)
-                        Button(mutedTracks.contains(track.id) ? "取消静音" : "MUTE") {
+                        Button(mutedTracks.contains(track.id) ? "取消静音" : "静音") {
                             if mutedTracks.contains(track.id) { mutedTracks.remove(track.id) } else { mutedTracks.insert(track.id) }
                         }
-                        .font(.system(size: 9, weight: .bold, design: .monospaced))
-                        .foregroundStyle(mutedTracks.contains(track.id) ? MIMITheme.terracotta : MIMITheme.bodyInk)
-                        .padding(.horizontal, 8).frame(height: 27).background(MIMITheme.paper, in: Capsule()).overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(mutedTracks.contains(track.id) ? MIMIPalette.soundingText : MIMIPalette.ink)
+                        .padding(.horizontal, 8).frame(height: 27).background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control)).overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
                         .buttonStyle(.plain)
                     }
                 }
             }
             Spacer(minLength: 0)
-            Label("示例音轨静音状态已更新", systemImage: "checkmark.circle.fill").font(.system(size: 10)).foregroundStyle(Color(hex: 0x3D5947))
+            Label("示例音轨静音状态已更新", systemImage: "checkmark.circle.fill").font(.system(size: 11)).foregroundStyle(MIMIPalette.ink)
         }
         .padding(20).frame(maxWidth: .infinity, minHeight: 360, alignment: .topLeading)
         .mimiCard(radius: 25)
@@ -326,11 +325,11 @@ struct FretboardBentoCard: View {
         VStack(alignment: .leading, spacing: 15) {
             heading
             Text("沿着琴弦与品柱，理解每一个音的位置")
-                .font(MIMITheme.displayFont(size: 19, weight: .bold))
-                .foregroundStyle(MIMITheme.ink)
+                .font(MIMITheme.displayFont(size: 18, weight: .bold))
+                .foregroundStyle(MIMIPalette.ink)
             Text("播放《晴天》时指板跟随真实发声音符高亮；停止播放后可点选品位手动查看。")
                 .font(MIMITheme.bodyFont(size: 11))
-                .foregroundStyle(MIMITheme.bodyInk)
+                .foregroundStyle(MIMIPalette.ink)
             if let demoError {
                 HStack(spacing: 7) {
                     Text("曲谱播放失败：\(demoError)").lineLimit(2)
@@ -338,7 +337,7 @@ struct FretboardBentoCard: View {
                         Button("打开《\(item.title)》曲谱") { model.openCatalogItem(item) }.buttonStyle(.plain).underline()
                     }
                 }
-                .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.terracotta)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.soundingText)
             }
             fretboard
             fretLabels
@@ -350,8 +349,8 @@ struct FretboardBentoCard: View {
 
     private var heading: some View {
         HStack {
-            MIMIPill(title: "🎸 虚拟指板", tint: MIMITheme.bodyInk, fill: MIMITheme.paper)
-            Text("22 品全息指板投影").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.darkGold)
+            MIMIPill(title: "指板", tint: MIMIPalette.ink, fill: MIMIPalette.ground)
+            Text("22 品").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.woundText)
             Spacer(minLength: 6)
             Button {
                 activeFret = nil
@@ -362,7 +361,7 @@ struct FretboardBentoCard: View {
                     else { Image(systemName: isSunnyPlaying ? "pause.fill" : "play.fill") }
                     Text(auditionButtonTitle)
                 }
-                .font(MIMITheme.bodyFont(size: 10, weight: .medium))
+                .font(MIMITheme.bodyFont(size: 11, weight: .medium))
             }
             .buttonStyle(.bordered)
             .disabled(item?.scoreURL == nil)
@@ -387,8 +386,8 @@ struct FretboardBentoCard: View {
         VStack(spacing: 0) {
             ForEach(Array(stringNames.enumerated()), id: \.offset) { index, name in
                 Text(name)
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundStyle(index < 3 ? Color(hex: 0xC5A35D) : Color(hex: 0xC9C5BF))
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(index < 3 ? MIMIPalette.woundText : MIMIPalette.muted)
                     .frame(width: 27, height: 26)
             }
         }
@@ -406,8 +405,8 @@ struct FretboardBentoCard: View {
                 Canvas { context, size in
                     // 1. Draw fretboard background
                     let bgRect = CGRect(origin: .zero, size: size)
-                    let bgPath = Path(roundedRect: bgRect, cornerRadius: 7)
-                    let gradient = Gradient(colors: [Color(hex: 0x42372B), Color(hex: 0x5A4836)])
+                    let bgPath = Path(roundedRect: bgRect, cornerRadius: MIMIRadius.control)
+                    let gradient = Gradient(colors: [MIMIPalette.ink, MIMIPalette.ink])
                     context.fill(bgPath, with: .linearGradient(gradient, startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
 
                     // 2. Fret marker inlays at frets 3, 5, 7, 9, 12
@@ -417,7 +416,7 @@ struct FretboardBentoCard: View {
                             let cx = (CGFloat(col) + 0.5) * colWidth
                             let cy = size.height / 2
                             let dotRect = CGRect(x: cx - 2.5, y: cy - 2.5, width: 5, height: 5)
-                            context.fill(Path(ellipseIn: dotRect), with: .color(Color(hex: 0xD9C79E).opacity(0.7)))
+                            context.fill(Path(ellipseIn: dotRect), with: .color(MIMIPalette.muted.opacity(0.7)))
                         }
                     }
 
@@ -426,7 +425,7 @@ struct FretboardBentoCard: View {
                         let x = CGFloat(col + 1) * colWidth
                         let wireWidth: CGFloat = (fretNumbers[col] == 0) ? 3 : 1.4
                         let wireRect = CGRect(x: x - wireWidth, y: 0, width: wireWidth, height: size.height)
-                        context.fill(Path(wireRect), with: .color(Color(hex: 0xCFC6B7)))
+                        context.fill(Path(wireRect), with: .color(MIMIPalette.muted))
                     }
 
                     // 4. Horizontal strings
@@ -434,7 +433,7 @@ struct FretboardBentoCard: View {
                         let y = (CGFloat(stringIndex) + 0.5) * rowHeight
                         let stringGauge: CGFloat = CGFloat(1 + (stringIndex / 2))
                         let stringRect = CGRect(x: 0, y: y - stringGauge / 2, width: size.width, height: stringGauge)
-                        let stringColor = (stringIndex < 2) ? Color(hex: 0xC8C2B6) : MIMITheme.warmGold.opacity(0.85)
+                        let stringColor = (stringIndex < 2) ? MIMIPalette.rule : MIMIPalette.wound.opacity(0.85)
                         context.fill(Path(stringRect), with: .color(stringColor))
                     }
 
@@ -457,15 +456,15 @@ struct FretboardBentoCard: View {
                         guard stringIndex >= 0 && stringIndex < stringNames.count else { continue }
                         guard let col = fretNumbers.firstIndex(of: pos.fret) else { continue }
                         let cellRect = CGRect(x: CGFloat(col) * colWidth, y: CGFloat(stringIndex) * rowHeight, width: colWidth, height: rowHeight)
-                        context.fill(Path(cellRect), with: .color(MIMITheme.terracotta.opacity(0.18)))
+                        context.fill(Path(cellRect), with: .color(MIMIPalette.soundingText.opacity(0.18)))
 
                         let dotDiameter: CGFloat = 15
                         let dotRect = CGRect(x: cellRect.midX - dotDiameter / 2, y: cellRect.midY - dotDiameter / 2, width: dotDiameter, height: dotDiameter)
-                        context.fill(Path(ellipseIn: dotRect), with: .color(MIMITheme.terracotta))
+                        context.fill(Path(ellipseIn: dotRect), with: .color(MIMIPalette.soundingText))
 
                         let text = Text(pos.fret == 0 ? "0" : "\(pos.fret)")
-                            .font(.system(size: 7, weight: .bold))
-                            .foregroundColor(.white)
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(MIMIPalette.ground)
                         context.draw(context.resolve(text), at: CGPoint(x: dotRect.midX, y: dotRect.midY), anchor: .center)
                     }
                 }
@@ -493,8 +492,8 @@ struct FretboardBentoCard: View {
             }
             Text("12")
         }
-        .font(.system(size: 9, weight: .medium, design: .monospaced))
-        .foregroundStyle(MIMITheme.mutedInk)
+        .font(.system(size: 11, weight: .medium))
+        .foregroundStyle(MIMIPalette.muted)
         .padding(.leading, 29)
     }
 }
