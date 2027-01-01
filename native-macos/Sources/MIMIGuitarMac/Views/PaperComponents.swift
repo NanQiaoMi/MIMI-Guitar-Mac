@@ -41,122 +41,97 @@ extension EnvironmentValues {
 }
 
 struct MIMISiteFooter: View {
+    static let anchor = "site-footer"
     @Environment(\.mimiFooterNavigate) private var navigate
-    private static let currentYear = Calendar.current.component(.year, from: Date())
 
-    private var links: [(String, NativeRoute)] {
-        [
-            ("吉他曲库", .catalog(.guitar)),
-            ("尤克里里", .catalog(.ukulele)),
-            ("制谱工坊", .studio),
-            ("专栏", .articles),
-            ("我的练习", .practice(scoreID: nil)),
-            ("我的谱", .library),
-            ("数据与备份", .dataSettings),
-            ("交互体验", .motion),
-        ]
-    }
+    private static let pages: [(String, NativeRoute)] = [
+        ("吉他谱", .catalog(.guitar)), ("尤克里里", .catalog(.ukulele)), ("制谱工坊", .studio), ("专栏", .articles),
+        ("练习", .practice(scoreID: nil)), ("我的谱", .library), ("数据与备份", .dataSettings), ("交互体验", .motion),
+    ]
+    private static let documents: [(String, NativeRoute)] = [
+        ("使用帮助", .document(.help)), ("隐私", .document(.privacy)), ("用户协议", .document(.agreement)),
+        ("版权说明", .document(.copyright)), ("授权说明", .document(.licenses)), ("上传政策", .document(.uploadPolicy)),
+        ("联系我们", .document(.contact)),
+    ]
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            HStack(spacing: 8) {
-                Text("MIMI Guitar")
-                    .font(MIMITheme.displayFont(size: 13, weight: .bold))
-                    .foregroundStyle(MIMIPalette.ink)
-                Text("吉他与尤克里里乐谱")
-                    .font(MIMITheme.bodyFont(size: 12))
-                    .foregroundStyle(MIMITheme.mutedInk)
-            }
-            .fixedSize(horizontal: true, vertical: false)
-
-            MIMIFooterLinkFlow(horizontalSpacing: 16, verticalSpacing: 8) {
-                ForEach(Array(links.enumerated()), id: \.offset) { _, link in
-                    Button(link.0) { navigate(link.1) }
-                        .font(MIMITheme.bodyFont(size: 12, weight: .medium))
-                        .foregroundStyle(MIMITheme.bodyInk)
-                        .frame(minHeight: 36)
-                        .contentShape(Rectangle())
-                        .buttonStyle(.plain)
-                }
-            }
-            .frame(maxWidth: .infinity)
-
-            Text("© \(Self.currentYear) MIMI Guitar. All rights reserved.")
-                .font(MIMITheme.bodyFont(size: 11))
-                .foregroundStyle(MIMITheme.mutedInk)
-                .fixedSize(horizontal: true, vertical: false)
+        VStack(alignment: .leading, spacing: 4) {
+            row(Self.pages, color: MIMIPalette.ink)
+            row(Self.documents, color: MIMIPalette.muted)
         }
-        .padding(.horizontal, 20)
-        .frame(maxWidth: 1152)
-        .padding(.vertical, 28)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 24)
+        .frame(maxWidth: 1240, alignment: .leading)
         .frame(maxWidth: .infinity)
-                .overlay(alignment: .top) {
-            Rectangle().fill(MIMITheme.softBorder).frame(height: 1)
+        .overlay(alignment: .top) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
+    }
+
+    private func row(_ links: [(String, NativeRoute)], color: Color) -> some View {
+        HStack(spacing: 20) {
+            ForEach(links, id: \.0) { title, route in
+                Button(title) { navigate(route) }
+                    .font(.system(size: MIMITypeSize.body))
+                    .foregroundStyle(color)
+                    .frame(minHeight: 28)
+                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+            }
         }
     }
 }
 
-private struct MIMIFooterLinkFlow: Layout {
-    var horizontalSpacing: CGFloat
-    var verticalSpacing: CGFloat
+/// A text button for secondary actions.
+struct QuietButton: View {
+    let title: String
+    let action: () -> Void
+    @State private var isHovered = false
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let proposedWidth = proposal.width ?? .infinity
-        var rowWidth: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        var contentWidth: CGFloat = 0
-        var contentHeight: CGFloat = 0
-
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if rowWidth > 0, rowWidth + horizontalSpacing + size.width > proposedWidth {
-                contentWidth = max(contentWidth, rowWidth)
-                contentHeight += rowHeight + verticalSpacing
-                rowWidth = 0
-                rowHeight = 0
-            }
-            if rowWidth > 0 { rowWidth += horizontalSpacing }
-            rowWidth += size.width
-            rowHeight = max(rowHeight, size.height)
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: MIMITypeSize.body))
+                .foregroundStyle(MIMIPalette.ink)
+                .underline(isHovered)
+                .contentShape(Rectangle())
         }
-        contentWidth = max(contentWidth, rowWidth)
-        contentHeight += rowHeight
-        return CGSize(width: min(proposedWidth, contentWidth), height: contentHeight)
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
     }
+}
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let proposedWidth = bounds.width
-        var rows: [(range: Range<Int>, width: CGFloat, height: CGFloat)] = []
-        var start = 0
-        var rowWidth: CGFloat = 0
-        var rowHeight: CGFloat = 0
+/// A full-width list row with a hairline below it.
+struct RuledRowButtonStyle: ButtonStyle {
+    var minHeight: CGFloat = 42
 
-        for (index, subview) in subviews.enumerated() {
-            let size = subview.sizeThatFits(.unspecified)
-            let nextWidth = rowWidth == 0 ? size.width : rowWidth + horizontalSpacing + size.width
-            if rowWidth > 0, nextWidth > proposedWidth {
-                rows.append((start..<index, rowWidth, rowHeight))
-                start = index
-                rowWidth = size.width
-                rowHeight = size.height
-            } else {
-                rowWidth = nextWidth
-                rowHeight = max(rowHeight, size.height)
-            }
+    func makeBody(configuration: Configuration) -> some View { Row(configuration: configuration, minHeight: minHeight) }
+
+    private struct Row: View {
+        let configuration: Configuration
+        let minHeight: CGFloat
+        @State private var isHovered = false
+
+        var body: some View {
+            configuration.label
+                .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
+                .background(MIMIPalette.surface.opacity(configuration.isPressed ? 1 : (isHovered ? 0.6 : 0)))
+                .overlay(alignment: .bottom) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
+                .contentShape(Rectangle())
+                .onHover { isHovered = $0 }
         }
-        if start < subviews.count { rows.append((start..<subviews.count, rowWidth, rowHeight)) }
+    }
+}
 
-        var y = bounds.minY
-        for row in rows {
-            var x = bounds.minX + (bounds.width - row.width) / 2
-            for index in row.range {
-                let subview = subviews[index]
-                let size = subview.sizeThatFits(.unspecified)
-                subview.place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2), anchor: .topLeading, proposal: ProposedViewSize(width: size.width, height: size.height))
-                x += size.width + horizontalSpacing
-            }
-            y += row.height + verticalSpacing
+struct ContentEmptyStrip: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.system(size: MIMITypeSize.body, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
+            if !detail.isEmpty { Text(detail).font(.system(size: MIMITypeSize.body)).foregroundStyle(MIMIPalette.muted) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
     }
 }
 

@@ -65,6 +65,7 @@ struct MotionExperienceView: View {
                     .font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMITheme.mutedInk).lineSpacing(6).frame(maxWidth: 650)
             }
             preferencePanel
+            FeatureDemoSection()
             VStack(alignment: .leading, spacing: 15) {
                 PaperSectionTitle(title: "交互反馈体验", detail: "下方控件只保留此页面状态，不写入练习记录。")
                 HStack(alignment: .center) {

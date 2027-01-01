@@ -13,6 +13,17 @@ struct PaperPageHeader: View {
     }
 }
 
+/// The heading of a major part of a page.
+struct PaperPageTitle: View {
+    let title: String
+    var body: some View {
+        Text(title)
+            .font(MIMITheme.displayFont(size: MIMITypeSize.heading, weight: .bold))
+            .foregroundStyle(MIMIPalette.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 struct PaperNotice: View {
     let text: String
     var error = false

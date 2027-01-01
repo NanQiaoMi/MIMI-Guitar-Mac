@@ -138,18 +138,16 @@ struct MIMICommands: Commands {
                     .keyboardShortcut("7", modifiers: [.command])
             }
             Divider()
-            Button("跳转到乐理天梯") {
-                if model.route != .home { model.navigate(.home) }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    NotificationCenter.default.post(name: Notification.Name("MIMI.ScrollToTheory"), object: nil)
-                }
-            }
-            Button("跳转到页脚") {
-                if model.route != .home { model.navigate(.home) }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    NotificationCenter.default.post(name: Notification.Name("MIMI.ScrollToFooter"), object: nil)
-                }
-            }
+            Button("跳转到乐理天梯") { scroll(to: "MIMI.ScrollToTheory", on: .articles) }
+            Button("跳转到页脚") { scroll(to: "MIMI.ScrollToFooter", on: .home) }
+        }
+    }
+
+    /// Opens `route` first if needed, then asks the page to scroll.
+    private func scroll(to target: String, on route: NativeRoute) {
+        if model.route != route { model.navigate(route) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            NotificationCenter.default.post(name: Notification.Name(target), object: nil)
         }
     }
 }

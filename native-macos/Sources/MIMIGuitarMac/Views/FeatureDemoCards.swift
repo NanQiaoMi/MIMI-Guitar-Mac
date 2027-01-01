@@ -499,3 +499,23 @@ struct FretboardBentoCard: View {
     }
 }
 
+/// Live samples of what the player can do.
+struct FeatureDemoSection: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        let item = model.homeMasterpieces.first { $0.id == "1sdc49P3eKm" }
+        VStack(alignment: .leading, spacing: 16) {
+            PaperPageTitle(title: "播放器能做什么")
+            HStack(alignment: .top, spacing: 16) {
+                SynthesizerBentoCard(item: item, controller: model.auditionController)
+                NotationBentoCard().frame(width: 380)
+            }
+            HStack(alignment: .top, spacing: 16) {
+                TrackMixerBentoCard().frame(width: 380)
+                FretboardBentoCard(item: item, controller: model.auditionController)
+            }
+        }
+        .id(item?.id ?? "no-item")
+    }
+}

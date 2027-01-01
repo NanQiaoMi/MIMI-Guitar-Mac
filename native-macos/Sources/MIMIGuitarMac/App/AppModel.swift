@@ -97,10 +97,10 @@ final class AppModel: ObservableObject {
     @Published private(set) var items: [CatalogItem] = []
     @Published private(set) var totalMatches = 0
     @Published private(set) var homeFeatured: [CatalogItem] = []
-    @Published private(set) var homeCurated: [CatalogItem] = []
     @Published private(set) var homeMasterpieces: [CatalogItem] = []
     @Published private(set) var relatedItems: [CatalogItem] = []
     @Published private(set) var homeRankings: [CatalogItem] = []
+    @Published private(set) var homeArticles: [CatalogArticle] = []
     @Published private(set) var isLoading = false
     @Published private(set) var isLoadingHome = false
     @Published private(set) var isImporting = false
@@ -1077,14 +1077,17 @@ final class AppModel: ObservableObject {
                 async let popularPage = catalogStore.search(CatalogQuery(sort: .popular, limit: 12, offset: 0))
                 async let masterpiecePage = catalogStore.search(CatalogQuery(ids: self.masterpieceIDs, sort: .providedOrder, limit: 30, offset: 0))
                 async let rankingRows = catalogStore.rankings(period: Self.catalogRankingPeriod(for: period))
+                // Articles are optional on Home: an old catalog without them must not fail the page.
+                async let articlePage = try? catalogStore.searchArticles(CatalogArticleQuery(sort: .newest, limit: 12))
                 let (popular, masterpieces, rankings) = try await (popularPage, masterpiecePage, rankingRows)
+                let latestArticles = await articlePage?.articles ?? []
                 guard generation == self.homeGeneration else { return }
                 let map = Dictionary(uniqueKeysWithValues: masterpieces.items.map { ($0.id, $0) })
                 // Publish everything in one synchronous block so SwiftUI coalesces it into one update.
                 self.homeFeatured = Array(popular.items.prefix(4))
-                self.homeCurated = Array(popular.items.dropFirst(4).prefix(4))
                 self.homeMasterpieces = self.masterpieceIDs.compactMap { map[$0] }
                 if self.rankingPeriod == period { self.homeRankings = rankings }
+                self.homeArticles = Array(latestArticles.filter { !$0.title.hasPrefix("测试文章") && !$0.title.hasPrefix("M7 验收文章") }.prefix(3))
                 self.isLoadingHome = false
                 self.homeDataIsLoaded = true
             } catch {
@@ -1097,10 +1100,10 @@ final class AppModel: ObservableObject {
     }
 
     /// Picks the Home hero once per app run; revisiting Home keeps the same hero.
-    func pickInitialHeroIfNeeded(count: Int) {
-        guard !didPickInitialHero, count > 0 else { return }
+    func pickInitialHeroIfNeeded() {
+        guard !didPickInitialHero else { return }
         didPickInitialHero = true
-        heroIndex = Int.random(in: 0..<count)
+        heroIndex = Int.random(in: 0..<masterpieceIDs.count)
     }
 
     private static func catalogRankingPeriod(for period: RankingPeriod) -> CatalogRankingPeriod {

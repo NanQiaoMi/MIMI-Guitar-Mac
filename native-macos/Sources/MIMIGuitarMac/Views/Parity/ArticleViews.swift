@@ -167,6 +167,12 @@ struct ArticleListView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 16)
             }
+
+            if !isSearchResults {
+                ScoreFinderSection()
+                    .padding(.top, 40)
+                    .id(ScoreFinderSection.anchor)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .top)
         .onAppear {
