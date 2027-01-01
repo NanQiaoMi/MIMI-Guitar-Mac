@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that two score-snapshot runs drew exactly the same pixels.
+"""Check that two score-snapshot runs drew exactly the same pixels and cursor.
 
 Usage: compare_score_snapshots.py <before output folder> <after output folder>
 
@@ -32,6 +32,9 @@ def main() -> int:
         a, b = before.get(name), after.get(name)
         if a is None or b is None:
             print(f"缺失  {name}")
+        elif a.get("cursor") != b.get("cursor"):
+            failed = True
+            print(f"不同  {name}：光标样式由「{a.get('cursor')}」变为「{b.get('cursor')}」")
         elif a["sha256"] == b["sha256"]:
             print(f"一致  {name}（{a['width']}×{a['height']}）")
         else:
