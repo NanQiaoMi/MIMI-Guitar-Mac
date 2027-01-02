@@ -5,9 +5,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NATIVE_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 ROUNDS=3
-SCENARIOS="launch search-typing route-cycle"
+SCENARIOS="launch search-typing route-cycle home-revisit"
 OUT_DIR=""
 CONTENT_DIR=""
+BUILD_DIR=""
 ARCH="$(uname -m)"
 RUN_TIMEOUT=150
 PERF_BUNDLE_ID="com.mimi.guitar.mac.perf"
@@ -22,7 +23,10 @@ summary.json plus one JSON file per run.
 
 Options:
   --rounds <n>         Rounds per scenario (default: 3).
-  --scenarios "<list>" Space-separated: launch search-typing route-cycle (default: all).
+  --scenarios "<list>" Space-separated: launch search-typing route-cycle home-revisit (default: all).
+                       score-snapshot records the exact pixels of fixed scores; compare two runs
+                       with compare_score_snapshots.py.
+  --build <dir>        Reuse a folder made by verify_macos_compile.sh --output instead of compiling.
   --content <dir>      Content root with a real catalog.sqlite (default: generate a synthetic
                        16,233-score catalog in the output folder).
   --out <dir>          Output folder (default: a new folder under $TMPDIR).
@@ -42,6 +46,7 @@ while (($# > 0)); do
     --content) CONTENT_DIR="$2"; shift ;;
     --out) OUT_DIR="$2"; shift ;;
     --arch) ARCH="$2"; shift ;;
+    --build) BUILD_DIR="$(cd "$2" && pwd)"; shift ;;
     --help|-h) usage; exit 0 ;;
     *) printf 'Unknown option: %s\n' "$1" >&2; usage >&2; exit 2 ;;
   esac
@@ -70,18 +75,32 @@ else
 fi
 printf 'Catalog: %s (%s)\n' "$CONTENT_DIR/catalog.sqlite" "$CATALOG_KIND"
 
+# Fixed scores for score-snapshot: two Guitar Pro files, one ibe and one chord text.
+mkdir -p "$OUT_DIR/scores"
+cp "$NATIVE_ROOT/../tests/fixtures/"{canon.gp5,chords.gp5,qingtian.ibe} "$SCRIPT_DIR/scores/chord-text.xhe" "$OUT_DIR/scores/"
+
 # 2. Build with product flags (MIMICore -O, MIMIGuitarMac -Osize)
-bash "$NATIVE_ROOT/tools/verify_macos_compile.sh" --arch "$ARCH" --output "$OUT_DIR/build" >"$OUT_DIR/build.log" 2>&1 \
-  || { tail -20 "$OUT_DIR/build.log" >&2; printf 'Build failed; see %s\n' "$OUT_DIR/build.log" >&2; exit 1; }
+if [[ -z "$BUILD_DIR" ]]; then
+  BUILD_DIR="$OUT_DIR/build"
+  bash "$NATIVE_ROOT/tools/verify_macos_compile.sh" --arch "$ARCH" --output "$BUILD_DIR" >"$OUT_DIR/build.log" 2>&1 \
+    || { tail -20 "$OUT_DIR/build.log" >&2; printf 'Build failed; see %s\n' "$OUT_DIR/build.log" >&2; exit 1; }
+fi
 
 # 3. Minimal test bundle (separate bundle id, so real preferences are never touched)
 APP="$OUT_DIR/MIMI Perf.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$OUT_DIR/build/$ARCH/MIMIGuitarMac" "$APP/Contents/MacOS/MIMIGuitarMac"
+cp "$BUILD_DIR/$ARCH/MIMIGuitarMac" "$APP/Contents/MacOS/MIMIGuitarMac"
 for resource in Design Player Studio; do
   ditto "$NATIVE_ROOT/Resources/$resource" "$APP/Contents/Resources/$resource"
 done
+# Same player files as build_macos_app.sh; without all of them the app refuses to open any score.
+PUBLIC_DIR="$NATIVE_ROOT/../public"
+PLAYER_STAGE="$APP/Contents/Resources/Player"
+mkdir -p "$PLAYER_STAGE/_astro"
+ditto "$PUBLIC_DIR/font" "$PLAYER_STAGE/font"
+cp "$PUBLIC_DIR/alphaTab.js" "$NATIVE_ROOT/../src/lib/vendor/ar.es.js" "$PLAYER_STAGE/"
+cp "$PUBLIC_DIR/_astro/"alphaTab.{core,worker,worklet}.mjs "$PLAYER_STAGE/_astro/"
 cat >"$APP/Contents/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -121,6 +140,7 @@ launch_once() {
     --env "MIMI_PERF_OUTPUT=$result" \
     --env "MIMI_PERF_SCENARIO=$scenario" \
     --env "MIMI_DISABLE_LAUNCH_ANIMATION=1" \
+    --env "MIMI_PERF_SCORES=$OUT_DIR/scores" \
     "$APP" &
   opener=$!
   waited=0
