@@ -33,7 +33,7 @@ html[data-page-hidden] *::after {
 }
 
 .site-navigation-link {
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   padding-inline: 0.25rem;
   margin-inline: -0.25rem;
   transition-property: background-color, border-color, color;
@@ -43,9 +43,9 @@ html[data-page-hidden] *::after {
 
 .site-navigation-link:active,
 a[data-navigation-pressed] {
-  background-color: #ede5d8;
-  color: #2c2825;
-  border-radius: 999px;
+  background-color: var(--color-rule);
+  color: var(--color-ink);
+  border-radius: var(--radius-control);
 }
 
 footer a { display: inline-flex; align-items: center; min-height: 44px; }

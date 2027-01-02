@@ -43,7 +43,7 @@
       </div>
       <div>
         <h3 class="font-display text-subheading text-ink font-semibold">曲谱难度 × 谱型分布矩阵</h3>
-        <p class="text-caption text-mid-gray">20 个专业细分维度，精准匹配您的演奏水平</p>
+        <p class="text-body text-mid-gray">20 个专业细分维度，精准匹配您的演奏水平</p>
       </div>
     </div>
 
@@ -74,7 +74,7 @@
   <div class="mt-4 overflow-x-auto">
     <table class="w-full min-w-[580px] border-collapse text-left">
       <thead>
-        <tr class="text-caption font-semibold tracking-wider text-mid-gray uppercase border-b hairline">
+        <tr class="text-body font-semibold tracking-wider text-mid-gray uppercase border-b hairline">
           <th class="py-3 px-4 w-44">难度阶梯 / 等级</th>
           {#each forms as f}
             <th class="py-3 px-4 text-center font-medium">
@@ -98,7 +98,7 @@
                     ></span>
                   {/each}
                 </div>
-                <span class="text-body-sm font-medium text-ink">{d.label}</span>
+                <span class="text-lead font-medium text-ink">{d.label}</span>
               </div>
             </td>
 
@@ -114,11 +114,11 @@
               >
                 <a
                   href={`/${listPath}?difficulty=${d.value}&sheetForm=${f.value}`}
-                  class="group/btn relative inline-flex items-center justify-center min-w-[5.5rem] rounded-pill border hairline bg-paper py-1.5 px-3 text-body-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-signal/40 hover:bg-paper hover:shadow-xs active:scale-95"
+                  class="group/btn relative inline-flex items-center justify-center min-w-[5.5rem] rounded-pill border hairline bg-paper py-1.5 px-3 text-lead transition-all duration-200 hover:-translate-y-0.5 hover:border-signal/40 hover:bg-paper hover:shadow-xs active:scale-95"
                   title={`${d.label} · ${f.label}：共 ${count} 首曲谱`}
                 >
                   <span class="tabular-nums font-semibold text-ink transition-colors group-hover/btn:text-signal">{count}</span>
-                  <span class="ml-1 text-caption text-mid-gray">首</span>
+                  <span class="ml-1 text-body text-mid-gray">首</span>
 
                   <!-- Micro Hover Pulse Indicator -->
                   {#if count > 0}
@@ -134,7 +134,7 @@
   </div>
 
   <!-- Bottom Matrix Legend & Stats Summary -->
-  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t hairline pt-3 text-caption text-mid-gray">
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t hairline pt-3 text-body text-mid-gray">
     <div class="flex items-center gap-4">
       <span class="flex items-center gap-1.5">
         <span class="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]"></span>

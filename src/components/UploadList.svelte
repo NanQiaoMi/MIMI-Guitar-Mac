@@ -27,11 +27,11 @@
       {/if}
       <div class="min-w-0 flex-1">
         <p class="truncate font-medium">{u.title} <span class="text-ash font-normal">- {u.artist}</span></p>
-        <p class="mt-1 truncate text-caption text-ash">
+        <p class="mt-1 truncate text-body text-ash">
           {u.fileName} · {statusText(u.status)} · {new Date(u.createdAt).toLocaleDateString()}
         </p>
         {#if u.status === 'approved' && u.tabId}
-          <a href={'/tabs/' + u.tabId} class="mt-1 inline-block text-caption text-signal hover:opacity-70">查看曲谱 →</a>
+          <a href={'/tabs/' + u.tabId} class="mt-1 inline-block text-body text-signal hover:opacity-70">查看曲谱 →</a>
         {/if}
       </div>
       {#if u.status === 'pending'}

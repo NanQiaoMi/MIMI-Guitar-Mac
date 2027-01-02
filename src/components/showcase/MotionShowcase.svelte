@@ -153,7 +153,7 @@
         <span>📖</span>
         <span>纸质书卷与墨韵动效实验室</span>
       </h2>
-      <p class="mt-1 text-body-sm text-mid-gray">
+      <p class="mt-1 text-lead text-mid-gray">
         以“把每一份乐谱，都当作一页书来对待”为核心灵魂，纯净、温润的手作纸质与声学共鸣微交互。
       </p>
     </div>
@@ -162,13 +162,13 @@
     <div class="flex items-center gap-1 rounded-pill border hairline bg-surface-alt p-1 self-start sm:self-auto">
       <button
         onclick={() => (activeView = 'preview')}
-        class="rounded-pill px-3 py-1 text-caption font-medium transition cursor-pointer {activeView === 'preview' ? 'bg-paper text-ink shadow-xs' : 'text-mid-gray hover:text-ink'}"
+        class="rounded-pill px-3 py-1 text-body font-medium transition cursor-pointer {activeView === 'preview' ? 'bg-paper text-ink shadow-xs' : 'text-mid-gray hover:text-ink'}"
       >
         交互演示
       </button>
       <button
         onclick={() => (activeView = 'code')}
-        class="rounded-pill px-3 py-1 text-caption font-medium transition cursor-pointer {activeView === 'code' ? 'bg-paper text-ink shadow-xs' : 'text-mid-gray hover:text-ink'}"
+        class="rounded-pill px-3 py-1 text-body font-medium transition cursor-pointer {activeView === 'code' ? 'bg-paper text-ink shadow-xs' : 'text-mid-gray hover:text-ink'}"
       >
         代码范式
       </button>
@@ -179,25 +179,25 @@
   <div class="flex flex-wrap gap-2">
     <button
       onclick={() => (activeSection = 'intro')}
-      class="rounded-pill border px-4 py-1.5 text-caption font-medium transition cursor-pointer {activeSection === 'intro' ? 'border-ink bg-ink text-white shadow-xs' : 'border-hairline bg-surface-alt text-mid-gray hover:border-mid-gray hover:text-ink'}"
+      class="rounded-pill border px-4 py-1.5 text-body font-medium transition cursor-pointer {activeSection === 'intro' ? 'border-ink bg-ink text-white shadow-xs' : 'border-hairline bg-surface-alt text-mid-gray hover:border-mid-gray hover:text-ink'}"
     >
       📖 1. 纸质书卷开卷大片
     </button>
     <button
       onclick={() => (activeSection = 'paper-acoustics')}
-      class="rounded-pill border px-4 py-1.5 text-caption font-medium transition cursor-pointer {activeSection === 'paper-acoustics' ? 'border-ink bg-ink text-white shadow-xs' : 'border-hairline bg-surface-alt text-mid-gray hover:border-mid-gray hover:text-ink'}"
+      class="rounded-pill border px-4 py-1.5 text-body font-medium transition cursor-pointer {activeSection === 'paper-acoustics' ? 'border-ink bg-ink text-white shadow-xs' : 'border-hairline bg-surface-alt text-mid-gray hover:border-mid-gray hover:text-ink'}"
     >
       📜 2. 谱面声学纸质水印
     </button>
     <button
       onclick={() => (activeSection = 'fretboard')}
-      class="rounded-pill border px-4 py-1.5 text-caption font-medium transition cursor-pointer {activeSection === 'fretboard' ? 'border-ink bg-ink text-white shadow-xs' : 'border-hairline bg-surface-alt text-mid-gray hover:border-mid-gray hover:text-ink'}"
+      class="rounded-pill border px-4 py-1.5 text-body font-medium transition cursor-pointer {activeSection === 'fretboard' ? 'border-ink bg-ink text-white shadow-xs' : 'border-hairline bg-surface-alt text-mid-gray hover:border-mid-gray hover:text-ink'}"
     >
       🎸 3. 极简原声指板
     </button>
     <button
       onclick={() => (activeSection = 'particles')}
-      class="rounded-pill border px-4 py-1.5 text-caption font-medium transition cursor-pointer {activeSection === 'particles' ? 'border-ink bg-ink text-white shadow-xs' : 'border-hairline bg-surface-alt text-mid-gray hover:border-mid-gray hover:text-ink'}"
+      class="rounded-pill border px-4 py-1.5 text-body font-medium transition cursor-pointer {activeSection === 'particles' ? 'border-ink bg-ink text-white shadow-xs' : 'border-hairline bg-surface-alt text-mid-gray hover:border-mid-gray hover:text-ink'}"
     >
       ✨ 4. 浮动乐理微粒场
     </button>
@@ -211,11 +211,11 @@
           <div class="flex items-start justify-between">
             <div>
               <h3 class="font-display text-subheading font-medium text-ink">温润棉纸书卷·墨韵开卷大片 (Living Paper Folio)</h3>
-              <p class="text-body-sm text-mid-gray mt-1">
+              <p class="text-lead text-mid-gray mt-1">
                 以真实手工纸张纹理为幕，双页典籍徐徐翻开，墨线浸润成谱，伴随原声尼龙弦共鸣和弦轻柔启幕。
               </p>
             </div>
-            <span class="rounded-pill border hairline bg-surface-alt px-3 py-1 text-caption font-mono text-mid-gray">
+            <span class="rounded-pill border hairline bg-surface-alt px-3 py-1 text-body font-mono text-mid-gray">
               WEB AUDIO + SVELTE 5
             </span>
           </div>
@@ -227,21 +227,21 @@
             </div>
             <div class="max-w-md space-y-1">
               <h4 class="font-display text-body font-medium text-ink">亲身体验纸质书卷开卷仪式</h4>
-              <p class="text-caption text-mid-gray">
+              <p class="text-body text-mid-gray">
                 点击下方按钮即可立即唤起全屏开卷大片。支持按下 ESC 键或右上角胶囊快速跳过。
               </p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3">
               <button
                 onclick={triggerMasterpieceIntro}
-                class="btn btn-primary !py-2.5 !px-6 text-body-sm shadow-sm hover:shadow-md cursor-pointer flex items-center gap-2"
+                class="btn btn-primary !py-2.5 !px-6 text-lead shadow-sm hover:shadow-md cursor-pointer flex items-center gap-2"
               >
                 <span>立即启动开卷大片</span>
                 <span class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-mono">⌘K</span>
               </button>
               <button
                 onclick={resetIntroSession}
-                class="btn btn-secondary !py-2.5 !px-4 text-body-sm cursor-pointer"
+                class="btn btn-secondary !py-2.5 !px-4 text-lead cursor-pointer"
               >
                 重置首访记忆
               </button>
@@ -261,7 +261,7 @@
         <div class="rounded-card border hairline bg-paper p-6 sm:p-10 space-y-6">
           <div>
             <h3 class="font-display text-subheading font-medium text-ink">谱面声学纸质水印 (Tactile Paper Watermarks)</h3>
-            <p class="text-body-sm text-mid-gray mt-1">
+            <p class="text-lead text-mid-gray mt-1">
               在乐谱演奏时，背景如棉纸浸水般浮现出若隐若现的五线谱声波与浮雕音符水印，克制而富有呼吸感。
             </p>
           </div>
@@ -289,7 +289,7 @@
 
             <div class="text-center pointer-events-none">
               <span class="font-serif text-3xl text-mid-gray/40 block mb-2">𝄞</span>
-              <p class="text-caption font-medium text-mid-gray">在区域内任意点击，体验棉纸声学水波纹与水印浮雕浮现</p>
+              <p class="text-body font-medium text-mid-gray">在区域内任意点击，体验棉纸声学水波纹与水印浮雕浮现</p>
             </div>
           </div>
         </div>
@@ -307,15 +307,15 @@
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3 class="font-display text-subheading font-medium text-ink">极简原声吉他虚拟指板</h3>
-              <p class="text-body-sm text-mid-gray mt-1">
+              <p class="text-lead text-mid-gray mt-1">
                 高精细 15 品现代指板，真实弦径与双泛音点，实时点亮极简 LED 脉冲光环。
               </p>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick={() => playChord('C')} class="btn btn-secondary !py-1 !px-3 text-caption cursor-pointer">C 和弦</button>
-              <button onclick={() => playChord('G')} class="btn btn-secondary !py-1 !px-3 text-caption cursor-pointer">G 和弦</button>
-              <button onclick={() => playChord('Am')} class="btn btn-secondary !py-1 !px-3 text-caption cursor-pointer">Am 和弦</button>
-              <button onclick={() => playChord('Em')} class="btn btn-secondary !py-1 !px-3 text-caption cursor-pointer">Em 和弦</button>
+              <button onclick={() => playChord('C')} class="btn btn-secondary !py-1 !px-3 text-body cursor-pointer">C 和弦</button>
+              <button onclick={() => playChord('G')} class="btn btn-secondary !py-1 !px-3 text-body cursor-pointer">G 和弦</button>
+              <button onclick={() => playChord('Am')} class="btn btn-secondary !py-1 !px-3 text-body cursor-pointer">Am 和弦</button>
+              <button onclick={() => playChord('Em')} class="btn btn-secondary !py-1 !px-3 text-body cursor-pointer">Em 和弦</button>
             </div>
           </div>
 
@@ -336,14 +336,14 @@
         <div class="rounded-card border hairline bg-paper p-6 sm:p-10 space-y-6">
           <div>
             <h3 class="font-display text-subheading font-medium text-ink">浮动乐理微粒场 (Canvas 2D)</h3>
-            <p class="text-body-sm text-mid-gray mt-1">
+            <p class="text-lead text-mid-gray mt-1">
               极轻量级 60FPS 音符环境微粒，正弦漂浮并响应鼠标排斥流体动量。
             </p>
           </div>
 
           <div class="relative h-64 rounded-inner border hairline bg-canvas overflow-hidden">
             <MusicNoteParticles count={28} color="#737373" minOpacity={0.25} maxOpacity={0.25} />
-            <div class="absolute inset-0 flex items-center justify-center text-caption text-mid-gray pointer-events-none">
+            <div class="absolute inset-0 flex items-center justify-center text-body text-mid-gray pointer-events-none">
               在区域内移动鼠标观察微粒流体排斥
             </div>
           </div>

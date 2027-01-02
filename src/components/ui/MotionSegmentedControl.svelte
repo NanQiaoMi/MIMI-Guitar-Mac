@@ -120,11 +120,8 @@
     grid-template-columns: repeat(var(--motion-option-count), minmax(0, 1fr));
     gap: 2px;
     max-width: 100%;
+    flex-shrink: 0;
     padding: 3px;
-    border: 1px solid #ded3bd;
-    border-radius: 999px;
-    background: #f4eddf;
-    box-shadow: inset 0 1px 2px rgb(74 55 30 / 7%);
     isolation: isolate;
   }
 
@@ -143,10 +140,9 @@
   .motion-segmented-control__indicator {
     grid-row: 1;
     grid-column: 1;
-    border: 1px solid rgb(170 135 78 / 28%);
-    border-radius: 999px;
-    background: linear-gradient(180deg, #fffdf8 0%, #f7f0e2 100%);
-    box-shadow: 0 1px 3px rgb(74 55 30 / 12%), inset 0 1px 0 rgb(255 255 255 / 92%);
+    align-self: end;
+    height: 2px;
+    background: var(--color-ink);
     transform: translateX(var(--motion-selected-offset, 0%));
     transition: transform var(--motion-duration-control, 200ms) var(--motion-ease-settle, cubic-bezier(0.22, 1, 0.36, 1));
   }
@@ -165,9 +161,9 @@
     justify-content: center;
     padding: 0.5rem clamp(0.45rem, 2vw, 0.9rem);
     border: 0;
-    border-radius: 999px;
+    border-radius: calc(var(--radius-control) - 2px);
     background: transparent;
-    color: #6f5b3f;
+    color: var(--color-muted);
     font: inherit;
     font-size: 0.875rem;
     line-height: 1.2;
@@ -178,22 +174,22 @@
   }
 
   .motion-segmented-control__option.is-selected {
-    color: #382d1e;
+    color: var(--color-ink);
     font-weight: 600;
   }
 
   .motion-segmented-control__option:hover:not(:disabled) {
-    color: #3e2f1d;
+    color: var(--color-ink);
   }
 
   .motion-segmented-control__option:focus-visible {
     z-index: 2;
-    outline: 2px solid #3988ad;
+    outline: 2px solid var(--color-ink);
     outline-offset: -2px;
   }
 
   .motion-segmented-control__option:disabled {
-    color: #a79b89;
+    color: var(--color-plain);
     cursor: not-allowed;
   }
 

@@ -15,7 +15,7 @@
     if (p && p.startsWith('/')) returnUrl = p;
   });
 
-  const inputCls = 'hairline w-full rounded-btn bg-paper px-4 py-2.5 text-body-sm outline-none focus:border-signal';
+  const inputCls = 'hairline w-full rounded-btn bg-paper px-4 py-2.5 text-lead outline-none focus:border-signal';
 
   async function submit(e: Event) {
     e.preventDefault();
@@ -51,26 +51,26 @@
 
 <form onsubmit={submit} class="space-y-4">
   {#if error}
-    <p class="text-body-sm text-danger" role="alert">{error}</p>
+    <p class="text-lead text-danger" role="alert">{error}</p>
   {/if}
   {#if mode === 'register'}
     <label class="block">
-      <span class="text-caption text-ash">昵称（可选）</span>
+      <span class="text-body text-ash">昵称（可选）</span>
       <input bind:value={nickname} type="text" autocomplete="nickname" placeholder="昵称（可选）" class={'mt-1 ' + inputCls} />
     </label>
   {/if}
   <label class="block">
-    <span class="text-caption text-ash">手机号或邮箱</span>
+    <span class="text-body text-ash">手机号或邮箱</span>
     <input bind:value={account} type="text" autocomplete="username" placeholder="手机号或邮箱" class={'mt-1 ' + inputCls} />
   </label>
   <label class="block">
-    <span class="text-caption text-ash">密码</span>
+    <span class="text-body text-ash">密码</span>
     <input bind:value={password} type="password" autocomplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="密码（至少 6 位）" class={'mt-1 ' + inputCls} />
   </label>
   <button type="submit" disabled={loading} class="btn btn-signal w-full py-2.5">
     {loading ? '提交中…' : mode === 'login' ? '登录' : '注册'}
   </button>
-  <p class="text-center text-caption text-ash">
+  <p class="text-center text-body text-ash">
     {#if mode === 'login'}
       <a href="/register" class="text-signal hover:opacity-70">还没有账号？去注册</a>
       <span class="mx-2">·</span>

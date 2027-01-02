@@ -58,6 +58,13 @@ MIMI-Guitar-Mac/
 - 全量类型与模板检查（TS + Astro + Svelte）：`npm run typecheck`
 - 生产构建：`npm run build`
 - 检查静态曲谱资源完整性：`npm run resources:check`
+- 网页的颜色、字号和圆角写在 `src/styles/tokens.css`，数值以 `design/tokens.json` 为准，`npm test` 会核对。
+- 谱面逐像素比对（改动网页界面前后各跑一次，证明乐谱和导出结果没有变化；用后台 Chrome，不需要数据库，约 30 秒）：
+  ```sh
+  npm run build && node tools/score-snapshots.mjs capture dist <dir>
+  node tools/score-snapshots.mjs compare <before> <after>
+  ```
+  乐谱内部使用的旧颜色和字体固定在 `src/styles/score-frozen.css`。
 
 ### macOS 原生端（仓库根目录执行，依赖 Xcode Command Line Tools / macOS SDK）
 - 纯代码双架构编译校验（不依赖离线 `catalog.sqlite` / `public/storage/`）：

@@ -47,26 +47,26 @@
 
 <form onsubmit={submit} class="space-y-5">
   {#if error}
-    <p class="text-body-sm text-danger">{error}</p>
+    <p class="text-lead text-danger">{error}</p>
   {/if}
   {#if info}
-    <p class="text-body-sm text-cerulean">{info}</p>
+    <p class="text-lead text-cerulean">{info}</p>
   {/if}
   <div>
-    <label class="text-caption text-ash">选择 Guitar Pro 文件（.gp3 / .gp4 / .gp5 / .gpx / .gp）</label>
-    <input type="file" accept=".gp3,.gp4,.gp5,.gpx,.gp" onchange={onFile} class="mt-2 block w-full text-body-sm" />
+    <label class="text-body text-ash">选择 Guitar Pro 文件（.gp3 / .gp4 / .gp5 / .gpx / .gp）</label>
+    <input type="file" accept=".gp3,.gp4,.gp5,.gpx,.gp" onchange={onFile} class="mt-2 block w-full text-lead" />
   </div>
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <div>
-      <label class="text-caption text-ash">分类</label>
-      <select bind:value={category} class="hairline mt-1 w-full rounded-btn bg-paper px-3 py-2 text-body-sm outline-none focus:border-signal">
+      <label class="text-body text-ash">分类</label>
+      <select bind:value={category} class="hairline mt-1 w-full rounded-btn bg-paper px-3 py-2 text-lead outline-none focus:border-signal">
         <option value="guitar">吉他</option>
         <option value="ukulele">尤克里里</option>
       </select>
     </div>
     <div>
-      <label class="text-caption text-ash">标题（可选，默认取曲谱内标题）</label>
-      <input bind:value={title} type="text" placeholder="曲名" class="hairline mt-1 w-full rounded-btn bg-paper px-3 py-2 text-body-sm outline-none focus:border-signal" />
+      <label class="text-body text-ash">标题（可选，默认取曲谱内标题）</label>
+      <input bind:value={title} type="text" placeholder="曲名" class="hairline mt-1 w-full rounded-btn bg-paper px-3 py-2 text-lead outline-none focus:border-signal" />
     </div>
   </div>
   <button type="submit" disabled={uploading} class="btn btn-signal w-full py-2.5">

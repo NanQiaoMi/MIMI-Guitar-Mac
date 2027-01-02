@@ -80,7 +80,7 @@
           <li class="card flex items-center gap-4 p-4">
             <a href={scoreHref(score)} class="min-w-0 flex-1 transition hover:opacity-75">
               <p class="truncate font-medium">{score.title} <span class="text-ash font-normal">{score.artist ? `- ${score.artist}` : ''}</span></p>
-              <p class="mt-1 text-caption text-ash">{score.source === 'catalog' ? `${score.category === 'ukulele' ? '尤克里里' : '曲库'} · 本设备引用` : '个人谱 · 本设备'}</p>
+              <p class="mt-1 text-body text-ash">{score.source === 'catalog' ? `${score.category === 'ukulele' ? '尤克里里' : '曲库'} · 本设备引用` : '个人谱 · 本设备'}</p>
             </a>
             <button type="button" disabled={Boolean(busyId)} onclick={() => removeLocal(score.id)} class="btn shrink-0 disabled:opacity-50">取消收藏</button>
           </li>
@@ -99,7 +99,7 @@
             <li class="card flex items-center gap-4 p-4">
               <a href={`/${tab.category === 'ukulele' ? 'ukulele' : 'tabs'}/${encodeURIComponent(tab.id)}`} class="min-w-0 flex-1 transition hover:opacity-75">
                 <p class="truncate font-medium">{tab.title} <span class="text-ash font-normal">{tab.artist ? `- ${tab.artist}` : ''}</span></p>
-                <p class="mt-1 text-caption text-ash">{tab.key ?? '-'} 调 · {tab.heat ?? 0} 热度</p>
+                <p class="mt-1 text-body text-ash">{tab.key ?? '-'} 调 · {tab.heat ?? 0} 热度</p>
               </a>
               <button type="button" disabled={Boolean(busyId)} onclick={() => removeLegacy(tab.id)} class="btn shrink-0 disabled:opacity-50">取消旧版收藏</button>
             </li>
