@@ -135,8 +135,8 @@ const source = type === 'all' ? allRes.source : type === 'article' ? articleSour
 
 <Base title={searchValue ? `搜索「${searchValue}」 - MIMI Guitar` : type === 'all' ? '全部曲谱 - MIMI Guitar' : '搜索 - MIMI Guitar'}>
   <section class="card p-6 sm:p-8">
-    <h1 class="font-display text-heading">{searchValue ? `搜索「${searchValue}」` : type === 'all' ? '全部曲谱' : '搜索曲谱'}</h1>
-    <p class="mt-2 text-body-sm text-ash">{searchValue || type === 'all' ? `共找到 ${totalFound} 个结果` : '输入曲名或艺人开始搜索'}</p>
+    <h1 class="font-display text-title">{searchValue ? `搜索「${searchValue}」` : type === 'all' ? '全部曲谱' : '搜索曲谱'}</h1>
+    <p class="mt-2 text-lead text-ash">{searchValue || type === 'all' ? `共找到 ${totalFound} 个结果` : '输入曲名或艺人开始搜索'}</p>
     {source === 'demo' && <p class="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900">当前显示演示数据，在线曲库暂不可用；结果数量不代表完整曲库。</p>}
     {source === 'unavailable' && <p class="mt-2 rounded-lg bg-red-100 px-3 py-2 text-sm text-red-800">曲库当前不可用，无法提供搜索结果，请稍后重试。</p>}
 
@@ -152,21 +152,21 @@ const source = type === 'all' ? allRes.source : type === 'article' ? articleSour
         value={searchValue}
         type="search"
         placeholder="输入曲名或艺人，如：晴天 / 周杰伦"
-        class="hairline rounded-btn bg-paper px-4 py-2 text-body-sm outline-none focus:border-signal"
+        class="hairline rounded-btn bg-paper px-4 py-2 text-lead outline-none focus:border-signal"
       />
       {type !== 'article' && (
         <>
-          <select name="field" class="hairline rounded-btn bg-paper px-3 py-2 text-body-sm outline-none focus:border-signal">
+          <select name="field" class="hairline rounded-btn bg-paper px-3 py-2 text-lead outline-none focus:border-signal">
             <option value="all" selected={field === 'all'}>全部</option>
             <option value="title" selected={field === 'title'}>按歌曲名称</option>
             <option value="artist" selected={field === 'artist'}>按艺术家</option>
           </select>
-          <select name="difficulty" class="hairline rounded-btn bg-paper px-3 py-2 text-body-sm outline-none focus:border-signal">
+          <select name="difficulty" class="hairline rounded-btn bg-paper px-3 py-2 text-lead outline-none focus:border-signal">
             {DIFFICULTY_OPTIONS.map((d) => (
               <option value={String(d.value)} selected={difficulty === d.value}>{d.label}</option>
             ))}
           </select>
-          <select name="sheetForm" class="hairline rounded-btn bg-paper px-3 py-2 text-body-sm outline-none focus:border-signal">
+          <select name="sheetForm" class="hairline rounded-btn bg-paper px-3 py-2 text-lead outline-none focus:border-signal">
             {FORM_OPTIONS.map((f) => (
               <option value={String(f.value)} selected={sheetForm === f.value}>{f.label}</option>
             ))}
@@ -175,8 +175,8 @@ const source = type === 'all' ? allRes.source : type === 'article' ? articleSour
       )}
       <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-3">
         <button type="submit" class="btn btn-signal">搜索</button>
-        <a href={buildClearFiltersHref(Astro.url.toString(), type)} class="text-caption text-ash hover:opacity-70">清除筛选</a>
-        <span class="ml-auto flex items-center gap-2 text-caption text-ash">
+        <a href={buildClearFiltersHref(Astro.url.toString(), type)} class="text-body text-ash hover:opacity-70">清除筛选</a>
+        <span class="ml-auto flex items-center gap-2 text-body text-ash">
           排序：
           <a href={filterHref({ sort: 1 })} class={"chip " + (sort === 1 ? 'chip-active' : '')}>最热</a>
           <a href={filterHref({ sort: 0 })} class={"chip " + (sort === 0 ? 'chip-active' : '')}>最新</a>
@@ -189,16 +189,16 @@ const source = type === 'all' ? allRes.source : type === 'article' ? articleSour
   {(searchValue || type === 'all') && (
     <>
       <div class="mt-6 flex gap-2 border-b hairline pb-0">
-        <a href={tabHref('all')} class={"px-4 py-2 text-body-sm " + (type === 'all' ? 'border-b-2 border-signal font-medium text-signal' : 'text-charcoal hover:opacity-70')}>
+        <a href={tabHref('all')} class={"px-4 py-2 text-lead " + (type === 'all' ? 'border-b-2 border-signal font-medium text-signal' : 'text-charcoal hover:opacity-70')}>
           全部 {type === 'all' || searchValue ? <span class="text-ash">{allCategoryCount}</span> : null}
         </a>
-        <a href={tabHref('guitar')} class={"px-4 py-2 text-body-sm " + (type === 'guitar' ? 'border-b-2 border-signal font-medium text-signal' : 'text-charcoal hover:opacity-70')}>
+        <a href={tabHref('guitar')} class={"px-4 py-2 text-lead " + (type === 'guitar' ? 'border-b-2 border-signal font-medium text-signal' : 'text-charcoal hover:opacity-70')}>
           吉他 {searchValue ? <span class="text-ash">{guitarRes.total}</span> : null}
         </a>
-        <a href={tabHref('ukulele')} class={"px-4 py-2 text-body-sm " + (type === 'ukulele' ? 'border-b-2 border-signal font-medium text-signal' : 'text-charcoal hover:opacity-70')}>
+        <a href={tabHref('ukulele')} class={"px-4 py-2 text-lead " + (type === 'ukulele' ? 'border-b-2 border-signal font-medium text-signal' : 'text-charcoal hover:opacity-70')}>
           尤克里里 {searchValue ? <span class="text-ash">{ukuRes.total}</span> : null}
         </a>
-        <a href={tabHref('article')} class={"px-4 py-2 text-body-sm " + (type === 'article' ? 'border-b-2 border-signal font-medium text-signal' : 'text-charcoal hover:opacity-70')}>
+        <a href={tabHref('article')} class={"px-4 py-2 text-lead " + (type === 'article' ? 'border-b-2 border-signal font-medium text-signal' : 'text-charcoal hover:opacity-70')}>
           文章 {searchValue ? <span class="text-ash">{articleTotal}</span> : null}
         </a>
       </div>
@@ -217,7 +217,7 @@ const source = type === 'all' ? allRes.source : type === 'article' ? articleSour
                   <span class="chip flex-shrink-0">{formLabel(tab.sheetForm)}</span>
                   <a href={'/' + (tab.category === 'ukulele' ? 'ukulele' : 'tabs') + '/' + tab.id} class="min-w-0 flex-1 transition hover:opacity-75">
                     <p class="truncate font-medium">{tab.title}</p>
-                    <p class="mt-1 truncate text-caption text-ash">
+                    <p class="mt-1 truncate text-body text-ash">
                       {tab.artist ?? '未知艺人'} · {difficultyLabel(tab.difficulty) || '难度未知'} · {heatText(tab.heat)} 热度
                     </p>
                   </a>
@@ -247,9 +247,9 @@ const source = type === 'all' ? allRes.source : type === 'article' ? articleSour
                 {articles.map((a: any) => (
                   <li>
                     <a href={'/article/' + a.id} class="card group block h-full p-6 transition hover:opacity-80">
-                      <p class="text-caption text-ash">{a.category ?? '乐谱知识'} · {a.createdAt.toISOString().slice(0, 10)} · {heatText(a.views)} 热度</p>
+                      <p class="text-body text-ash">{a.category ?? '乐谱知识'} · {a.createdAt.toISOString().slice(0, 10)} · {heatText(a.views)} 热度</p>
                       <h2 class="font-display text-subheading mt-2 leading-snug group-hover:text-signal">{a.title}</h2>
-                      <p class="mt-3 text-body-sm text-charcoal line-clamp-3">{a.content.replace(/\n+/g, ' ').trim().slice(0, 96)}…</p>
+                      <p class="mt-3 text-lead text-charcoal line-clamp-3">{a.content.replace(/\n+/g, ' ').trim().slice(0, 96)}…</p>
                     </a>
                   </li>
                 ))}

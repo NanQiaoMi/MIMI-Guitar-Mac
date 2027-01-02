@@ -53,16 +53,16 @@
           </span>
 
           <div class="min-w-0 flex-1">
-            <h3 class="truncate font-display text-body-sm font-medium text-ink transition-colors group-hover:text-signal">
+            <h3 class="truncate font-display text-lead font-medium text-ink transition-colors group-hover:text-signal">
               {tab.title}
             </h3>
-            <p class="mt-0.5 truncate text-caption text-mid-gray">
+            <p class="mt-0.5 truncate text-body text-mid-gray">
               {tab.artist || '未知歌手'}
             </p>
           </div>
 
           <div class="shrink-0 text-right">
-            <span class="inline-flex items-center gap-1 rounded-pill border hairline bg-surface-alt px-2 py-0.5 text-caption font-medium tabular-nums text-charcoal">
+            <span class="inline-flex items-center gap-1 rounded-pill border hairline bg-surface-alt px-2 py-0.5 text-body font-medium tabular-nums text-charcoal">
               <svg class="h-3 w-3 text-amber-500" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2c1.5 3 4 5 4 9 0 3.3-2.7 6-6 6s-6-2.7-6-6c0-3.5 2-6 4-8-.5 2 1 4 2 4s2-2 2-5z"/>
               </svg>

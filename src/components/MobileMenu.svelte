@@ -130,43 +130,43 @@
     >
       <nav aria-label="站点导航">
       <div class="space-y-1">
-        <a href="/tabs" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-body-sm font-medium text-ink transition hover:bg-canvas">
+        <a href="/tabs" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-lead font-medium text-ink transition hover:bg-canvas">
           <span class="h-1.5 w-1.5 rounded-full bg-signal"></span>
           吉他谱库
         </a>
-        <a href="/ukulele" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-body-sm font-medium text-ink transition hover:bg-canvas">
+        <a href="/ukulele" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-lead font-medium text-ink transition hover:bg-canvas">
           <span class="h-1.5 w-1.5 rounded-full bg-signal"></span>
           尤克里里
         </a>
-        <a href="/article" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-body-sm font-medium text-ink transition hover:bg-canvas">
+        <a href="/article" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-lead font-medium text-ink transition hover:bg-canvas">
           <span class="h-1.5 w-1.5 rounded-full bg-ash"></span>
           专栏文章
         </a>
-        <a href="/studio" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-body-sm font-medium text-ink transition hover:bg-canvas">
+        <a href="/studio" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-lead font-medium text-ink transition hover:bg-canvas">
           <span class="h-1.5 w-1.5 rounded-full bg-[#c49a45]"></span>
           ✍️ 制谱工坊
         </a>
-        <a href="/searchResults" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-body-sm font-medium text-ink transition hover:bg-canvas">
+        <a href="/searchResults" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-lead font-medium text-ink transition hover:bg-canvas">
           <svg class="h-3.5 w-3.5 text-mid-gray" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
           快捷检索
         </a>
-        <a href="/practice" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-body-sm font-medium text-ink transition hover:bg-canvas">
+        <a href="/practice" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-lead font-medium text-ink transition hover:bg-canvas">
           <span class="h-1.5 w-1.5 rounded-full bg-[#c49a45]"></span>我的练习
         </a>
-        <a href="/library" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-body-sm font-medium text-ink transition hover:bg-canvas">
+        <a href="/library" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-lead font-medium text-ink transition hover:bg-canvas">
           <span class="h-1.5 w-1.5 rounded-full bg-[#c49a45]"></span>我的谱
         </a>
-        <a href="/settings/data" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-body-sm font-medium text-ink transition hover:bg-canvas">
+        <a href="/settings/data" onclick={close} class="flex min-h-[44px] items-center gap-2 rounded-pill px-3.5 py-2 text-lead font-medium text-ink transition hover:bg-canvas">
           <span class="h-1.5 w-1.5 rounded-full bg-[#c49a45]"></span>数据与备份
         </a>
       </div>
 
       <div class="my-2 border-t hairline"></div>
 
-      <p class="px-3 py-1 text-caption font-medium uppercase tracking-wider text-mid-gray">谱面上传</p>
+      <p class="px-3 py-1 text-body font-medium uppercase tracking-wider text-mid-gray">谱面上传</p>
       <div class="grid grid-cols-2 gap-1.5">
         <a href="/upload?type=guitar" onclick={close} class="btn btn-ghost min-h-[44px] !py-1.5 text-center text-xs">传吉他谱</a>
         <a href="/upload?type=ukulele" onclick={close} class="btn btn-ghost min-h-[44px] !py-1.5 text-center text-xs">传尤克谱</a>
@@ -175,13 +175,13 @@
       <div class="my-2 border-t hairline"></div>
 
       {#if user}
-        <p class="px-3 py-1 text-caption font-medium uppercase tracking-wider text-mid-gray">账号中心</p>
+        <p class="px-3 py-1 text-body font-medium uppercase tracking-wider text-mid-gray">账号中心</p>
         <div class="space-y-0.5">
-          <a href="/account/0" onclick={close} class="flex min-h-[44px] items-center rounded-pill px-3.5 py-1.5 text-body-sm text-charcoal transition hover:bg-canvas">我的收藏</a>
-          <a href="/account/1" onclick={close} class="flex min-h-[44px] items-center rounded-pill px-3.5 py-1.5 text-body-sm text-charcoal transition hover:bg-canvas">创作中心</a>
-          <a href="/account/2" onclick={close} class="flex min-h-[44px] items-center rounded-pill px-3.5 py-1.5 text-body-sm text-charcoal transition hover:bg-canvas">浏览记录</a>
-          <a href="/account/3" onclick={close} class="flex min-h-[44px] items-center rounded-pill px-3.5 py-1.5 text-body-sm text-charcoal transition hover:bg-canvas">个人资料</a>
-          <button type="button" onclick={handleLogout} class="mt-1 min-h-[44px] block w-full rounded-pill px-3.5 py-1.5 text-left text-body-sm text-danger transition hover:bg-canvas">退出登录</button>
+          <a href="/account/0" onclick={close} class="flex min-h-[44px] items-center rounded-pill px-3.5 py-1.5 text-lead text-charcoal transition hover:bg-canvas">我的收藏</a>
+          <a href="/account/1" onclick={close} class="flex min-h-[44px] items-center rounded-pill px-3.5 py-1.5 text-lead text-charcoal transition hover:bg-canvas">创作中心</a>
+          <a href="/account/2" onclick={close} class="flex min-h-[44px] items-center rounded-pill px-3.5 py-1.5 text-lead text-charcoal transition hover:bg-canvas">浏览记录</a>
+          <a href="/account/3" onclick={close} class="flex min-h-[44px] items-center rounded-pill px-3.5 py-1.5 text-lead text-charcoal transition hover:bg-canvas">个人资料</a>
+          <button type="button" onclick={handleLogout} class="mt-1 min-h-[44px] block w-full rounded-pill px-3.5 py-1.5 text-left text-lead text-danger transition hover:bg-canvas">退出登录</button>
         </div>
       {:else}
         <div class="flex gap-2 pt-1">

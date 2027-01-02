@@ -167,7 +167,7 @@
 
   <div class="relative z-10 mx-auto max-w-3xl">
     <!-- Top Engineering Pill Badge -->
-    <div class="animate-blur-up inline-flex items-center gap-2 rounded-pill border hairline bg-surface-alt/90 backdrop-blur-xs px-3.5 py-1 text-caption text-charcoal shadow-xs mb-6">
+    <div class="animate-blur-up inline-flex items-center gap-2 rounded-pill border hairline bg-surface-alt/90 backdrop-blur-xs px-3.5 py-1 text-body text-charcoal shadow-xs mb-6">
       <span class="flex h-2 w-2 rounded-full bg-signal"></span>
       <span class="font-mono font-medium uppercase tracking-wider text-ink">MIMI Guitar · Score Engine v2.0</span>
       <span class="text-mid-gray">|</span>
@@ -177,12 +177,12 @@
     </div>
 
     <!-- Main Headline with Tight Engineered Tracking & Cinematic Entrance -->
-    <h1 class="animate-blur-up animate-blur-up-delay-1 font-display text-heading-lg sm:text-display text-ink leading-[1.08] tracking-tight">
+    <h1 class="animate-blur-up animate-blur-up-delay-1 font-display text-title sm:text-title text-ink leading-[1.08] tracking-tight">
       把每一份乐谱，<br class="hidden sm:inline" />
       都当作一页书来对待
     </h1>
 
-    <p class="animate-blur-up animate-blur-up-delay-2 mx-auto mt-5 max-w-xl text-body-sm sm:text-subheading text-mid-gray leading-relaxed">
+    <p class="animate-blur-up animate-blur-up-delay-2 mx-auto mt-5 max-w-xl text-lead sm:text-subheading text-mid-gray leading-relaxed">
       吉他与尤克里里数字乐谱浏览器，支持六线谱与简谱并排渲染，并提供音频伴奏试听。
     </p>
 
@@ -215,7 +215,7 @@
           aria-label="搜索曲谱"
           onfocus={() => (isFocused = true)}
           onblur={() => (isFocused = false)}
-          class="w-full bg-transparent px-3 py-2 text-body-sm text-ink outline-none placeholder:text-mid-gray"
+          class="w-full bg-transparent px-3 py-2 text-lead text-ink outline-none placeholder:text-mid-gray"
         />
 
         <div class="mr-2 flex items-center gap-1.5 shrink-0">
@@ -230,7 +230,7 @@
     </form>
 
     <!-- Hot Search Chips (18px Pill Geometry) -->
-    <div class="animate-blur-up animate-blur-up-delay-4 mt-6 flex flex-wrap items-center justify-center gap-2 text-caption">
+    <div class="animate-blur-up animate-blur-up-delay-4 mt-6 flex flex-wrap items-center justify-center gap-2 text-body">
       <span class="text-mid-gray font-medium">热门搜索：</span>
       {#each hotArtists as artist}
         <a

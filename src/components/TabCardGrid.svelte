@@ -631,7 +631,7 @@
         />
 
         <!-- Right Side: In-Grid Search + 3-Way Layout Switcher -->
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3 sm:flex-nowrap">
           {#if showSearch}
             <div class="relative flex items-center min-w-[200px] sm:min-w-[240px]">
               <svg

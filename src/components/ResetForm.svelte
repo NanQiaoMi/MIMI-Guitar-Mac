@@ -7,7 +7,7 @@
   let loading = false;
   let sending = false;
 
-  const inputCls = 'hairline w-full rounded-btn bg-paper px-4 py-2.5 text-body-sm outline-none focus:border-signal';
+  const inputCls = 'hairline w-full rounded-btn bg-paper px-4 py-2.5 text-lead outline-none focus:border-signal';
 
   async function sendCode() {
     error = '';
@@ -65,28 +65,28 @@
 
 <form onsubmit={submit} class="space-y-4">
   {#if error}
-    <p class="text-body-sm text-danger" role="alert">{error}</p>
+    <p class="text-lead text-danger" role="alert">{error}</p>
   {/if}
   {#if info}
-    <p class="text-body-sm text-cerulean">{info}</p>
+    <p class="text-lead text-cerulean">{info}</p>
   {/if}
   <label class="block">
-    <span class="text-caption text-ash">注册时使用的手机号</span>
+    <span class="text-body text-ash">注册时使用的手机号</span>
     <input bind:value={phone} type="tel" autocomplete="tel" placeholder="手机号" class={'mt-1 ' + inputCls} />
   </label>
   <div class="flex gap-2">
     <label class="block flex-1">
-      <span class="text-caption text-ash">短信验证码</span>
+      <span class="text-body text-ash">短信验证码</span>
       <input bind:value={code} type="text" autocomplete="one-time-code" placeholder="验证码" class={'mt-1 ' + inputCls} />
     </label>
     <button type="button" onclick={sendCode} disabled={sending} class="btn mt-[26px] shrink-0">{sending ? '发送中…' : '获取验证码'}</button>
   </div>
   <label class="block">
-    <span class="text-caption text-ash">新密码</span>
+    <span class="text-body text-ash">新密码</span>
     <input bind:value={password} type="password" autocomplete="new-password" placeholder="新密码（至少 6 位）" class={'mt-1 ' + inputCls} />
   </label>
   <button type="submit" disabled={loading} class="btn btn-signal w-full py-2.5">{loading ? '提交中…' : '重置密码'}</button>
-  <p class="text-center text-caption text-ash">
+  <p class="text-center text-body text-ash">
     <a href="/login" class="text-signal hover:opacity-70">返回登录</a>
   </p>
 </form>

@@ -3075,7 +3075,7 @@
     </div>
 
     {#if transposedKeyDisplay}
-      <span class="text-caption text-signal font-mono font-medium" title="整曲转调后调名">{transposedKeyDisplay}</span>
+      <span class="text-body text-signal font-mono font-medium" title="整曲转调后调名">{transposedKeyDisplay}</span>
     {/if}
 
     <!-- 恢复默认速度/变调夹/转调一键按钮 -->
@@ -3156,7 +3156,7 @@
   {#if exportMessage}<p role={exportFailed ? 'alert' : 'status'} class="px-4 py-2 text-sm {exportFailed ? 'text-danger' : 'text-mid-gray'}">{exportMessage}</p>{/if}
   <div class="relative z-10 border-b hairline bg-surface-alt/70 px-4 sm:px-5 py-1.5 sm:py-2 {isFullscreen ? 'hidden' : ''}">
     <div class="flex items-center gap-3">
-      <span class="w-12 shrink-0 text-right font-mono text-caption tabular-nums text-mid-gray">{formatMilliseconds(curTime)}</span>
+      <span class="w-12 shrink-0 text-right font-mono text-body tabular-nums text-mid-gray">{formatMilliseconds(curTime)}</span>
       <div class="relative flex h-[44px] flex-1 items-center">
         {#if loopActive && endTick > 0}
           <div
@@ -3179,8 +3179,8 @@
           aria-label="播放进度"
         />
       </div>
-      <span class="w-12 shrink-0 font-mono text-caption tabular-nums text-mid-gray">{formatMilliseconds(endTime)}</span>
-      <span class="hidden sm:inline-block w-36 shrink-0 text-right font-mono text-caption tabular-nums text-charcoal">
+      <span class="w-12 shrink-0 font-mono text-body tabular-nums text-mid-gray">{formatMilliseconds(endTime)}</span>
+      <span class="hidden sm:inline-block w-36 shrink-0 text-right font-mono text-body tabular-nums text-charcoal">
         {#if curBar > 0}第 <strong class="text-ink">{curBar}</strong> 小节 · 第 {curBeat} 拍{:else if loadingSounds}正在准备音源{:else if soundError}音源未就绪{:else if soundReady && !loading}准备就绪{:else}尚未就绪{/if}
       </span>
     </div>
@@ -3212,7 +3212,7 @@
             <label class="flex min-h-[44px] min-w-[44px] items-center justify-center" aria-label={`显示音轨：${tr.name}`}>
               <input type="checkbox" checked={tr.show} onchange={() => toggleTrack(i)} class="h-4 w-4 accent-signal" aria-label={`显示音轨：${tr.name}`} />
             </label>
-            <span class="min-w-0 self-center truncate font-medium text-body-sm text-ink">{tr.name}</span>
+            <span class="min-w-0 self-center truncate font-medium text-lead text-ink">{tr.name}</span>
             <div class="col-span-2 flex min-w-0 flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -3264,7 +3264,7 @@
       >
         {#each tracks as tr, i (tr.index)}
           <div class="grid min-w-0 gap-2 rounded-2xl border hairline bg-paper p-3 shadow-2xs sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-center">
-            <span class="min-w-0 truncate font-medium text-body-sm text-ink">{tr.name}</span>
+            <span class="min-w-0 truncate font-medium text-lead text-ink">{tr.name}</span>
             <select
               value={tr.instrumentOverride ? tr.program : 'source'}
               onchange={(e) => {
@@ -3398,7 +3398,7 @@
       <div class="absolute inset-0 z-10 flex items-center justify-center bg-paper/90 text-mid-gray backdrop-blur-xs">
         <div class="flex flex-col items-center gap-3">
           <div class="h-6 w-6 animate-spin rounded-full border-2 border-signal border-t-transparent"></div>
-          <span class="text-body-sm font-medium">乐谱与音频引擎加载中…</span>
+          <span class="text-lead font-medium">乐谱与音频引擎加载中…</span>
         </div>
       </div>
     {:else if error}
@@ -3409,7 +3409,7 @@
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          <span role="alert" class="text-body-sm max-w-xl text-center font-medium">{error}</span>
+          <span role="alert" class="text-lead max-w-xl text-center font-medium">{error}</span>
           <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
             {#if errorCanRetry}
               <button type="button" class="btn btn-primary !px-4 !py-1.5 text-xs" onclick={retryLoad}>重试加载</button>

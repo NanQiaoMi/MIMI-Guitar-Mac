@@ -34,7 +34,7 @@
 
 <button
   type="button"
-  class="btn inline-flex items-center gap-2 rounded-pill border hairline bg-paper px-4 py-2 text-body-sm font-medium text-ink transition-all duration-200 hover:bg-canvas active:scale-95 shadow-2xs"
+  class="btn inline-flex items-center gap-2 rounded-pill border hairline bg-paper px-4 py-2 text-lead font-medium text-ink transition-all duration-200 hover:bg-canvas active:scale-95 shadow-2xs"
   onclick={copy}
   aria-label="分享曲谱链接"
 >

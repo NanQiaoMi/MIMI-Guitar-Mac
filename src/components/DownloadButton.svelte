@@ -29,7 +29,7 @@
 
 <button
   type="button"
-  class="btn btn-signal inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-body-sm font-medium"
+  class="btn btn-signal inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-lead font-medium"
   onclick={download}
   disabled={state === 'downloading'}
 >

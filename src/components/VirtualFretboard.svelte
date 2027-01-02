@@ -205,7 +205,7 @@
   <!-- Fretboard Header & Toolbars -->
   <div class="flex flex-wrap items-center justify-between gap-4 border-b hairline pb-4">
     <div>
-      <div class="inline-flex items-center gap-2 rounded-pill border hairline bg-surface-alt px-3 py-0.5 text-caption font-medium text-charcoal">
+      <div class="inline-flex items-center gap-2 rounded-pill border hairline bg-surface-alt px-3 py-0.5 text-body font-medium text-charcoal">
         <span class="h-2 w-2 rounded-full bg-signal"></span>
         <span>Interactive Virtual Fretboard · 物理吉他指板与音序模拟器</span>
       </div>
@@ -250,7 +250,7 @@
 
   <!-- Chord Presets Quick Bar -->
   <div class="space-y-2">
-    <div class="flex items-center justify-between text-caption text-mid-gray">
+    <div class="flex items-center justify-between text-body text-mid-gray">
       <span class="font-medium text-charcoal">经典常用和弦指位预设 (点击即可高亮指板)：</span>
       <span class="font-mono text-xs">当前和弦: <strong class="text-ink font-semibold">{selectedChord}</strong></span>
     </div>
@@ -363,7 +363,7 @@
   <!-- Fretboard Controls & Scale Overlay Selectors -->
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 rounded-card border hairline bg-surface-alt p-4 sm:p-5">
     <div>
-      <span class="text-caption font-medium text-charcoal">音阶模式辅助高亮 (Scale Overlay)：</span>
+      <span class="text-body font-medium text-charcoal">音阶模式辅助高亮 (Scale Overlay)：</span>
       <div class="mt-2 flex flex-wrap gap-2">
         <button
           type="button"
@@ -396,7 +396,7 @@
       </div>
     </div>
 
-    <div class="flex flex-col justify-center sm:items-end text-caption text-mid-gray space-y-1">
+    <div class="flex flex-col justify-center sm:items-end text-body text-mid-gray space-y-1">
       <div class="flex items-center gap-2">
         <span class="h-2.5 w-2.5 rounded-full bg-signal"></span>
         <span class="text-charcoal font-medium">蓝色光晕：当前和弦按弦点 (Pulse Halo)</span>

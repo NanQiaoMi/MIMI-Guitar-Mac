@@ -155,12 +155,12 @@ const sampleMatrixUku = {
   <div class="space-y-16">
     <!-- Showcase Top Banner -->
     <div class="border-b hairline pb-6">
-      <div class="inline-flex items-center gap-2 rounded-pill border hairline bg-surface-alt px-3 py-1 text-caption text-charcoal mb-3">
+      <div class="inline-flex items-center gap-2 rounded-pill border hairline bg-surface-alt px-3 py-1 text-body text-charcoal mb-3">
         <span class="h-2 w-2 rounded-full bg-signal animate-pulse"></span>
         <span>Design System · refero-styles Ui</span>
       </div>
-      <h1 class="font-display text-heading-lg text-ink">全站高级 UI 与动效全家桶 Showcase</h1>
-      <p class="mt-2 text-body-sm text-mid-gray max-w-3xl leading-relaxed">
+      <h1 class="font-display text-title text-ink">全站高级 UI 与动效全家桶 Showcase</h1>
+      <p class="mt-2 text-lead text-mid-gray max-w-3xl leading-relaxed">
         这里汇集站内预置的界面与交互动效示例，可试用曲库筛选、指板演示与纸页转场。展示曲目和数字均为内置示例，不代表实时目录统计；实际动画表现会随设备、浏览器和动效偏好变化。
       </p>
     </div>
@@ -174,10 +174,10 @@ const sampleMatrixUku = {
     <section>
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="font-display text-heading-sm text-ink">1. 3D Holographic Foil Cards (全息彩虹箔面与光斑折射)</h2>
-          <p class="text-caption text-mid-gray mt-0.5"><code>.holo-card</code> & <code>.holo-foil</code> 多层折射微光 · 鼠标滑过呈现全息彩虹折射与动态微倾斜</p>
+          <h2 class="font-display text-heading text-ink">1. 3D Holographic Foil Cards (全息彩虹箔面与光斑折射)</h2>
+          <p class="text-body text-mid-gray mt-0.5"><code>.holo-card</code> & <code>.holo-foil</code> 多层折射微光 · 鼠标滑过呈现全息彩虹折射与动态微倾斜</p>
         </div>
-        <span class="inline-flex items-center gap-1 rounded-pill border hairline bg-surface-alt px-3 py-1 text-caption text-signal">
+        <span class="inline-flex items-center gap-1 rounded-pill border hairline bg-surface-alt px-3 py-1 text-body text-signal">
           <span>★ 3D PARALLAX</span>
         </span>
       </div>
@@ -193,26 +193,26 @@ const sampleMatrixUku = {
     <section>
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="font-display text-heading-sm text-ink">2. Masterpiece Cinema Intro (电影级开场幕帘交互面板)</h2>
-          <p class="text-caption text-mid-gray mt-0.5">Karplus-Strong 吉他拨弦共鸣 + 傅里叶谐波 6 弦驻波 + Iris 极速圆形无缝擦除转场</p>
+          <h2 class="font-display text-heading text-ink">2. Masterpiece Cinema Intro (电影级开场幕帘交互面板)</h2>
+          <p class="text-body text-mid-gray mt-0.5">Karplus-Strong 吉他拨弦共鸣 + 傅里叶谐波 6 弦驻波 + Iris 极速圆形无缝擦除转场</p>
         </div>
       </div>
       <div class="card rounded-card border hairline bg-gradient-to-r from-[#17171d] to-[#0a0a0f] text-white p-6 sm:p-8 shadow-md">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 rounded-pill border border-[#f5c07b]/30 bg-[#f5c07b]/10 px-3 py-0.5 text-caption font-mono text-[#f5c07b]">
+            <div class="inline-flex items-center gap-2 rounded-pill border border-[#f5c07b]/30 bg-[#f5c07b]/10 px-3 py-0.5 text-body font-mono text-[#f5c07b]">
               <span class="h-2 w-2 rounded-full bg-[#f5c07b] animate-pulse"></span>
               <span>CINEMATIC OPENING ENGINE</span>
             </div>
             <h3 class="font-display text-xl sm:text-2xl text-white">电影级开场物理驻波与动力学字距</h3>
-            <p class="text-body-sm text-white/70 max-w-xl">
+            <p class="text-lead text-white/70 max-w-xl">
               点击下方按钮通过全局 <code>mimi:play-intro</code> 事件重新体验电影级开场，支持吉他琴弦自由拨奏、动态扫光掠影与阻尼阻尼平滑收束。
             </p>
           </div>
           <button
             type="button"
             onclick="sessionStorage.removeItem('mimi_intro_played'); window.dispatchEvent(new CustomEvent('mimi:play-intro'));"
-            class="inline-flex items-center gap-2 rounded-pill border border-[#f5c07b]/60 bg-gradient-to-r from-[#f5c07b]/20 to-[#41a1cf]/20 px-6 py-3 text-body-sm font-semibold text-white shadow-[0_0_25px_rgba(245,192,123,0.3)] backdrop-blur-xl transition hover:scale-105 hover:border-[#f5c07b] active:scale-95 cursor-pointer shrink-0"
+            class="inline-flex items-center gap-2 rounded-pill border border-[#f5c07b]/60 bg-gradient-to-r from-[#f5c07b]/20 to-[#41a1cf]/20 px-6 py-3 text-lead font-semibold text-white shadow-[0_0_25px_rgba(245,192,123,0.3)] backdrop-blur-xl transition hover:scale-105 hover:border-[#f5c07b] active:scale-95 cursor-pointer shrink-0"
           >
             <span>🎬 立即播放全屏电影开场</span>
           </button>
@@ -223,8 +223,8 @@ const sampleMatrixUku = {
     <!-- 3. Virtual Fretboard Live Lab -->
     <section>
       <div class="flex items-center justify-between mb-4">
-        <h2 class="font-display text-heading-sm text-ink">3. Virtual Fretboard 物理吉他指板与音符光晕</h2>
-        <span class="text-caption text-mid-gray">Web Audio API 真实物理合成扫弦 · 6弦 / 4弦双模</span>
+        <h2 class="font-display text-heading text-ink">3. Virtual Fretboard 物理吉他指板与音符光晕</h2>
+        <span class="text-body text-mid-gray">Web Audio API 真实物理合成扫弦 · 6弦 / 4弦双模</span>
       </div>
       <div class="card rounded-card border hairline bg-paper p-6 shadow-xs">
         <VirtualFretboard client:load initialChord="C" fretsCount={15} instrument="guitar" />
@@ -234,8 +234,8 @@ const sampleMatrixUku = {
     <!-- 4. TabCardGrid (50ms Stagger & FLIP Animated Grid) -->
     <section>
       <div class="flex items-baseline justify-between mb-4">
-        <h2 class="font-display text-heading-sm text-ink">4. TabCardGrid 动态排版与 FLIP 弹簧过渡 (TabCardGrid.svelte)</h2>
-        <span class="text-caption text-mid-gray">50ms 级联微波 + Svelte 5 Runes 响应式过渡</span>
+        <h2 class="font-display text-heading text-ink">4. TabCardGrid 动态排版与 FLIP 弹簧过渡 (TabCardGrid.svelte)</h2>
+        <span class="text-body text-mid-gray">50ms 级联微波 + Svelte 5 Runes 响应式过渡</span>
       </div>
       <TabCardGrid
         client:load
@@ -249,15 +249,15 @@ const sampleMatrixUku = {
 
     <!-- 5. Hero Showcase with Blur-Up & Particles -->
     <section>
-      <h2 class="font-display text-heading-sm text-ink mb-4">5. Hero 聚光灯、音符粒子与 Blur-Up 电影级进场 (Hero.svelte)</h2>
+      <h2 class="font-display text-heading text-ink mb-4">5. Hero 聚光灯、音符粒子与 Blur-Up 电影级进场 (Hero.svelte)</h2>
       <Hero client:load totalTabs={3890} />
     </section>
 
     <!-- 6. Micro-interactions: Favorite & Share & Download Buttons -->
     <section>
-      <h2 class="font-display text-heading-sm text-ink mb-4">6. 微交互反馈：红心粒子爆炸与磨砂 Toast (FavoriteButton & ShareButton)</h2>
+      <h2 class="font-display text-heading text-ink mb-4">6. 微交互反馈：红心粒子爆炸与磨砂 Toast (FavoriteButton & ShareButton)</h2>
       <div class="card rounded-card border hairline bg-paper p-6 shadow-xs">
-        <p class="text-caption text-mid-gray mb-4">点击下方按钮测试红心微爆炸粒子动效与剪贴板复制 Toast 提示：</p>
+        <p class="text-body text-mid-gray mb-4">点击下方按钮测试红心微爆炸粒子动效与剪贴板复制 Toast 提示：</p>
         <div class="flex flex-wrap items-center gap-4">
           <FavoriteButton client:load tabId="demo-tab-1" initialCount={128} />
           <ShareButton client:load />
@@ -268,7 +268,7 @@ const sampleMatrixUku = {
 
     <!-- 7. FilterBar Showcase -->
     <section>
-      <h2 class="font-display text-heading-sm text-ink mb-4">7. 18px 胶囊几何筛选栏 (FilterBar.astro)</h2>
+      <h2 class="font-display text-heading text-ink mb-4">7. 18px 胶囊几何筛选栏 (FilterBar.astro)</h2>
       <FilterBar
         category="tabs"
         current={{ difficulty: 2, style: 101, sort: 1 }}
@@ -278,7 +278,7 @@ const sampleMatrixUku = {
 
     <!-- 8. DifficultyMatrix Showcase -->
     <section>
-      <h2 class="font-display text-heading-sm text-ink mb-4">8. 5 段发光 Pip 难度矩阵 (DifficultyMatrix.svelte)</h2>
+      <h2 class="font-display text-heading text-ink mb-4">8. 5 段发光 Pip 难度矩阵 (DifficultyMatrix.svelte)</h2>
       <DifficultyMatrix client:load guitar={sampleMatrixGuitar} ukulele={sampleMatrixUku} />
     </section>
   </div>

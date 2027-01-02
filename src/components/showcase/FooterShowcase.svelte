@@ -212,7 +212,7 @@
           <!-- 4-Column Links Grid with Drift Interaction -->
           <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 text-xs">
             <div>
-              <h4 class="text-caption tracking-[0.2em] uppercase text-[#a3a3a3] mb-4 font-mono">了解 MIMI GUITAR</h4>
+              <h4 class="text-body tracking-[0.2em] uppercase text-[#a3a3a3] mb-4 font-mono">了解 MIMI GUITAR</h4>
               <ul class="space-y-2.5 text-[#444141]">
                 <li><a href="#about" class="inline-block transition-transform duration-200 hover:translate-x-1.5 hover:text-[#0a0a0a]">关于我们与初心</a></li>
                 <li><a href="#help" class="inline-block transition-transform duration-200 hover:translate-x-1.5 hover:text-[#0a0a0a]">乐谱阅读与排版指南</a></li>
@@ -222,7 +222,7 @@
             </div>
 
             <div>
-              <h4 class="text-caption tracking-[0.2em] uppercase text-[#a3a3a3] mb-4 font-mono">核心曲库分流</h4>
+              <h4 class="text-body tracking-[0.2em] uppercase text-[#a3a3a3] mb-4 font-mono">核心曲库分流</h4>
               <ul class="space-y-2.5 text-[#444141]">
                 <li><a href="#guitar" class="inline-block transition-transform duration-200 hover:translate-x-1.5 hover:text-[#0a0a0a]">🎸 吉他原声指弹曲库</a></li>
                 <li><a href="#ukulele" class="inline-block transition-transform duration-200 hover:translate-x-1.5 hover:text-[#0a0a0a]">🌴 尤克里里独奏/弹唱</a></li>
@@ -232,7 +232,7 @@
             </div>
 
             <div>
-              <h4 class="text-caption tracking-[0.2em] uppercase text-[#a3a3a3] mb-4 font-mono">开源协议与版权</h4>
+              <h4 class="text-body tracking-[0.2em] uppercase text-[#a3a3a3] mb-4 font-mono">开源协议与版权</h4>
               <ul class="space-y-2.5 text-[#444141]">
                 <li><a href="#copyright" class="inline-block transition-transform duration-200 hover:translate-x-1.5 hover:text-[#0a0a0a]">版权声明与投诉规范</a></li>
                 <li><a href="#agreement" class="inline-block transition-transform duration-200 hover:translate-x-1.5 hover:text-[#0a0a0a]">用户服务使用协议</a></li>
@@ -242,7 +242,7 @@
             </div>
 
             <div>
-              <h4 class="text-caption tracking-[0.2em] uppercase text-[#a3a3a3] mb-4 font-mono">技术架构与规范</h4>
+              <h4 class="text-body tracking-[0.2em] uppercase text-[#a3a3a3] mb-4 font-mono">技术架构与规范</h4>
               <div class="rounded-[18px] border border-[#e5e5e5] bg-[#fafafa] p-3 space-y-2">
                 <div class="flex items-center justify-between">
                   <span class="text-[#737373]">渲染引擎:</span>
@@ -261,7 +261,7 @@
           </div>
 
           <!-- Bottom Legal & ICP Bar -->
-          <div class="border-t border-[#e5e5e5] pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-caption text-[#a3a3a3]">
+          <div class="border-t border-[#e5e5e5] pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-body text-[#a3a3a3]">
             <p>© 2026 MIMI Guitar · 学习演示与现代吉他曲谱数字化工程</p>
             <p class="font-mono text-[11px]">粤ICP备XXXXXXXX号 · 网络文化经营许可证：占位</p>
           </div>

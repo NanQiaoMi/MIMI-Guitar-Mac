@@ -14,13 +14,13 @@ const faqs = [
 
 <Base title="帮助中心 - MIMI Guitar">
   <article class="max-w-3xl">
-    <p class="text-caption tracking-[0.2em] uppercase text-ash">Help</p>
-    <h1 class="font-display text-heading mt-2">帮助中心</h1>
+    <p class="text-body tracking-[0.2em] uppercase text-ash">Help</p>
+    <h1 class="font-display text-title mt-2">帮助中心</h1>
     <div class="mt-8 space-y-6">
       {faqs.map(([q, a]) => (
         <section class="card p-6">
           <h2 class="font-display text-subheading">{q}</h2>
-          <p class="mt-2 text-body-sm leading-[1.8] text-charcoal">{a}</p>
+          <p class="mt-2 text-lead leading-[1.8] text-charcoal">{a}</p>
         </section>
       ))}
     </div>
