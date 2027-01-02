@@ -22,6 +22,8 @@ final class PerfProbe: NSObject {
         case launch
         /// Type a query into the catalog search field one character at a time.
         case searchTyping = "search-typing"
+        /// Type a query, wait for its results, clear it: the cost of replacing the visible rows.
+        case searchResults = "search-results"
         /// Cycle through the main routes.
         case routeCycle = "route-cycle"
         /// Enter Home repeatedly and stay until the whole page is built.
@@ -172,6 +174,32 @@ final class PerfProbe: NSObject {
             }
             beginAction("停顿")
             await sleep(1.0)
+            // Without this, a click that leaves the catalog mid-run would look like a fast search.
+            guard model?.route == .catalog(.all), model?.searchText.isEmpty == true else {
+                finish(error: "测量中途离开了曲库（窗口可能被点到），本轮无效：\(String(describing: model?.route))")
+                return
+            }
+        case .searchResults:
+            model?.navigate(.catalog(.all))
+            _ = await waitUntil(timeout: 15, { !$0.isLoading && !$0.items.isEmpty })
+            await sleep(1.0)
+            let allMatches = model?.totalMatches
+            beginWindow()
+            for query in ["晴", "山", "海", "风"] {
+                beginAction("出结果")
+                model?.searchText = query
+                actionCount += 1
+                await sleep(0.8)
+                let narrowed = model?.totalMatches
+                beginAction("清空")
+                model?.searchText = ""
+                actionCount += 1
+                await sleep(0.8)
+                guard let narrowed, narrowed > 0, narrowed != allMatches, model?.totalMatches == allMatches else {
+                    finish(error: "搜索“\(query)”没有按预期更新：全部 \(allMatches ?? -1)，输入后 \(narrowed ?? -1)，清空后 \(model?.totalMatches ?? -1)")
+                    return
+                }
+            }
         case .homeRevisit:
             beginWindow()
             for _ in 0..<4 {

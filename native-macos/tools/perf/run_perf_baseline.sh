@@ -24,6 +24,7 @@ summary.json plus one JSON file per run.
 Options:
   --rounds <n>         Rounds per scenario (default: 3).
   --scenarios "<list>" Space-separated: launch search-typing route-cycle home-revisit (default: all).
+                       search-results (not in the default set) measures replacing a page of results.
                        score-snapshot records the exact pixels of fixed scores; compare two runs
                        with compare_score_snapshots.py.
                        page-tour saves pictures of the main pages in light, dark and minimum-size

@@ -32,17 +32,7 @@ struct CatalogListView: View {
                     .foregroundStyle(MIMIPalette.muted)
                 Spacer()
                 if model.isLoading { ProgressView().controlSize(.small) }
-                Menu {
-                    Button("试听 30 秒") { previewSeconds = 30 }
-                    Button("试听 60 秒") { previewSeconds = 60 }
-                } label: {
-                    Label("试听 \(previewSeconds) 秒", systemImage: "waveform")
-                        .font(MIMITheme.bodyFont(size: 11, weight: .medium))
-                        .foregroundStyle(MIMIPalette.ink)
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize(horizontal: true, vertical: false)
-                .help("试听时长从实际播放开始计时")
+                CatalogPreviewLengthMenu()
                 Text("第 \(model.catalogPage) / \(model.catalogPageCount) 页")
                     .font(.system(size: MIMITypeSize.body).monospacedDigit())
                     .foregroundStyle(MIMIPalette.muted)
@@ -93,7 +83,7 @@ struct CatalogListView: View {
                 if hasActiveFilters { QuietButton(title: "清除筛选", action: resetFilters) }
                 Spacer(minLength: 8)
                 filterMenu(title: "按\(sortTitle(model.sort))", options: [CatalogSort.popular, .newest, .difficulty, .title, .providedOrder].map { (sortTitle($0), $0) }, selection: model.sort) { if let sort = $0 { model.sort = sort } }
-                browseSelector
+                CatalogBrowsePicker()
             }
         }
     }
@@ -118,19 +108,7 @@ struct CatalogListView: View {
                 .textFieldStyle(.plain)
                 .font(MIMITheme.bodyFont(size: 13))
                 .frame(minWidth: 190, idealWidth: 240, maxWidth: 280)
-            Menu {
-                Picker("搜索范围", selection: $model.searchField) {
-                    Text("曲名与歌手").tag(CatalogSearchField.all)
-                    Text("只搜曲名").tag(CatalogSearchField.title)
-                    Text("只搜歌手").tag(CatalogSearchField.artist)
-                }
-            } label: {
-                Image(systemName: "slider.horizontal.3").foregroundStyle(MIMIPalette.ink)
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize(horizontal: true, vertical: false)
-            .help("选择搜索范围")
+            CatalogSearchScopeMenu(selection: model.searchField) { model.searchField = $0 }.equatable()
         }
         .padding(.horizontal, 10)
         .frame(height: 32)
@@ -138,34 +116,8 @@ struct CatalogListView: View {
         .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
     }
 
-    private var browseSelector: some View {
-        Picker("显示方式", selection: $browseMode) {
-            ForEach(CatalogBrowseMode.allCases) { candidate in
-                Image(systemName: candidate.symbol)
-                    .help("\(candidate.title)视图")
-                    .accessibilityLabel("\(candidate.title)视图")
-                    .tag(candidate.rawValue)
-            }
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .fixedSize()
-    }
-
     private func filterMenu<Value: Equatable>(title: String, options: [(String, Value?)], selection: Value?, action: @escaping (Value?) -> Void) -> some View {
-        Menu {
-            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
-                Button { action(option.1) } label: {
-                    if selection == option.1 { Label(option.0, systemImage: "checkmark") } else { Text(option.0) }
-                }
-            }
-        } label: {
-            Text(title)
-                .font(.system(size: MIMITypeSize.body, weight: title.hasPrefix("全部") ? .regular : .semibold))
-                .foregroundStyle(MIMIPalette.ink)
-        }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
+        CatalogFilterMenu(title: title, options: options, selection: selection, action: action).equatable()
     }
 
     private func sortTitle(_ sort: CatalogSort) -> String {
@@ -234,8 +186,11 @@ struct CatalogListView: View {
             }
         case .list:
             LazyVStack(spacing: 0) {
-                ForEach(model.items) { item in
+                // Rows are identified by position, so new results update the rows on screen
+                // instead of tearing them all down and building them again.
+                ForEach(Array(model.items.enumerated()), id: \.offset) { _, item in
                     CatalogTableRow(
+                        previewSeconds: previewSeconds,
                         item: item,
                         contentRoot: contentRoot,
                         isFavorite: favoriteIDs.contains(item.id),
@@ -244,6 +199,7 @@ struct CatalogListView: View {
                         onToggleFavorite: { model.toggleFavorite(for: item) },
                         onAudition: { model.auditionController.toggle(item: item, previewDuration: TimeInterval(previewSeconds)) }
                     )
+                    .equatable()
                 }
             }
         case .folio:
@@ -369,6 +325,94 @@ struct CatalogListView: View {
     private func styleName(_ value: Int) -> String { [101: "流行", 102: "摇滚", 103: "民谣", 105: "配乐", 107: "乡村", 109: "金属"][value] ?? "全部类型" }
 }
 
+// The catalog page is evaluated again on every typed character. AppKit-backed menus and pickers are
+// the most expensive part of it, so each one compares its own values and is left alone otherwise.
+
+private struct CatalogFilterMenu<Value: Equatable>: View, Equatable {
+    let title: String
+    let options: [(String, Value?)]
+    let selection: Value?
+    let action: (Value?) -> Void
+
+    /// `options` is fixed for each menu.
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.title == rhs.title && lhs.selection == rhs.selection }
+
+    var body: some View {
+        Menu {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                Button { action(option.1) } label: {
+                    if selection == option.1 { Label(option.0, systemImage: "checkmark") } else { Text(option.0) }
+                }
+            }
+        } label: {
+            Text(title)
+                .font(.system(size: MIMITypeSize.body, weight: title.hasPrefix("全部") ? .regular : .semibold))
+                .foregroundStyle(MIMIPalette.ink)
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+    }
+}
+
+private struct CatalogSearchScopeMenu: View, Equatable {
+    let selection: CatalogSearchField
+    let action: (CatalogSearchField) -> Void
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.selection == rhs.selection }
+
+    var body: some View {
+        Menu {
+            Picker("搜索范围", selection: Binding(get: { selection }, set: action)) {
+                Text("曲名与歌手").tag(CatalogSearchField.all)
+                Text("只搜曲名").tag(CatalogSearchField.title)
+                Text("只搜歌手").tag(CatalogSearchField.artist)
+            }
+        } label: {
+            Image(systemName: "slider.horizontal.3").foregroundStyle(MIMIPalette.ink)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize(horizontal: true, vertical: false)
+        .help("选择搜索范围")
+    }
+}
+
+private struct CatalogPreviewLengthMenu: View {
+    @AppStorage("mimi.catalog.previewSeconds") private var previewSeconds = 30
+
+    var body: some View {
+        Menu {
+            Button("试听 30 秒") { previewSeconds = 30 }
+            Button("试听 60 秒") { previewSeconds = 60 }
+        } label: {
+            Label("试听 \(previewSeconds) 秒", systemImage: "waveform")
+                .font(MIMITheme.bodyFont(size: 11, weight: .medium))
+                .foregroundStyle(MIMIPalette.ink)
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize(horizontal: true, vertical: false)
+        .help("试听时长从实际播放开始计时")
+    }
+}
+
+private struct CatalogBrowsePicker: View {
+    @AppStorage("mimi.catalog.browseMode") private var browseMode = CatalogBrowseMode.list.rawValue
+
+    var body: some View {
+        Picker("显示方式", selection: $browseMode) {
+            ForEach(CatalogBrowseMode.allCases) { candidate in
+                Image(systemName: candidate.symbol)
+                    .help("\(candidate.title)视图")
+                    .accessibilityLabel("\(candidate.title)视图")
+                    .tag(candidate.rawValue)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
+    }
+}
+
 private struct AuditionButton: View {
     let item: CatalogItem
     let isPlaying: Bool
@@ -454,7 +498,9 @@ private struct GalleryScoreCard: View {
     }
 }
 
-private struct CatalogTableRow: View {
+private struct CatalogTableRow: View, Equatable {
+    /// Only captured by `onAudition`; compared so that the closure never goes stale.
+    let previewSeconds: Int
     let item: CatalogItem
     let contentRoot: URL?
     let isFavorite: Bool
@@ -462,6 +508,11 @@ private struct CatalogTableRow: View {
     let onOpen: () -> Void
     let onToggleFavorite: () -> Void
     let onAudition: () -> Void
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.item == rhs.item && lhs.isFavorite == rhs.isFavorite && lhs.isAuditioning == rhs.isAuditioning
+            && lhs.previewSeconds == rhs.previewSeconds && lhs.contentRoot == rhs.contentRoot
+    }
 
     var body: some View {
         HStack(spacing: 4) {

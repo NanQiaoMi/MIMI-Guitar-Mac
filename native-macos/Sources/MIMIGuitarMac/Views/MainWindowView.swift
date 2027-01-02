@@ -434,11 +434,38 @@ private struct ArticlesPage<Content: View>: View {
     }
 }
 
+/// Passes the navigation content only what it shows, so typing in a search field or other model
+/// changes do not rebuild the bar and its menu.
 private struct NativeNavigationBar: View {
     @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        NavigationBarContent(
+            model: model,
+            route: model.route,
+            canNavigateBack: model.canNavigateBack,
+            canNavigateForward: model.canNavigateForward,
+            isSignedIn: model.remoteUser != nil
+        )
+        .equatable()
+    }
+}
+
+private struct NavigationBarContent: View, Equatable {
+    /// Not observed: used for actions only. Everything displayed is passed in below.
+    let model: AppModel
+    let route: NativeRoute
+    let canNavigateBack: Bool
+    let canNavigateForward: Bool
+    let isSignedIn: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("mimi.motion.preference") private var motionPreference = "system"
     @Namespace private var selection
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.route == rhs.route && lhs.canNavigateBack == rhs.canNavigateBack
+            && lhs.canNavigateForward == rhs.canNavigateForward && lhs.isSignedIn == rhs.isSignedIn
+    }
 
     private var motionPolicy: MIMIMotionPolicy {
         .resolve(preference: motionPreference, reduceMotion: reduceMotion)
@@ -454,7 +481,7 @@ private struct NativeNavigationBar: View {
 
     var body: some View {
         HStack(spacing: 20) {
-            Button { open(.home, isCurrent: model.route == .home) } label: {
+            Button { open(.home, isCurrent: route == .home) } label: {
                 HStack(spacing: 8) {
                     MIMILogoView(size: 26)
                     Text("MIMI Guitar")
@@ -467,14 +494,14 @@ private struct NativeNavigationBar: View {
             .help("首页（⌘0）")
 
             HStack(spacing: 2) {
-                historyButton("chevron.left", label: "返回上一页", shortcut: "⌘[", isEnabled: model.canNavigateBack, action: { model.navigateBack() })
-                historyButton("chevron.right", label: "前往下一页", shortcut: "⌘]", isEnabled: model.canNavigateForward, action: { model.navigateForward() })
+                historyButton("chevron.left", label: "返回上一页", shortcut: "⌘[", isEnabled: canNavigateBack, action: { model.navigateBack() })
+                historyButton("chevron.right", label: "前往下一页", shortcut: "⌘]", isEnabled: canNavigateForward, action: { model.navigateForward() })
             }
 
             Spacer(minLength: 12)
 
             HStack(spacing: 26) {
-                ForEach(links, id: \.0) { title, route in link(title, route) }
+                ForEach(links, id: \.0) { title, target in link(title, target) }
             }
 
             Spacer(minLength: 12)
@@ -501,7 +528,7 @@ private struct NativeNavigationBar: View {
                     ForEach(AccountArea.allCases) { area in
                         Button(area.title) { model.navigate(.account(area)) }
                     }
-                    if model.remoteUser != nil {
+                    if isSignedIn {
                         Button("退出登录") { model.logout() }
                     } else {
                         Button("登录") { model.navigate(.login) }
@@ -522,14 +549,14 @@ private struct NativeNavigationBar: View {
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity)
         .frame(height: 48)
-        .animation(motionPolicy.navigationAnimation, value: model.route)
+        .animation(motionPolicy.navigationAnimation, value: route)
     }
 
-    private func open(_ route: NativeRoute, isCurrent: Bool) {
+    @MainActor private func open(_ target: NativeRoute, isCurrent: Bool) {
         if isCurrent {
             NotificationCenter.default.post(name: Notification.Name("MIMI.ScrollToTop"), object: nil)
         } else {
-            model.navigate(route)
+            model.navigate(target)
         }
     }
 
@@ -547,9 +574,9 @@ private struct NativeNavigationBar: View {
         .accessibilityLabel(label)
     }
 
-    private func link(_ title: String, _ route: NativeRoute) -> some View {
-        let isCurrent = isActive(route)
-        return Button { open(route, isCurrent: model.route == route) } label: {
+    @MainActor private func link(_ title: String, _ target: NativeRoute) -> some View {
+        let isCurrent = isActive(target)
+        return Button { open(target, isCurrent: route == target) } label: {
             Text(title)
                 .font(.system(size: 15, weight: isCurrent ? .semibold : .regular))
                 .foregroundStyle(MIMIPalette.ink)
@@ -572,7 +599,7 @@ private struct NativeNavigationBar: View {
     }
 
     private func isActive(_ target: NativeRoute) -> Bool {
-        switch (model.route, target) {
+        switch (route, target) {
         case (.catalog, .catalog), (.catalogQuery, .catalog), (.score, .catalog): return true
         case (.search(_, let domain), .catalog): return domain != .article
         case (.search(_, let domain), .articles): return domain == .article
