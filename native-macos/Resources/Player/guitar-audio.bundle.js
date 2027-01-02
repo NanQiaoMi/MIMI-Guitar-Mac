@@ -1,3 +1,4 @@
+"use strict";
 (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -430,6 +431,7 @@
   var SCORE_GM_SOUNDFONT_URL, SCORE_UKULELE_SOUNDFONT_URL, GM_SHA256, UKULELE_SHA256, UKULELE_PROGRAMS, SOURCES, textDecoder, sourceBytesPromises, verifiedSourceBytes;
   var init_verifiedScoreSoundfont = __esm({
     "src/lib/player/verifiedScoreSoundfont.ts"() {
+      "use strict";
       SCORE_GM_SOUNDFONT_URL = "/soundfonts/sonivox.sf2";
       SCORE_UKULELE_SOUNDFONT_URL = "/storage/soundfonts/ukulele_fast.sf2";
       GM_SHA256 = "4978cf37e7164206f2d22dc4fdf4020ffe040787210bf781e31bdc79961f59ef";
@@ -473,7 +475,7 @@
     }
   });
 
-  // native-macos/.build/studio-bundle-tooling-20261024-a/node_modules/@coderline/alphatab/dist/alphaTab.core.mjs
+  // node_modules/@coderline/alphatab/dist/alphaTab.core.mjs
   function _usingCtx() {
     var r = "function" == typeof SuppressedError ? SuppressedError : function(r2, e2) {
       var n2 = Error();
@@ -533,7 +535,7 @@
   }
   var import_meta, __defProp2, __exportAll, _ResizeObserverPolyfill, ResizeObserverPolyfill, _IntersectionObserverPolyfill, IntersectionObserverPolyfill, AlphaTabErrorType, _AlphaTabError, AlphaTabError, _VersionInfo, VersionInfo, DynamicValue, _MidiUtils, MidiUtils, AutomationType, _SyncPointData, SyncPointData, _Automation, Automation, _BendPoint, BendPoint, BendStyle, BendType, BrushType, CrescendoType, Duration, GraceType, AccentuationType, Fingers, HarmonicType, NoteAccidentalMode, Ottavia, SlideInType, SlideOutType, _Slur, Slur, SlurSegmentKind, VibratoType, TabRhythmMode, FingeringMode, NotationMode, NotationElement, _NotationSettings, NotationSettings, _Lazy, Lazy, LogLevel, _ConsoleLogger, ConsoleLogger, _Logger, Logger, AccidentalType, Clef, SimileMark, _ElementStyle, ElementStyle, KeySignature, KeySignatureType, SustainPedalMarkerType, _SustainPedalMarker, SustainPedalMarker, BarSubElement, _BarStyle, BarStyle, BarLineStyle, _Bar, Bar, TripletFeel, _BeamingRules, BeamingRules, _MasterBar, MasterBar, BracketExtendMode, TrackNamePolicy, TrackNameMode, TrackNameOrientation, BarNumberDisplay, _RenderStylesheet, RenderStylesheet, _RepeatGroup, RepeatGroup, _GraceGroup, GraceGroup, VoiceSubElement, _VoiceStyle, VoiceStyle, _Voice$1, Voice$1, TextAlign, TextBaseline, _MeasuredText, MeasuredText, _CanvasHelper, CanvasHelper, ScoreSubElement, _HeaderFooterStyle, HeaderFooterStyle, _ScoreStyle, ScoreStyle, _Score, Score, _SynthConstants, SynthConstants, _TuningParseResult, TuningParseResult, _TuningParseResultTone, TuningParseResultTone, _ModelUtils, ModelUtils, PickStroke, MusicFontSymbol, _MusicFontSymbolLookup, MusicFontSymbolLookup, TechniqueSymbolPlacement, _InstrumentArticulation, InstrumentArticulation, _PercussionMapper, PercussionMapper, NoteOrnament, _NoteIdBag, NoteIdBag, NoteSubElement, _NoteStyle, NoteStyle, _Note, Note, _TupletGroup, TupletGroup, WhammyType, GolpeType, FadeType, WahPedal, BarreShape, Rasgueado, TremoloPickingStyle, _TremoloPickingEffect, TremoloPickingEffect, BeatBeamingMode, BeatSubElement, _BeatStyle, BeatStyle, _Beat, Beat, _BendPointCloner, BendPointCloner, _NoteCloner, NoteCloner, _SyncPointDataCloner, SyncPointDataCloner, _AutomationCloner, AutomationCloner, _TremoloPickingEffectCloner, TremoloPickingEffectCloner, _BeatCloner, BeatCloner, _AlphaTex1EnumMappings, AlphaTex1EnumMappings, _AlphaTex1LanguageDefinitions, AlphaTex1LanguageDefinitions, AlphaTexNodeType, AlphaTexDiagnosticsSeverity, AlphaTexDiagnosticCode, _AlphaTexDiagnosticBag, AlphaTexDiagnosticBag, AlphaTexAccidentalMode, AlphaTexVoiceMode, AlphaTexStaffNoteKind, ArgumentListParseTypesMode, _TypeConversions, TypeConversions, _IOHelper, IOHelper, _AlphaTexLexer, AlphaTexLexer, AlphaTexParseMode, _AlphaTexParser, AlphaTexParser, _Atnf, Atnf, _AlphaTex1MetaDataReader, AlphaTex1MetaDataReader, ApplyNodeResult, ApplyStructuralMetaDataResult, _GeneralMidi, GeneralMidi, _Chord, Chord, _FormatError, FormatError, _Color, Color, FermataType, _Fermata, Fermata, _Lyrics, Lyrics, _Section, Section, _Tuning, Tuning, _Staff, Staff, _PlaybackInformation, PlaybackInformation, TrackSubElement, _TrackStyle, TrackStyle, _Track, Track, BeamDirection, _AlphaTex1LanguageHandler, AlphaTex1LanguageHandler, _EndOfReaderError, EndOfReaderError, _OverflowError, OverflowError, _ThrowingReadable, ThrowingReadable, _ScoreImporter, ScoreImporter, _UnsupportedFormatError, UnsupportedFormatError, _ByteBuffer, ByteBuffer, _AlphaTexErrorWithDiagnostics, AlphaTexErrorWithDiagnostics, _AlphaTexImportState, AlphaTexImportState, _AlphaTexImporter, AlphaTexImporter, _Huffman$1, Huffman$1, _Found, Found, _NeedBit, NeedBit, _NeedBits, NeedBits, _HuffTools, HuffTools, _InflateWindow, InflateWindow, _Inflate, Inflate, _ZipEntry, ZipEntry, _ZipReader, ZipReader, XmlNodeType, _XmlNode, XmlNode, _XmlError, XmlError, _XmlParser, XmlParser, _XmlWriter, XmlWriter, _XmlDocument, XmlDocument, _DrawObject, DrawObject, _TextDrawObject, TextDrawObject, _GuitarDrawObject, GuitarDrawObject, _SlurDrawObject, SlurDrawObject, _WavyLineDrawObject, WavyLineDrawObject, _TupletBracketDrawObject, TupletBracketDrawObject, _WedgeDrawObject, WedgeDrawObject, _VoltaDrawObject, VoltaDrawObject, _OctaveClefDrawObject, OctaveClefDrawObject, _TrillDrawObject, TrillDrawObject, _StaffLayout, StaffLayout, _Bracket, Bracket, _CapellaVoiceState, CapellaVoiceState, _CapellaParser, CapellaParser, _CapellaImporter, CapellaImporter, Direction, _Gp3To5Importer, Gp3To5Importer, _GpBinaryHelpers, GpBinaryHelpers, _MixTableChange, MixTableChange, _Bounds, Bounds, _BinaryStylesheet, BinaryStylesheet, _BackingTrack, BackingTrack, _GpifRhythm, GpifRhythm, _GpifSound, GpifSound, _GpifParser, GpifParser, _PartConfigurationScoreView, PartConfigurationScoreView, _PartConfigurationTrackViewGroup, PartConfigurationTrackViewGroup, _PartConfiguration, PartConfiguration, _LayoutConfigurationScoreView, LayoutConfigurationScoreView, _LayoutConfigurationTrackViewGroup, LayoutConfigurationTrackViewGroup, _LayoutConfiguration, LayoutConfiguration, _Gp7To8Importer, Gp7To8Importer, _BitReader, BitReader, _GpxFile, GpxFile, _GpxFileSystem, GpxFileSystem, _GpxImporter, GpxImporter, _BeatSteps, BeatSteps, _AccidentalHelper, AccidentalHelper, _StaffContext, StaffContext, _InstrumentArticulationWithPlaybackInfo, InstrumentArticulationWithPlaybackInfo, _TrackInfo, TrackInfo, _MusicXmlImporter, MusicXmlImporter, LayoutMode, _EventEmitter, EventEmitter, _EventEmitterOfT, EventEmitterOfT, _AlphaSynthWebAudioSynthOutputDevice, AlphaSynthWebAudioSynthOutputDevice, _WebAudioHelper, WebAudioHelper, _AlphaSynthWebAudioOutputBase, AlphaSynthWebAudioOutputBase, _FileLoadError, FileLoadError, _EngravingSettingsCloner, EngravingSettingsCloner, _JsonHelper, JsonHelper, _EngravingStemInfo, EngravingStemInfo, _EngravingSettings, EngravingSettings, _FontParserToken, FontParserToken, _FontParser, FontParser, FontStyle, FontWeight, _Font, Font, _RenderingResources, RenderingResources, StaveProfile, SystemsLayoutMode, _DisplaySettings, DisplaySettings, _ImporterSettings, ImporterSettings, ScrollMode, _VibratoPlaybackSettings, VibratoPlaybackSettings, _SlidePlaybackSettings, SlidePlaybackSettings, PlayerOutputMode, PlayerMode, _PlayerSettings, PlayerSettings, _CoreSettingsSerializer, CoreSettingsSerializer, _EngravingStemInfoSerializer, EngravingStemInfoSerializer, _EngravingSettingsSerializer, EngravingSettingsSerializer, _RenderingResourcesSerializer, RenderingResourcesSerializer, _DisplaySettingsSerializer, DisplaySettingsSerializer, _NotationSettingsSerializer, NotationSettingsSerializer, _ImporterSettingsSerializer, ImporterSettingsSerializer, _VibratoPlaybackSettingsSerializer, VibratoPlaybackSettingsSerializer, _SlidePlaybackSettingsSerializer, SlidePlaybackSettingsSerializer, _PlayerSettingsSerializer, PlayerSettingsSerializer, _ExporterSettingsSerializer, ExporterSettingsSerializer, _SettingsSerializer, SettingsSerializer, _ExporterSettings, ExporterSettings, _Settings, Settings, _ScoreLoader, ScoreLoader, _BrowserMouseEventArgs, BrowserMouseEventArgs, _HtmlElementContainer, HtmlElementContainer, WebPlatform, _FontSizeDefinition, FontSizeDefinition, _FontSizes, FontSizes, _FontLoadingChecker, FontLoadingChecker, _CircularSampleBuffer, CircularSampleBuffer, _AlphaSynthScriptProcessorOutput, AlphaSynthScriptProcessorOutput, _BeamingRulesSerializer, BeamingRulesSerializer, _SectionSerializer, SectionSerializer, _SyncPointDataSerializer, SyncPointDataSerializer, _AutomationSerializer, AutomationSerializer, _FermataSerializer, FermataSerializer, _MasterBarSerializer, MasterBarSerializer, _BendPointSerializer, BendPointSerializer, _NoteStyleSerializer, NoteStyleSerializer, _NoteSerializer, NoteSerializer, _TremoloPickingEffectSerializer, TremoloPickingEffectSerializer, _BeatStyleSerializer, BeatStyleSerializer, _BeatSerializer, BeatSerializer, _VoiceStyleSerializer, VoiceStyleSerializer, _VoiceSerializer, VoiceSerializer, _SustainPedalMarkerSerializer, SustainPedalMarkerSerializer, _BarStyleSerializer, BarStyleSerializer, _BarSerializer, BarSerializer, _ChordSerializer, ChordSerializer, _TuningSerializer, TuningSerializer, _StaffSerializer, StaffSerializer, _PlaybackInformationSerializer, PlaybackInformationSerializer, _InstrumentArticulationSerializer, InstrumentArticulationSerializer, _TrackStyleSerializer, TrackStyleSerializer, _TrackSerializer, TrackSerializer, _RenderStylesheetSerializer, RenderStylesheetSerializer, _BackingTrackSerializer, BackingTrackSerializer, _HeaderFooterStyleSerializer, HeaderFooterStyleSerializer, _ScoreStyleSerializer, ScoreStyleSerializer, _ScoreSerializer, ScoreSerializer, MidiFileFormat, _MidiTrack, MidiTrack, _MidiFile, MidiFile, MidiEventType, _MidiEvent, MidiEvent, _TimeSignatureEvent, TimeSignatureEvent, _AlphaTabSysExEvent, AlphaTabSysExEvent, _AlphaTabMetronomeEvent, AlphaTabMetronomeEvent, _AlphaTabRestEvent, AlphaTabRestEvent, _NoteEvent, NoteEvent, _NoteOnEvent, NoteOnEvent, _NoteOffEvent, NoteOffEvent, _ControlChangeEvent, ControlChangeEvent, _ProgramChangeEvent, ProgramChangeEvent, _TempoChangeEvent, TempoChangeEvent, _PitchBendEvent, PitchBendEvent, _NoteBendEvent, NoteBendEvent, _EndOfTrackEvent, EndOfTrackEvent, _JsonConverter, JsonConverter, _MidiEventsPlayedEventArgs, MidiEventsPlayedEventArgs, _PlaybackRangeChangedEventArgs, PlaybackRangeChangedEventArgs, PlayerState, _PlayerStateChangedEventArgs, PlayerStateChangedEventArgs, _PositionChangedEventArgs, PositionChangedEventArgs, _AlphaSynthWebWorkerApi, AlphaSynthWebWorkerApi, _BarBounds, BarBounds, _BeatBounds, BeatBounds, _MasterBarBounds, MasterBarBounds, _NoteBounds, NoteBounds, _StaffSystemBounds, StaffSystemBounds, _BoundsLookup, BoundsLookup, _AlphaTabWorkerScoreRenderer, AlphaTabWorkerScoreRenderer, _Cursors, Cursors, _ScalableHtmlElementContainer, ScalableHtmlElementContainer, _AudioElementBackingTrackSynthOutput, AudioElementBackingTrackSynthOutput, _QueueItem, QueueItem, _Queue, Queue, _AudioExportOptions, AudioExportOptions, _AudioExportChunk, AudioExportChunk, _SynthEvent, SynthEvent, _BackingTrackSyncPoint, BackingTrackSyncPoint, _MidiFileSequencerTempoChange, MidiFileSequencerTempoChange, _MidiSequencerState, MidiSequencerState, _MidiFileSequencer, MidiFileSequencer, _RiffChunk, RiffChunk, _OggPacket, OggPacket, _OggReader, OggReader, _VorbisStream, VorbisStream, _IntBitReaderReadResult, IntBitReaderReadResult, _IntBitReader, IntBitReader, _VorbisSetupHeader, VorbisSetupHeader, _VorbisUtils, VorbisUtils, _FastListArray, FastListArray, _FastRange, FastRange, _VorbisCodebook, VorbisCodebook, _HuffmanListNode, HuffmanListNode, _Huffman, Huffman, _VorbisTimeDomainTransform, VorbisTimeDomainTransform, _VorbisFloorData0, VorbisFloorData0, _VorbisFloor0, VorbisFloor0, _VorbisFloor1Data, VorbisFloor1Data, _VorbisFloor1, VorbisFloor1, _VorbisFloor, VorbisFloor, _VorbisResidue0, VorbisResidue0, _VorbisResidue1, VorbisResidue1, _VorbisResidue2, VorbisResidue2, _VorbisResidue, VorbisResidue, _VorbisMapping, VorbisMapping, _VorbisModeOverlapInfo, VorbisModeOverlapInfo, _VorbisModePacketInfo, VorbisModePacketInfo, _VorbisReadNextPacketResult, VorbisReadNextPacketResult, _VorbisMode, VorbisMode, _MdctImpl, MdctImpl, _Mdct, Mdct, _VorbisStreamDecoder, VorbisStreamDecoder, _DecodeNextPacketInfo, DecodeNextPacketInfo, _VorbisStreamReader, VorbisStreamReader, _VorbisFile, VorbisFile, _Hydra, Hydra, _HydraIbag, HydraIbag, _HydraImod, HydraImod, _HydraIgen, HydraIgen, _HydraInst, HydraInst, _HydraPbag, HydraPbag, _HydraPgen, HydraPgen, _HydraPhdr, HydraPhdr, _HydraPmod, HydraPmod, _HydraShdr, HydraShdr, _HydraGenAmount, HydraGenAmount, _Channel, Channel, _Channels, Channels, LoopMode, OutputMode, _Preset, Preset, _SynthHelper, SynthHelper, _Envelope, Envelope, _Region, Region, VoiceEnvelopeSegment, _VoiceEnvelope, VoiceEnvelope, _VoiceLfo, VoiceLfo, _VoiceLowPass, VoiceLowPass, _Voice, Voice, ControllerType, _TinySoundFont, TinySoundFont, _AlphaSynthBase, AlphaSynthBase, _AlphaSynth, AlphaSynth, _AlphaSynthAudioExporter, AlphaSynthAudioExporter, _BackingTrackAudioSynthesizer, BackingTrackAudioSynthesizer, _BackingTrackPlayer, BackingTrackPlayer, _AlphaSynthAudioExporterWorkerApi, AlphaSynthAudioExporterWorkerApi, _RenderFinishedEventArgs, RenderFinishedEventArgs, _ScoreRenderer, ScoreRenderer, _BrowserUiFacade, BrowserUiFacade, _AlphaSynthWebWorklet, AlphaSynthWebWorklet, _AlphaSynthAudioWorkletOutput, AlphaSynthAudioWorkletOutput, _Html5Canvas, Html5Canvas, _AlphaSynthMidiFileHandler, AlphaSynthMidiFileHandler, _Repeat, Repeat, _MidiPlaybackController, MidiPlaybackController, _BeatTickLookupItem, BeatTickLookupItem, _BeatTickLookup, BeatTickLookup, _MasterBarTickLookupTempoChange, MasterBarTickLookupTempoChange, _MasterBarTickLookup, MasterBarTickLookup, _PlaybackRange, PlaybackRange, MidiTickLookupFindBeatResultCursorMode, _MidiTickLookupFindBeatResult, MidiTickLookupFindBeatResult, _TrackLookupBeatVisibilityChecker, TrackLookupBeatVisibilityChecker, _MidiTickLookup, MidiTickLookup, _MidiNoteDuration, MidiNoteDuration, _TripletFeelDurations, TripletFeelDurations, _RasgueadoInfo, RasgueadoInfo, _PlayThroughContext, PlayThroughContext, _MidiFileGenerator, MidiFileGenerator, _ToNextBeatAnimatingCursorHandler, ToNextBeatAnimatingCursorHandler, _NonAnimatingCursorHandler, NonAnimatingCursorHandler, BeatXPosition, _Glyph, Glyph, _BeatContainerGlyphBase, BeatContainerGlyphBase, _BeatContainerGlyph, BeatContainerGlyph, _ScoreRendererWrapper, ScoreRendererWrapper, _ResizeEventArgs, ResizeEventArgs, _BasicScrollHandler, BasicScrollHandler, _VerticalContinuousScrollHandler, VerticalContinuousScrollHandler, _VerticalOffScreenScrollHandler, VerticalOffScreenScrollHandler, _VerticalSmoothScrollHandler, VerticalSmoothScrollHandler, _HorizontalContinuousScrollHandler, HorizontalContinuousScrollHandler, _HorizontalOffScreenScrollHandler, HorizontalOffScreenScrollHandler, _HorizontalSmoothScrollHandler, HorizontalSmoothScrollHandler, _ActiveBeatsChangedEventArgs, ActiveBeatsChangedEventArgs, _AlphaSynthWrapper, AlphaSynthWrapper, _ExternalMediaSynthOutput, ExternalMediaSynthOutput, _ExternalMediaPlayer, ExternalMediaPlayer, _BoundsLookupVisibilityChecker, BoundsLookupVisibilityChecker, _AlphaTabApiBase, AlphaTabApiBase, _ProgressEventArgs, ProgressEventArgs, _AlphaTabApi, AlphaTabApi, _JQueryAlphaTab, JQueryAlphaTab, _SkiaCanvas, SkiaCanvas, _SvgCanvas, SvgCanvas, _CssFontSvgCanvas, CssFontSvgCanvas, _AlphaSynthWorkerSynthOutput, AlphaSynthWorkerSynthOutput, _AlphaSynthWebWorker, AlphaSynthWebWorker, _AlphaTabWebWorker, AlphaTabWebWorker, EffectBandMode, _BarRendererFactory, BarRendererFactory, EffectBarGlyphSizing, _EffectGlyph, EffectGlyph, _AlternateEndingsGlyph, AlternateEndingsGlyph, _EffectInfo, EffectInfo, _AlternateEndingsEffectInfo, AlternateEndingsEffectInfo, _GroupedEffectGlyph, GroupedEffectGlyph, _LineRangedGlyph, LineRangedGlyph, _BeatBarreEffectInfo, BeatBarreEffectInfo, _BeatTimerGlyph, BeatTimerGlyph, _BeatTimerEffectInfo, BeatTimerEffectInfo, _TextGlyph, TextGlyph, _CapoEffectInfo, CapoEffectInfo, _ChordDiagramGlyph, ChordDiagramGlyph, _ChordsEffectInfo, ChordsEffectInfo, _CrescendoGlyph, CrescendoGlyph, _CrescendoEffectInfo, CrescendoEffectInfo, _TargetDirectionGlyph, TargetDirectionGlyph, _JumpDirectionGlyph, JumpDirectionGlyph, _DirectionsContainerGlyph, DirectionsContainerGlyph, _DirectionsEffectInfo, DirectionsEffectInfo, _MusicFontGlyph, MusicFontGlyph, _MusicFontTextGlyph, MusicFontTextGlyph, _DynamicsGlyph, DynamicsGlyph, _DynamicsEffectInfo, DynamicsEffectInfo, _FadeGlyph, FadeGlyph, _FadeEffectInfo, FadeEffectInfo, _FermataGlyph, FermataGlyph, _FermataEffectInfo, FermataEffectInfo, _GlyphGroup, GlyphGroup, _ElementStyleHelper, ElementStyleHelper, _ElementStyleScope, ElementStyleScope, _FingeringInfo, FingeringInfo, _FingeringGroupGlyph, FingeringGroupGlyph, _FingeringEffectInfo, FingeringEffectInfo, _FreeTimeEffectInfo, FreeTimeEffectInfo, _GuitarGolpeGlyph, GuitarGolpeGlyph, _GolpeEffectInfo, GolpeEffectInfo, _NoteEffectInfoBase, NoteEffectInfoBase, _HarmonicsEffectInfo, HarmonicsEffectInfo, _LeftHandTapGlyph, LeftHandTapGlyph, _LeftHandTapEffectInfo, LeftHandTapEffectInfo, _LetRingEffectInfo, LetRingEffectInfo, _LyricsGlyph, LyricsGlyph, _LyricsEffectInfo, LyricsEffectInfo, _MarkerEffectInfo, MarkerEffectInfo, _NoteOrnamentGlyph, NoteOrnamentGlyph, _NoteOrnamentEffectInfo, NoteOrnamentEffectInfo, _AccidentalGlyph, AccidentalGlyph, _NumberedKeySignatureGlyph, NumberedKeySignatureGlyph, _NumberedBarKeySignatureEffectInfo, NumberedBarKeySignatureEffectInfo, _OttavaGlyph, OttavaGlyph, _OttaviaEffectInfo, OttaviaEffectInfo, _PalmMuteEffectInfo, PalmMuteEffectInfo, _PickSlideEffectInfo, PickSlideEffectInfo, _PickStrokeGlyph, PickStrokeGlyph, _PickStrokeEffectInfo, PickStrokeEffectInfo, _RasgueadoEffectInfo, RasgueadoEffectInfo, _EffectBand, EffectBand, _EffectBandSlotShared, EffectBandSlotShared, _EffectBandSlot, EffectBandSlot, _EffectBandSizingInfo, EffectBandSizingInfo, _EffectBandContainer, EffectBandContainer, _LeftToRightLayoutingGlyphGroup, LeftToRightLayoutingGlyphGroup, _MultiVoiceContainerGlyph, MultiVoiceContainerGlyph, _TieGlyph, TieGlyph, _NoteTieGlyph, NoteTieGlyph, _ContinuationTieGlyph, ContinuationTieGlyph, _NumberGlyph, NumberGlyph, _MultiBarRestGlyph, MultiBarRestGlyph, _MultiBarRestBeatContainerGlyph, MultiBarRestBeatContainerGlyph, _BeamingHelperDrawInfo, BeamingHelperDrawInfo, _BeamingHelper, BeamingHelper, _ReservedLayoutAreaSlot, ReservedLayoutAreaSlot, _ReservedLayoutArea, ReservedLayoutArea, _BarCollisionHelper, BarCollisionHelper, _BeamingRuleLookup, BeamingRuleLookup, _BarHelpers, BarHelpers, NoteYPosition, NoteXPosition, _BarRendererBase, BarRendererBase, _VibratoGlyphBase, VibratoGlyphBase, _NoteVibratoGlyph, NoteVibratoGlyph, _TabBendRenderPoint, TabBendRenderPoint, _TabBendGlyph, TabBendGlyph, _TabWhammyBarGlyph, TabWhammyBarGlyph, _SimpleDipWhammyBarEffectInfo, SimpleDipWhammyBarEffectInfo, _BeatVibratoGlyph, BeatVibratoGlyph, _SlightBeatVibratoEffectInfo, SlightBeatVibratoEffectInfo, _SlightNoteVibratoEffectInfo, SlightNoteVibratoEffectInfo, _SustainPedalGlyph, SustainPedalGlyph, _SustainPedalEffectInfo, SustainPedalEffectInfo, _TabWhammyEffectInfo, TabWhammyEffectInfo, _TapEffectInfo, TapEffectInfo, _BarTempoGlyph, BarTempoGlyph, _TempoEffectInfo, TempoEffectInfo, _TextEffectInfo, TextEffectInfo, _TrillGlyph, TrillGlyph, _TrillEffectInfo, TrillEffectInfo, _TripletFeelGlyph, TripletFeelGlyph, _TripletFeelEffectInfo, TripletFeelEffectInfo, _WahPedalGlyph, WahPedalGlyph, _WahPedalEffectInfo, WahPedalEffectInfo, _WhammyBarEffectInfo, WhammyBarEffectInfo, _WideBeatVibratoEffectInfo, WideBeatVibratoEffectInfo, _WideNoteVibratoEffectInfo, WideNoteVibratoEffectInfo, _RowGlyphContainer, RowGlyphContainer, _RowContainerGlyph, RowContainerGlyph, _ChordDiagramContainerGlyph, ChordDiagramContainerGlyph, _TuningContainerGlyph, TuningContainerGlyph, _TuningGlyph, TuningGlyph, _SlurRegistry, SlurRegistry, _RenderStaff, RenderStaff, _Spring, Spring, _BarLayoutingInfo, BarLayoutingInfo, _MasterBarsRenderers, MasterBarsRenderers, _StaffTrackGroup, StaffTrackGroup, _SystemBracket, SystemBracket, _SingleTrackSystemBracket, SingleTrackSystemBracket, _SimilarInstrumentSystemBracket, SimilarInstrumentSystemBracket, _StaffSystem, StaffSystem, _ScoreLayout, ScoreLayout, _HorizontalScreenLayoutPartialInfo, HorizontalScreenLayoutPartialInfo, _HorizontalScreenLayout, HorizontalScreenLayout, _VerticalLayoutBase, VerticalLayoutBase, _PageViewLayout, PageViewLayout, _ParchmentLayout, ParchmentLayout, _BarLineGlyphBase, BarLineGlyphBase, _BarLineLightGlyph, BarLineLightGlyph, _BarLineDottedGlyph, BarLineDottedGlyph, _BarLineDashedGlyph, BarLineDashedGlyph, _BarLineHeavyGlyph, BarLineHeavyGlyph, _BarLineRepeatDotsGlyph, BarLineRepeatDotsGlyph, _BarLineShortGlyph, BarLineShortGlyph, _BarLineTickGlyph, BarLineTickGlyph, _BarLineGlyph, BarLineGlyph, _BarNumberGlyph, BarNumberGlyph, _NumberedTieGlyph, NumberedTieGlyph, _AccidentalColumnInfo, AccidentalColumnInfo, _AccidentalGroupGlyph, AccidentalGroupGlyph, _AugmentationDotGlyph, AugmentationDotGlyph, _BeatGlyphBase, BeatGlyphBase, _BeatOnNoteGlyphBase, BeatOnNoteGlyphBase, _DeadSlappedBeatGlyph, DeadSlappedBeatGlyph, _NumberedNoteHeadGlyph, NumberedNoteHeadGlyph, _SpacingGlyph, SpacingGlyph, _NumberedBeatPreNotesGlyph, NumberedBeatPreNotesGlyph, _NumberedBeatGlyph, NumberedBeatGlyph, _TabTieGlyph, TabTieGlyph, _TieGlyphLabels, TieGlyphLabels, _TabSlurGlyph, TabSlurGlyph, _NumberedSlurGlyph, NumberedSlurGlyph, _NumberedBeatContainerGlyph, NumberedBeatContainerGlyph, _NumberedNoteBeatContainerGlyphBase, NumberedNoteBeatContainerGlyphBase, _NumberedDashBeatContainerGlyph, NumberedDashBeatContainerGlyph, _GhostParenthesisGlyph, GhostParenthesisGlyph, _TimeSignatureGlyph, TimeSignatureGlyph, _ScoreTimeSignatureGlyph, ScoreTimeSignatureGlyph, _FlagGlyph, FlagGlyph, _RepeatCountGlyph, RepeatCountGlyph, _LineBarRenderer, LineBarRenderer, _NumberedBarRenderer, NumberedBarRenderer, _NumberedBarRendererFactory, NumberedBarRendererFactory, _ClefGlyph, ClefGlyph, _KeySignatureGlyph, KeySignatureGlyph, _AccentuationGlyph, AccentuationGlyph, _ArticStaccatoAboveGlyph, ArticStaccatoAboveGlyph, _NoteHeadGlyphBase, NoteHeadGlyphBase, _NoteHeadGlyph, NoteHeadGlyph, _DeadNoteHeadGlyph, DeadNoteHeadGlyph, _DiamondNoteHeadGlyph, DiamondNoteHeadGlyph, _GhostNoteInfo, GhostNoteInfo, _GhostNoteContainerGlyph, GhostNoteContainerGlyph, _PercussionNoteHeadGlyph, PercussionNoteHeadGlyph, _PictEdgeOfCymbalGlyph, PictEdgeOfCymbalGlyph, _ScoreChordNoteHeadInfo, ScoreChordNoteHeadInfo, _ScoreNoteChordGlyphBase, ScoreNoteChordGlyphBase, _TremoloPickingGlyph, TremoloPickingGlyph, _ScoreNoteChordGlyph, ScoreNoteChordGlyph, _ScoreRestGlyph, ScoreRestGlyph, _BendNoteHeadGroupGlyph, BendNoteHeadGroupGlyph, _ScoreHelperNotesBaseGlyph, ScoreHelperNotesBaseGlyph, _ScoreWhammyBarGlyph, ScoreWhammyBarGlyph, _SlashNoteHeadGlyph, SlashNoteHeadGlyph, _StringNumberContainerGlyph, StringNumberContainerGlyph, _ScoreBeatGlyph, ScoreBeatGlyph, _ScoreBrushGlyph, ScoreBrushGlyph, _ScoreBeatPreNotesGlyph, ScoreBeatPreNotesGlyph, _ScoreBendGlyph, ScoreBendGlyph, _ScoreLegatoGlyph, ScoreLegatoGlyph, _ScoreSlideLineGlyph, ScoreSlideLineGlyph, _ScoreTieGlyph, ScoreTieGlyph, _ScoreSlurGlyph, ScoreSlurGlyph, _ScoreBeatContainerGlyph, ScoreBeatContainerGlyph, _ScoreBarRenderer, ScoreBarRenderer, _ScoreBarRendererFactory, ScoreBarRendererFactory, _SlashRestGlyph, SlashRestGlyph, _SlashBeatGlyph, SlashBeatGlyph, _SlashTieGlyph, SlashTieGlyph, _SlashBeatContainerGlyph, SlashBeatContainerGlyph, _SlashBarRenderer, SlashBarRenderer, _SlashBarRendererFactory, SlashBarRendererFactory, _NoteNumberGlyph, NoteNumberGlyph, _TabNoteChordGlyph, TabNoteChordGlyph, _TabRestGlyph, TabRestGlyph, _TabBeatGlyph, TabBeatGlyph, _TabBrushGlyph, TabBrushGlyph, _TabBeatPreNotesGlyph, TabBeatPreNotesGlyph, _TabSlideLineGlyph, TabSlideLineGlyph, _TabBeatContainerGlyph, TabBeatContainerGlyph, _TabClefGlyph, TabClefGlyph, _TabTimeSignatureGlyph, TabTimeSignatureGlyph, _TabBarRenderer, TabBarRenderer, _TabBarRendererFactory, TabBarRendererFactory, _LayoutEngineFactory, LayoutEngineFactory, _RenderEngineFactory, RenderEngineFactory, _Environment, Environment, FontFileFormat, _CoreSettings, CoreSettings, _GpifMidiProgramInfo, GpifMidiProgramInfo, _GpifInstrumentSet, GpifInstrumentSet, _GpifInstrumentElement, GpifInstrumentElement, _GpifInstrumentArticulation, GpifInstrumentArticulation, _GpifSoundMapper, GpifSoundMapper, _Crc32, Crc32, _DeflaterConstants, DeflaterConstants, _Tree, Tree, _DeflaterHuffman, DeflaterHuffman, _DeprecatedMidiEvent, DeprecatedMidiEvent, MetaEventType, _MetaEvent, MetaEvent, _MetaDataEvent, MetaDataEvent, _MetaNumberEvent, MetaNumberEvent, _Midi20PerNotePitchBendEvent, Midi20PerNotePitchBendEvent, SystemCommonType, _SystemCommonEvent, SystemCommonEvent, AlphaTabSystemExclusiveEvents, _SystemExclusiveEvent, SystemExclusiveEvent, _barrel_exports$3, _barrel_exports$7;
   var init_alphaTab_core = __esm({
-    "native-macos/.build/studio-bundle-tooling-20261024-a/node_modules/@coderline/alphatab/dist/alphaTab.core.mjs"() {
+    "node_modules/@coderline/alphatab/dist/alphaTab.core.mjs"() {
       import_meta = {};
       /*!
       * alphaTab v1.8.4 (, build 34)
@@ -15057,7 +15059,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
           __publicField(this, "fullName");
           __publicField(this, "fileName");
           __publicField(this, "data");
-          this.fullName = (fullName || "").replace(/\\/g, "/"); const i = this.fullName.lastIndexOf("/"); this.fileName = i === -1 || i === this.fullName.length - 1 ? this.fullName : this.fullName.substr(i + 1);
+          this.fullName = fullName;
+          const i = fullName.lastIndexOf("/");
+          this.fileName = i === -1 || i === fullName.length - 1 ? this.fullName : fullName.substr(i + 1);
           this.data = data;
         }
       };
@@ -20403,21 +20407,17 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
           const entryLookup = /* @__PURE__ */ new Map();
           for (const entry of entries) {
             entryLookup.set(entry.fullName, entry);
-            if (entry.fullName) entryLookup.set(entry.fullName.toLowerCase(), entry);
-            if (entry.fileName) entryLookup.set(entry.fileName.toLowerCase(), entry);
-            const _normFileName = (entry.fileName || "").replace(/\\/g, "/");
-            const _baseFileName = (_normFileName.includes("/") ? _normFileName.substring(_normFileName.lastIndexOf("/") + 1) : _normFileName).toLowerCase();
-            switch (_baseFileName) {
+            switch (entry.fileName) {
               case "score.gpif":
                 xml = IOHelper.toString(entry.data, this.settings.importer.encoding);
                 break;
-              case "binarystylesheet":
+              case "BinaryStylesheet":
                 binaryStylesheetData = entry.data;
                 break;
-              case "partconfiguration":
+              case "PartConfiguration":
                 partConfigurationData = entry.data;
                 break;
-              case "layoutconfiguration":
+              case "LayoutConfiguration":
                 layoutConfigurationData = entry.data;
                 break;
             }
@@ -20427,10 +20427,6 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
           const gpifParser = new GpifParser();
           gpifParser.loadAsset = (fileName) => {
             if (entryLookup.has(fileName)) return entryLookup.get(fileName).data;
-            if (fileName && entryLookup.has(fileName.toLowerCase())) return entryLookup.get(fileName.toLowerCase()).data;
-            const _norm = (fileName || "").replace(/\\/g, "/");
-            const _base = (_norm.includes("/") ? _norm.substring(_norm.lastIndexOf("/") + 1) : _norm).toLowerCase();
-            if (entryLookup.has(_base)) return entryLookup.get(_base).data;
           };
           gpifParser.parseXml(xml, this.settings);
           Logger.debug(this.name, "score.gpif parsed");
@@ -20675,8 +20671,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
           Logger.debug(this.name, "Loading GPX filesystem");
           const fileSystem = new GpxFileSystem();
           fileSystem.fileFilter = (s) => {
-            const _lower = (s || "").toLowerCase().replace(/\\/g, "/");
-            return _lower.endsWith("score.gpif") || _lower.endsWith("binarystylesheet") || _lower.endsWith("partconfiguration") || _lower.endsWith("layoutconfiguration");
+            return s.endsWith("score.gpif") || s.endsWith("BinaryStylesheet") || s.endsWith("PartConfiguration") || s.endsWith("LayoutConfiguration");
           };
           fileSystem.load(this.data);
           Logger.debug(this.name, "GPX filesystem loaded");
@@ -20684,23 +20679,19 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
           let binaryStylesheetData = null;
           let partConfigurationData = null;
           let layoutConfigurationData = null;
-          for (const entry of fileSystem.files) {
-            const _normFileName = (entry.fileName || "").replace(/\\/g, "/");
-            const _baseFileName = (_normFileName.includes("/") ? _normFileName.substring(_normFileName.lastIndexOf("/") + 1) : _normFileName).toLowerCase();
-            switch (_baseFileName) {
-              case "score.gpif":
-                xml = IOHelper.toString(entry.data, this.settings.importer.encoding);
-                break;
-              case "binarystylesheet":
-                binaryStylesheetData = entry.data;
-                break;
-              case "partconfiguration":
-                partConfigurationData = entry.data;
-                break;
-              case "layoutconfiguration":
-                layoutConfigurationData = entry.data;
-                break;
-            }
+          for (const entry of fileSystem.files) switch (entry.fileName) {
+            case "score.gpif":
+              xml = IOHelper.toString(entry.data, this.settings.importer.encoding);
+              break;
+            case "BinaryStylesheet":
+              binaryStylesheetData = entry.data;
+              break;
+            case "PartConfiguration":
+              partConfigurationData = entry.data;
+              break;
+            case "LayoutConfiguration":
+              layoutConfigurationData = entry.data;
+              break;
           }
           if (!xml) throw new UnsupportedFormatError("No score.gpif found in GPX");
           Logger.debug(this.name, "Start Parsing score.gpif");
@@ -64161,10 +64152,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
   });
 
-  // native-macos/.build/studio-bundle-tooling-20261024-a/node_modules/@coderline/alphatab/dist/alphaTab.mjs
+  // node_modules/@coderline/alphatab/dist/alphaTab.mjs
   var import_meta2;
   var init_alphaTab = __esm({
-    "native-macos/.build/studio-bundle-tooling-20261024-a/node_modules/@coderline/alphatab/dist/alphaTab.mjs"() {
+    "node_modules/@coderline/alphatab/dist/alphaTab.mjs"() {
       init_alphaTab_core();
       init_alphaTab_core();
       import_meta2 = {};
@@ -64500,6 +64491,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   var MIDI_CHANNEL, MIDI_DIVISION, MIDI_BPM, TICKS_PER_SECOND, DEFAULT_SAMPLE_RATE, DEFAULT_VELOCITY, RELEASE_TAIL_SECONDS, MAX_SOUND_FONT_BYTES, MAX_NOTE_COUNT, MAX_NOTE_DURATION_SECONDS, MAX_START_SECONDS, MAX_RENDER_DURATION_SECONDS, MAX_PCM_OVERRUN_SECONDS, RENDER_CHUNK_MILLISECONDS, noOpEvent, noOpNumberEvent;
   var init_sampleNoteRenderer = __esm({
     "src/lib/player/sampleNoteRenderer.ts"() {
+      "use strict";
       init_alphaTab();
       init_verifiedScoreSoundfont();
       MIDI_CHANNEL = 0;
@@ -64765,72 +64757,6 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     };
   }
   __name(claimAudioFocus, "claimAudioFocus");
-
-  // src/lib/stereoSpatializer.ts
-  var _StereoSpatializer = class _StereoSpatializer {
-    constructor(sampleRate2 = 44100, width = 0.36) {
-      __publicField(this, "d1");
-      __publicField(this, "d2");
-      __publicField(this, "buf1");
-      __publicField(this, "buf2");
-      __publicField(this, "idx1", 0);
-      __publicField(this, "idx2", 0);
-      __publicField(this, "g1", 0.45);
-      __publicField(this, "g2", 0.35);
-      __publicField(this, "hpState", 0);
-      __publicField(this, "width");
-      this.width = width;
-      const rate = Number.isFinite(sampleRate2) && sampleRate2 > 0 ? sampleRate2 : 44100;
-      this.d1 = Math.max(8, Math.round(13e-4 * rate));
-      this.d2 = Math.max(16, Math.round(37e-4 * rate));
-      this.buf1 = new Float32Array(this.d1 + 1);
-      this.buf2 = new Float32Array(this.d2 + 1);
-    }
-    reset() {
-      this.buf1.fill(0);
-      this.buf2.fill(0);
-      this.idx1 = 0;
-      this.idx2 = 0;
-      this.hpState = 0;
-    }
-    process(left, right, count = left.length) {
-      const len = Math.min(count, left.length, right.length);
-      const d1 = this.d1;
-      const d2 = this.d2;
-      const buf1 = this.buf1;
-      const buf2 = this.buf2;
-      const g1 = this.g1;
-      const g2 = this.g2;
-      const width = this.width;
-      let idx1 = this.idx1;
-      let idx2 = this.idx2;
-      let hpState = this.hpState;
-      for (let i = 0; i < len; i++) {
-        const l = left[i];
-        const r = right[i];
-        const mid = 0.5 * (l + r);
-        const bufOut1 = buf1[idx1];
-        const ap1In = mid;
-        const ap1Out = -g1 * ap1In + bufOut1;
-        buf1[idx1] = ap1In + g1 * ap1Out;
-        idx1 = (idx1 + 1) % d1;
-        const bufOut2 = buf2[idx2];
-        const ap2In = ap1Out;
-        const ap2Out = -g2 * ap2In + bufOut2;
-        buf2[idx2] = ap2In + g2 * ap2Out;
-        idx2 = (idx2 + 1) % d2;
-        hpState += 0.05 * (ap2Out - hpState);
-        const side = (ap2Out - hpState) * width;
-        left[i] = l + side;
-        right[i] = r - side;
-      }
-      this.idx1 = idx1;
-      this.idx2 = idx2;
-      this.hpState = hpState;
-    }
-  };
-  __name(_StereoSpatializer, "StereoSpatializer");
-  var StereoSpatializer = _StereoSpatializer;
 
   // src/lib/guitarSound.ts
   var globalAudioCtx = null;
@@ -65140,12 +65066,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   function createAudioBuffer(ctx, pcm) {
     const frameCount = Math.min(pcm.channels[0].length, pcm.channels[1].length);
     const buffer = ctx.createBuffer(2, frameCount, pcm.sampleRate);
-    const left = buffer.getChannelData(0);
-    const right = buffer.getChannelData(1);
-    left.set(pcm.channels[0].subarray(0, frameCount));
-    right.set(pcm.channels[1].subarray(0, frameCount));
-    const spatializer = new StereoSpatializer(pcm.sampleRate, 0.36);
-    spatializer.process(left, right, frameCount);
+    buffer.getChannelData(0).set(pcm.channels[0].subarray(0, frameCount));
+    buffer.getChannelData(1).set(pcm.channels[1].subarray(0, frameCount));
     return buffer;
   }
   __name(createAudioBuffer, "createAudioBuffer");

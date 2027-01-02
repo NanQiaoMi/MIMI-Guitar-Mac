@@ -1,6 +1,8 @@
+"use strict";
 (() => {
   var __defProp = Object.defineProperty;
   var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
   // src/lib/ibe.ts
@@ -13,6 +15,7 @@
     _arLoader = loader;
     _ar = null;
   }
+  __name(registerArLoader, "registerArLoader");
   function getAr() {
     if (!_ar) {
       if (!_arLoader) throw new Error("AR \u89E3\u538B\u5E93\u672A\u6CE8\u518C\uFF0C\u8BF7\u5148\u8C03\u7528 registerArLoader");
@@ -20,6 +23,7 @@
     }
     return _ar;
   }
+  __name(getAr, "getAr");
   function xorBytes(data, key) {
     const kb = new TextEncoder().encode(key);
     const out = new Int8Array(data.length);
@@ -31,10 +35,12 @@
     }
     return out;
   }
+  __name(xorBytes, "xorBytes");
   function lowerKey(k) {
     if (k === "showNumberedNotation") return "shownumbered";
     return k.toLowerCase();
   }
+  __name(lowerKey, "lowerKey");
   function normalizeValue(v, parentKey = "") {
     if (Array.isArray(v)) return v.map((x) => normalizeValue(x, ""));
     if (v && typeof v === "object") {
@@ -58,6 +64,7 @@
     }
     return v;
   }
+  __name(normalizeValue, "normalizeValue");
   function normalizeScoreJson(obj) {
     const out = normalizeValue(obj, "");
     fixScoreContent(out);
@@ -77,6 +84,7 @@
     }
     return out;
   }
+  __name(normalizeScoreJson, "normalizeScoreJson");
   function normalizeLyrics(lyrics) {
     if (!Array.isArray(lyrics) || lyrics.length === 0) return lyrics;
     const out = [];
@@ -89,6 +97,7 @@
     }
     return out;
   }
+  __name(normalizeLyrics, "normalizeLyrics");
   function sanitizeChords(score) {
     const tracks = score.tracks ?? [];
     for (const track of tracks) {
@@ -119,6 +128,7 @@
       }
     }
   }
+  __name(sanitizeChords, "sanitizeChords");
   function fixScoreContent(score) {
     const tracks = score.tracks ?? [];
     for (const track of tracks) {
@@ -134,19 +144,22 @@
     }
     sanitizeChords(score);
   }
+  __name(fixScoreContent, "fixScoreContent");
   function isOurFormat(ibe) {
     if (ibe.length < 8) return false;
     const m = new TextEncoder().encode(OUR_MAGIC);
     return ibe[0] === m[0] && ibe[1] === m[1] && ibe[2] === m[2] && ibe[3] === m[3];
   }
+  __name(isOurFormat, "isOurFormat");
   function decodeOriginalIbeToJson(ibe) {
     const xored = xorBytes(ibe, ORIGINAL_KEY);
     const arr = getAr()(xored);
     const json = new TextDecoder().decode(new Uint8Array(arr.buffer, arr.byteOffset, arr.length));
     return normalizeScoreJson(JSON.parse(json));
   }
+  __name(decodeOriginalIbeToJson, "decodeOriginalIbeToJson");
 
-  // native-macos/.build/studio-bundle-tooling-20261024-a/node_modules/@coderline/alphatab/dist/alphaTab.core.mjs
+  // node_modules/@coderline/alphatab/dist/alphaTab.core.mjs
   var import_meta = {};
   /*!
   * alphaTab v1.8.4 (, build 34)
@@ -199,7 +212,7 @@
   * @license
   */
   var __defProp2 = Object.defineProperty;
-  var __exportAll = (all, no_symbols) => {
+  var __exportAll = /* @__PURE__ */ __name((all, no_symbols) => {
     let target = {};
     for (var name in all) __defProp2(target, name, {
       get: all[name],
@@ -207,8 +220,8 @@
     });
     if (!no_symbols) __defProp2(target, Symbol.toStringTag, { value: "Module" });
     return target;
-  };
-  var ResizeObserverPolyfill = class {
+  }, "__exportAll");
+  var _ResizeObserverPolyfill = class _ResizeObserverPolyfill {
     constructor(callback) {
       __publicField(this, "_callback");
       __publicField(this, "_targets", /* @__PURE__ */ new Set());
@@ -236,7 +249,9 @@
       this._callback(entries, this);
     }
   };
-  var IntersectionObserverPolyfill = class {
+  __name(_ResizeObserverPolyfill, "ResizeObserverPolyfill");
+  var ResizeObserverPolyfill = _ResizeObserverPolyfill;
+  var _IntersectionObserverPolyfill = class _IntersectionObserverPolyfill {
     constructor(callback) {
       __publicField(this, "_callback");
       __publicField(this, "_elements", []);
@@ -273,6 +288,8 @@
       if (entries.length) this._callback(entries, this);
     }
   };
+  __name(_IntersectionObserverPolyfill, "IntersectionObserverPolyfill");
+  var IntersectionObserverPolyfill = _IntersectionObserverPolyfill;
   (() => {
     if (typeof Symbol.dispose === "undefined") Symbol.dispose = /* @__PURE__ */ Symbol("Symbol.dispose");
     if (typeof window !== "undefined") {
@@ -297,13 +314,15 @@
     AlphaTabErrorType2[AlphaTabErrorType2["AlphaTex"] = 2] = "AlphaTex";
     return AlphaTabErrorType2;
   })({});
-  var AlphaTabError = class extends Error {
+  var _AlphaTabError = class _AlphaTabError extends Error {
     constructor(type, message = "", inner) {
       super(message ?? "", { cause: inner });
       __publicField(this, "type");
       this.type = type;
     }
   };
+  __name(_AlphaTabError, "AlphaTabError");
+  var AlphaTabError = _AlphaTabError;
   var _VersionInfo = class _VersionInfo {
     static print(print) {
       print(`alphaTab ${_VersionInfo.version}`);
@@ -311,6 +330,7 @@
       print(`build date: ${_VersionInfo.date}`);
     }
   };
+  __name(_VersionInfo, "VersionInfo");
   __publicField(_VersionInfo, "version", "1.8.4");
   __publicField(_VersionInfo, "date", "2026-07-05T14:46:18.224Z");
   __publicField(_VersionInfo, "commit", "022a45c8e42370f9e12e68949d11eada370da83d");
@@ -460,6 +480,7 @@
       return Math.min(Math.max(velocity, 1), 127);
     }
   };
+  __name(_MidiUtils, "MidiUtils");
   __publicField(_MidiUtils, "QuarterTime", 960);
   __publicField(_MidiUtils, "_minVelocity", 15);
   __publicField(_MidiUtils, "VelocityIncrement", 16);
@@ -473,7 +494,7 @@
     AutomationType2[AutomationType2["Bank"] = 4] = "Bank";
     return AutomationType2;
   })({});
-  var SyncPointData = class {
+  var _SyncPointData = class _SyncPointData {
     constructor() {
       /**
       * Indicates for which repeat occurence this sync point is valid (e.g. 0 on the first time played, 1 on the second time played)
@@ -486,7 +507,9 @@
       __publicField(this, "millisecondOffset", 0);
     }
   };
-  var Automation = class _Automation {
+  __name(_SyncPointData, "SyncPointData");
+  var SyncPointData = _SyncPointData;
+  var _Automation = class _Automation {
     constructor() {
       /**
       * Gets or sets whether the automation is applied linear.
@@ -545,7 +568,9 @@
       return automation;
     }
   };
-  var BendPoint = class {
+  __name(_Automation, "Automation");
+  var Automation = _Automation;
+  var _BendPoint = class _BendPoint {
     /**
     * Initializes a new instance of the {@link BendPoint} class.
     * @param offset The offset.
@@ -564,8 +589,10 @@
       this.value = value;
     }
   };
-  __publicField(BendPoint, "MaxPosition", 60);
-  __publicField(BendPoint, "MaxValue", 12);
+  __name(_BendPoint, "BendPoint");
+  __publicField(_BendPoint, "MaxPosition", 60);
+  __publicField(_BendPoint, "MaxValue", 12);
+  var BendPoint = _BendPoint;
   var BendStyle = /* @__PURE__ */ (function(BendStyle2) {
     BendStyle2[BendStyle2["Default"] = 0] = "Default";
     BendStyle2[BendStyle2["Gradual"] = 1] = "Gradual";
@@ -680,13 +707,15 @@
     SlideOutType2[SlideOutType2["PickSlideUp"] = 6] = "PickSlideUp";
     return SlideOutType2;
   })({});
-  var Slur = class {
+  var _Slur = class _Slur {
     constructor() {
       __publicField(this, "originNote");
       __publicField(this, "destinationNote");
       __publicField(this, "segments", []);
     }
   };
+  __name(_Slur, "Slur");
+  var Slur = _Slur;
   var SlurSegmentKind = /* @__PURE__ */ (function(SlurSegmentKind2) {
     SlurSegmentKind2[SlurSegmentKind2["HammerPull"] = 0] = "HammerPull";
     SlurSegmentKind2[SlurSegmentKind2["LegatoSlide"] = 1] = "LegatoSlide";
@@ -989,6 +1018,7 @@
       return true;
     }
   };
+  __name(_NotationSettings, "NotationSettings");
   /**
   * Gets the default configuration of the {@see notationElements} setting. Do not modify
   * this map as it might not result in the expected side effects.
@@ -996,7 +1026,7 @@
   */
   __publicField(_NotationSettings, "defaultElements", /* @__PURE__ */ new Map([[13, false]]));
   var NotationSettings = _NotationSettings;
-  var Lazy = class {
+  var _Lazy = class _Lazy {
     constructor(factory) {
       __publicField(this, "_factory");
       __publicField(this, "_value");
@@ -1013,6 +1043,8 @@
       this._value = void 0;
     }
   };
+  __name(_Lazy, "Lazy");
+  var Lazy = _Lazy;
   var LogLevel = /* @__PURE__ */ (function(LogLevel2) {
     LogLevel2[LogLevel2["None"] = 0] = "None";
     LogLevel2[LogLevel2["Debug"] = 1] = "Debug";
@@ -1038,6 +1070,7 @@
       console.error(_ConsoleLogger._format(category, msg), ...details);
     }
   };
+  __name(_ConsoleLogger, "ConsoleLogger");
   __publicField(_ConsoleLogger, "logLevel", LogLevel.Info);
   var ConsoleLogger = _ConsoleLogger;
   var _Logger = class _Logger {
@@ -1057,6 +1090,7 @@
       if (_Logger._shouldLog(LogLevel.Error)) _Logger.log.error(category, msg, ...details);
     }
   };
+  __name(_Logger, "Logger");
   __publicField(_Logger, "logLevel", LogLevel.Info);
   __publicField(_Logger, "log", new ConsoleLogger());
   var Logger = _Logger;
@@ -1087,7 +1121,7 @@
     SimileMark2[SimileMark2["SecondOfDouble"] = 3] = "SecondOfDouble";
     return SimileMark2;
   })({});
-  var ElementStyle = class {
+  var _ElementStyle = class _ElementStyle {
     constructor() {
       /**
       * Changes the color of the specified sub-element within the element this style container belongs to.
@@ -1097,6 +1131,8 @@
       __publicField(this, "colors", /* @__PURE__ */ new Map());
     }
   };
+  __name(_ElementStyle, "ElementStyle");
+  var ElementStyle = _ElementStyle;
   var KeySignature = /* @__PURE__ */ (function(KeySignature2) {
     KeySignature2[KeySignature2["Cb"] = -7] = "Cb";
     KeySignature2[KeySignature2["Gb"] = -6] = "Gb";
@@ -1126,7 +1162,7 @@
     SustainPedalMarkerType2[SustainPedalMarkerType2["Up"] = 2] = "Up";
     return SustainPedalMarkerType2;
   })({});
-  var SustainPedalMarker = class {
+  var _SustainPedalMarker = class _SustainPedalMarker {
     constructor() {
       /**
       * The relative position of pedal markers within the bar.
@@ -1155,6 +1191,8 @@
       __publicField(this, "previousPedalMarker", null);
     }
   };
+  __name(_SustainPedalMarker, "SustainPedalMarker");
+  var SustainPedalMarker = _SustainPedalMarker;
   var BarSubElement = /* @__PURE__ */ (function(BarSubElement2) {
     BarSubElement2[BarSubElement2["StandardNotationRepeats"] = 0] = "StandardNotationRepeats";
     BarSubElement2[BarSubElement2["GuitarTabsRepeats"] = 1] = "GuitarTabsRepeats";
@@ -1182,8 +1220,10 @@
     BarSubElement2[BarSubElement2["NumberedStaffLine"] = 23] = "NumberedStaffLine";
     return BarSubElement2;
   })({});
-  var BarStyle = class extends ElementStyle {
+  var _BarStyle = class _BarStyle extends ElementStyle {
   };
+  __name(_BarStyle, "BarStyle");
+  var BarStyle = _BarStyle;
   var BarLineStyle = /* @__PURE__ */ (function(BarLineStyle2) {
     BarLineStyle2[BarLineStyle2["Automatic"] = 0] = "Automatic";
     BarLineStyle2[BarLineStyle2["Dashed"] = 1] = "Dashed";
@@ -1439,6 +1479,7 @@
       return duration;
     }
   };
+  __name(_Bar, "Bar");
   __publicField(_Bar, "_globalBarId", 0);
   var Bar = _Bar;
   var TripletFeel = /* @__PURE__ */ (function(TripletFeel2) {
@@ -1451,7 +1492,7 @@
     TripletFeel2[TripletFeel2["Scottish8th"] = 6] = "Scottish8th";
     return TripletFeel2;
   })({});
-  var BeamingRules = class _BeamingRules {
+  var _BeamingRules = class _BeamingRules {
     constructor() {
       __publicField(this, "_singleGroupKey");
       /**
@@ -1526,7 +1567,9 @@
       this.uniqueId = uniqueId;
     }
   };
-  var MasterBar = class {
+  __name(_BeamingRules, "BeamingRules");
+  var BeamingRules = _BeamingRules;
+  var _MasterBar = class _MasterBar {
     constructor() {
       /**
       * Gets or sets the bitflag for the alternate endings. Each bit defines for which repeat counts
@@ -1767,7 +1810,9 @@
       if (this.beamingRules) sharedDataBag.set("beamingRules", beamingRules);
     }
   };
-  __publicField(MasterBar, "MaxAlternateEndings", 8);
+  __name(_MasterBar, "MasterBar");
+  __publicField(_MasterBar, "MaxAlternateEndings", 8);
+  var MasterBar = _MasterBar;
   var BracketExtendMode = /* @__PURE__ */ (function(BracketExtendMode2) {
     BracketExtendMode2[BracketExtendMode2["NoBrackets"] = 0] = "NoBrackets";
     BracketExtendMode2[BracketExtendMode2["GroupStaves"] = 1] = "GroupStaves";
@@ -1796,7 +1841,7 @@
     BarNumberDisplay2[BarNumberDisplay2["Hide"] = 2] = "Hide";
     return BarNumberDisplay2;
   })({});
-  var RenderStylesheet = class {
+  var _RenderStylesheet = class _RenderStylesheet {
     constructor() {
       /**
       * Whether dynamics are hidden.
@@ -1889,7 +1934,9 @@
       __publicField(this, "barNumberDisplay", 0);
     }
   };
-  var RepeatGroup = class {
+  __name(_RenderStylesheet, "RenderStylesheet");
+  var RenderStylesheet = _RenderStylesheet;
+  var _RepeatGroup = class _RepeatGroup {
     constructor() {
       /**
       * All masterbars repeated within this group
@@ -1932,7 +1979,9 @@
       }
     }
   };
-  var GraceGroup = class {
+  __name(_RepeatGroup, "RepeatGroup");
+  var RepeatGroup = _RepeatGroup;
+  var _GraceGroup = class _GraceGroup {
     constructor() {
       /**
       * All beats within this group.
@@ -1961,12 +2010,16 @@
       if (this.beats.length > 0) this.id = `${this.beats[0].absoluteDisplayStart}_${this.beats[0].voice.index}`;
     }
   };
+  __name(_GraceGroup, "GraceGroup");
+  var GraceGroup = _GraceGroup;
   var VoiceSubElement = /* @__PURE__ */ (function(VoiceSubElement2) {
     VoiceSubElement2[VoiceSubElement2["Glyphs"] = 0] = "Glyphs";
     return VoiceSubElement2;
   })({});
-  var VoiceStyle = class extends ElementStyle {
+  var _VoiceStyle = class _VoiceStyle extends ElementStyle {
   };
+  __name(_VoiceStyle, "VoiceStyle");
+  var VoiceStyle = _VoiceStyle;
   var _Voice$1 = class _Voice$1 {
     constructor() {
       __publicField(this, "_beatLookup");
@@ -2149,6 +2202,7 @@
       return lastBeat.playbackStart + lastBeat.playbackDuration - firstBeat.playbackStart;
     }
   };
+  __name(_Voice$1, "Voice$1");
   __publicField(_Voice$1, "_globalVoiceId", 0);
   var Voice$1 = _Voice$1;
   var TextAlign = /* @__PURE__ */ (function(TextAlign2) {
@@ -2164,7 +2218,7 @@
     TextBaseline2[TextBaseline2["Alphabetic"] = 3] = "Alphabetic";
     return TextBaseline2;
   })({});
-  var MeasuredText = class {
+  var _MeasuredText = class _MeasuredText {
     constructor(width, height) {
       /**
       * Returns the width of a segment of inline text in CSS pixels.
@@ -2178,7 +2232,9 @@
       this.height = height;
     }
   };
-  var CanvasHelper = class {
+  __name(_MeasuredText, "MeasuredText");
+  var MeasuredText = _MeasuredText;
+  var _CanvasHelper = class _CanvasHelper {
     static fillMusicFontSymbolSafe(canvas, x, y, relativeScale, symbol, centerAtPosition) {
       if (!canvas.settings.display.resources.engravingSettings.hasSymbol(symbol)) return;
       canvas.fillMusicFontSymbol(x, y, relativeScale, symbol, centerAtPosition);
@@ -2189,6 +2245,8 @@
       canvas.fillMusicFontSymbols(x, y, relativeScale, symbolsToDraw, centerAtPosition);
     }
   };
+  __name(_CanvasHelper, "CanvasHelper");
+  var CanvasHelper = _CanvasHelper;
   var ScoreSubElement = /* @__PURE__ */ (function(ScoreSubElement2) {
     ScoreSubElement2[ScoreSubElement2["Title"] = 0] = "Title";
     ScoreSubElement2[ScoreSubElement2["SubTitle"] = 1] = "SubTitle";
@@ -2279,9 +2337,10 @@
       return replaced;
     }
   };
+  __name(_HeaderFooterStyle, "HeaderFooterStyle");
   __publicField(_HeaderFooterStyle, "_placeholderPattern", /%([^%]+)%/g);
   var HeaderFooterStyle = _HeaderFooterStyle;
-  var ScoreStyle = class extends ElementStyle {
+  var _ScoreStyle = class _ScoreStyle extends ElementStyle {
     constructor() {
       super(...arguments);
       /**
@@ -2290,10 +2349,11 @@
       __publicField(this, "headerAndFooter", /* @__PURE__ */ new Map());
     }
   };
+  __name(_ScoreStyle, "ScoreStyle");
   /**
   * The default styles applied to headers and footers if not specified
   */
-  __publicField(ScoreStyle, "defaultHeaderAndFooter", /* @__PURE__ */ new Map([
+  __publicField(_ScoreStyle, "defaultHeaderAndFooter", /* @__PURE__ */ new Map([
     [0, new HeaderFooterStyle("%TITLE%", void 0, TextAlign.Center)],
     [1, new HeaderFooterStyle("%SUBTITLE%", void 0, TextAlign.Center)],
     [2, new HeaderFooterStyle("%ARTIST%", void 0, TextAlign.Center)],
@@ -2305,7 +2365,8 @@
     [8, new HeaderFooterStyle("%COPYRIGHT%", void 0, TextAlign.Center)],
     [9, new HeaderFooterStyle("All Rights Reserved - International Copyright Secured", true, TextAlign.Center)]
   ]));
-  var Score = class {
+  var ScoreStyle = _ScoreStyle;
+  var _Score = class _Score {
     constructor() {
       __publicField(this, "_currentRepeatGroup", null);
       __publicField(this, "_openedRepeatGroups", []);
@@ -2497,8 +2558,11 @@
       return syncPoints;
     }
   };
+  __name(_Score, "Score");
+  var Score = _Score;
   var _SynthConstants = class _SynthConstants {
   };
+  __name(_SynthConstants, "SynthConstants");
   __publicField(_SynthConstants, "DefaultChannelCount", 17);
   __publicField(_SynthConstants, "MetronomeKey", 33);
   __publicField(_SynthConstants, "AudioChannels", 2);
@@ -2528,7 +2592,7 @@
   */
   __publicField(_SynthConstants, "AudibleLevelThreshold", 1e-3);
   var SynthConstants = _SynthConstants;
-  var TuningParseResult = class {
+  var _TuningParseResult = class _TuningParseResult {
     constructor() {
       __publicField(this, "note", null);
       __publicField(this, "tone", new TuningParseResultTone());
@@ -2538,7 +2602,9 @@
       return this.octave * 12 + this.tone.noteValue;
     }
   };
-  var TuningParseResultTone = class {
+  __name(_TuningParseResult, "TuningParseResult");
+  var TuningParseResult = _TuningParseResult;
+  var _TuningParseResultTone = class _TuningParseResultTone {
     constructor(noteValue = 0, accidentalMode = NoteAccidentalMode.Default) {
       __publicField(this, "noteValue");
       __publicField(this, "accidentalMode");
@@ -2546,6 +2612,8 @@
       this.accidentalMode = accidentalMode;
     }
   };
+  __name(_TuningParseResultTone, "TuningParseResultTone");
+  var TuningParseResultTone = _TuningParseResultTone;
   var _ModelUtils = class _ModelUtils {
     static _buildDurationIndices() {
       return new Map(Object.values(Duration).filter((k) => typeof k === "number").map((d) => [d, d < 0 ? 0 : Math.log2(d) | 0]));
@@ -3033,6 +3101,7 @@
       return keySignatureType === KeySignatureType.Minor ? _ModelUtils._minorKeySignatureTonicDegrees[ksi] : _ModelUtils._majorKeySignatureTonicDegrees[ksi];
     }
   };
+  __name(_ModelUtils, "ModelUtils");
   __publicField(_ModelUtils, "_durationIndices", _ModelUtils._buildDurationIndices());
   /**
   * @internal
@@ -3976,6 +4045,7 @@
       return _MusicFontSymbolLookup._blackNoteHeadGlyphs.has(glph);
     }
   };
+  __name(_MusicFontSymbolLookup, "MusicFontSymbolLookup");
   __publicField(_MusicFontSymbolLookup, "_allMusicFontSymbols", []);
   __publicField(_MusicFontSymbolLookup, "_blackNoteHeadGlyphs", /* @__PURE__ */ new Set());
   var MusicFontSymbolLookup = _MusicFontSymbolLookup;
@@ -3986,7 +4056,7 @@
     TechniqueSymbolPlacement2[TechniqueSymbolPlacement2["Outside"] = 3] = "Outside";
     return TechniqueSymbolPlacement2;
   })({});
-  var InstrumentArticulation = class _InstrumentArticulation {
+  var _InstrumentArticulation = class _InstrumentArticulation {
     constructor(elementType = "", staffLine = 0, outputMidiNumber = 0, noteHeadDefault = MusicFontSymbol.None, noteHeadHalf = MusicFontSymbol.None, noteHeadWhole = MusicFontSymbol.None, techniqueSymbol = MusicFontSymbol.None, techniqueSymbolPlacement = 1, id = 0) {
       /**
       * An internal ID to identify this articulation for purposes like
@@ -4064,6 +4134,8 @@
       }
     }
   };
+  __name(_InstrumentArticulation, "InstrumentArticulation");
+  var InstrumentArticulation = _InstrumentArticulation;
   var _PercussionMapper = class _PercussionMapper {
     static articulationFromElementVariation(element, variation) {
       if (element < _PercussionMapper._gp6ElementAndVariationToArticulation.length) {
@@ -4139,6 +4211,7 @@
       return lookup.has(uniqueId) ? lookup.get(uniqueId) : void 0;
     }
   };
+  __name(_PercussionMapper, "PercussionMapper");
   __publicField(_PercussionMapper, "instrumentArticulations", new Map([
     InstrumentArticulation.create(38, "Snare", 3, 38, MusicFontSymbol.NoteheadBlack, MusicFontSymbol.NoteheadHalf, MusicFontSymbol.NoteheadWhole),
     InstrumentArticulation.create(37, "Snare", 3, 37, MusicFontSymbol.NoteheadXBlack, MusicFontSymbol.NoteheadXBlack, MusicFontSymbol.NoteheadXBlack),
@@ -4448,7 +4521,7 @@
     NoteOrnament2[NoteOrnament2["LowerMordent"] = 4] = "LowerMordent";
     return NoteOrnament2;
   })({});
-  var NoteIdBag = class {
+  var _NoteIdBag = class _NoteIdBag {
     constructor() {
       __publicField(this, "tieDestinationNoteId", -1);
       __publicField(this, "tieOriginNoteId", -1);
@@ -4460,6 +4533,8 @@
       __publicField(this, "slideOriginNoteId", -1);
     }
   };
+  __name(_NoteIdBag, "NoteIdBag");
+  var NoteIdBag = _NoteIdBag;
   var NoteSubElement = /* @__PURE__ */ (function(NoteSubElement2) {
     NoteSubElement2[NoteSubElement2["Effects"] = 0] = "Effects";
     NoteSubElement2[NoteSubElement2["StandardNotationNoteHead"] = 1] = "StandardNotationNoteHead";
@@ -4474,7 +4549,7 @@
     NoteSubElement2[NoteSubElement2["NumberedEffects"] = 10] = "NumberedEffects";
     return NoteSubElement2;
   })({});
-  var NoteStyle = class extends ElementStyle {
+  var _NoteStyle = class _NoteStyle extends ElementStyle {
     constructor() {
       super(...arguments);
       /**
@@ -4487,6 +4562,8 @@
       __publicField(this, "noteHeadCenterOnStem");
     }
   };
+  __name(_NoteStyle, "NoteStyle");
+  var NoteStyle = _NoteStyle;
   var _Note = class _Note {
     constructor() {
       /**
@@ -5334,6 +5411,7 @@
       return false;
     }
   };
+  __name(_Note, "Note");
   /**
   * @internal
   */
@@ -5386,6 +5464,7 @@
       return true;
     }
   };
+  __name(_TupletGroup, "TupletGroup");
   __publicField(_TupletGroup, "_halfTicks", 1920);
   __publicField(_TupletGroup, "_quarterTicks", 960);
   __publicField(_TupletGroup, "_eighthTicks", 480);
@@ -5467,7 +5546,7 @@
     TremoloPickingStyle2[TremoloPickingStyle2["BuzzRoll"] = 1] = "BuzzRoll";
     return TremoloPickingStyle2;
   })({});
-  var TremoloPickingEffect = class {
+  var _TremoloPickingEffect = class _TremoloPickingEffect {
     constructor() {
       /**
       * The number of marks for the tremolo.
@@ -5501,14 +5580,16 @@
       return MidiUtils.valueToTicks(actualDuration);
     }
   };
+  __name(_TremoloPickingEffect, "TremoloPickingEffect");
   /**
   * The minimum number of marks for the tremolo picking effect to be valid.
   */
-  __publicField(TremoloPickingEffect, "minMarks", 0);
+  __publicField(_TremoloPickingEffect, "minMarks", 0);
   /**
   * The max number of marks for the tremolo picking effect to be valid.
   */
-  __publicField(TremoloPickingEffect, "maxMarks", 5);
+  __publicField(_TremoloPickingEffect, "maxMarks", 5);
+  var TremoloPickingEffect = _TremoloPickingEffect;
   var BeatBeamingMode = /* @__PURE__ */ (function(BeatBeamingMode2) {
     BeatBeamingMode2[BeatBeamingMode2["Auto"] = 0] = "Auto";
     BeatBeamingMode2[BeatBeamingMode2["ForceSplitToNext"] = 1] = "ForceSplitToNext";
@@ -5542,8 +5623,10 @@
     BeatSubElement2[BeatSubElement2["NumberedTuplet"] = 22] = "NumberedTuplet";
     return BeatSubElement2;
   })({});
-  var BeatStyle = class extends ElementStyle {
+  var _BeatStyle = class _BeatStyle extends ElementStyle {
   };
+  __name(_BeatStyle, "BeatStyle");
+  var BeatStyle = _BeatStyle;
   var _Beat = class _Beat {
     constructor() {
       /**
@@ -6313,9 +6396,10 @@
       }
     }
   };
+  __name(_Beat, "Beat");
   __publicField(_Beat, "_globalBeatId", 0);
   var Beat = _Beat;
-  var BendPointCloner = class {
+  var _BendPointCloner = class _BendPointCloner {
     static clone(original) {
       const clone = new BendPoint();
       clone.offset = original.offset;
@@ -6323,7 +6407,9 @@
       return clone;
     }
   };
-  var NoteCloner = class {
+  __name(_BendPointCloner, "BendPointCloner");
+  var BendPointCloner = _BendPointCloner;
+  var _NoteCloner = class _NoteCloner {
     static clone(original) {
       const clone = new Note();
       clone.index = original.index;
@@ -6367,7 +6453,9 @@
       return clone;
     }
   };
-  var SyncPointDataCloner = class {
+  __name(_NoteCloner, "NoteCloner");
+  var NoteCloner = _NoteCloner;
+  var _SyncPointDataCloner = class _SyncPointDataCloner {
     static clone(original) {
       const clone = new SyncPointData();
       clone.barOccurence = original.barOccurence;
@@ -6375,7 +6463,9 @@
       return clone;
     }
   };
-  var AutomationCloner = class {
+  __name(_SyncPointDataCloner, "SyncPointDataCloner");
+  var SyncPointDataCloner = _SyncPointDataCloner;
+  var _AutomationCloner = class _AutomationCloner {
     static clone(original) {
       const clone = new Automation();
       clone.isLinear = original.isLinear;
@@ -6388,7 +6478,9 @@
       return clone;
     }
   };
-  var TremoloPickingEffectCloner = class {
+  __name(_AutomationCloner, "AutomationCloner");
+  var AutomationCloner = _AutomationCloner;
+  var _TremoloPickingEffectCloner = class _TremoloPickingEffectCloner {
     static clone(original) {
       const clone = new TremoloPickingEffect();
       clone.marks = original.marks;
@@ -6396,7 +6488,9 @@
       return clone;
     }
   };
-  var BeatCloner = class {
+  __name(_TremoloPickingEffectCloner, "TremoloPickingEffectCloner");
+  var TremoloPickingEffectCloner = _TremoloPickingEffectCloner;
+  var _BeatCloner = class _BeatCloner {
     static clone(original) {
       const clone = new Beat();
       clone.index = original.index;
@@ -6456,6 +6550,8 @@
       return clone;
     }
   };
+  __name(_BeatCloner, "BeatCloner");
+  var BeatCloner = _BeatCloner;
   var _AlphaTex1EnumMappings = class _AlphaTex1EnumMappings {
     static _reverse(map) {
       const reversed = /* @__PURE__ */ new Map();
@@ -6463,6 +6559,7 @@
       return reversed;
     }
   };
+  __name(_AlphaTex1EnumMappings, "AlphaTex1EnumMappings");
   __publicField(_AlphaTex1EnumMappings, "whammyType", /* @__PURE__ */ new Map([
     ["custom", 1],
     ["dive", 2],
@@ -6864,6 +6961,7 @@
       return new Map(signatures.map((s) => [s[0], _AlphaTex1LanguageDefinitions._simple(s[1])]));
     }
   };
+  __name(_AlphaTex1LanguageDefinitions, "AlphaTex1LanguageDefinitions");
   __publicField(_AlphaTex1LanguageDefinitions, "scoreMetaDataSignatures", _AlphaTex1LanguageDefinitions._signatures([
     ["title", [[
       [[17, 10], 0],
@@ -8076,7 +8174,7 @@
     AlphaTexDiagnosticCode2[AlphaTexDiagnosticCode2["AT400"] = 400] = "AT400";
     return AlphaTexDiagnosticCode2;
   })({});
-  var AlphaTexDiagnosticBag = class {
+  var _AlphaTexDiagnosticBag = class _AlphaTexDiagnosticBag {
     constructor() {
       __publicField(this, "_hasErrors", false);
       __publicField(this, "items", []);
@@ -8095,6 +8193,8 @@
       return this.items[Symbol.iterator]();
     }
   };
+  __name(_AlphaTexDiagnosticBag, "AlphaTexDiagnosticBag");
+  var AlphaTexDiagnosticBag = _AlphaTexDiagnosticBag;
   var AlphaTexAccidentalMode = /* @__PURE__ */ (function(AlphaTexAccidentalMode2) {
     AlphaTexAccidentalMode2[AlphaTexAccidentalMode2["Auto"] = 0] = "Auto";
     AlphaTexAccidentalMode2[AlphaTexAccidentalMode2["Explicit"] = 1] = "Explicit";
@@ -8168,11 +8268,12 @@
       return _TypeConversions._dataView.getInt8(0);
     }
   };
+  __name(_TypeConversions, "TypeConversions");
   __publicField(_TypeConversions, "_conversionBuffer", /* @__PURE__ */ new ArrayBuffer(8));
   __publicField(_TypeConversions, "_conversionByteArray", new Uint8Array(_TypeConversions._conversionBuffer));
   __publicField(_TypeConversions, "_dataView", new DataView(_TypeConversions._conversionBuffer));
   var TypeConversions = _TypeConversions;
-  var IOHelper = class _IOHelper {
+  var _IOHelper = class _IOHelper {
     static readInt32BE(input) {
       const ch1 = input.readByte();
       const ch2 = input.readByte();
@@ -8348,6 +8449,8 @@
       return charCode >= 56320 && charCode <= 57343;
     }
   };
+  __name(_IOHelper, "IOHelper");
+  var IOHelper = _IOHelper;
   var _AlphaTexLexer = class _AlphaTexLexer {
     constructor(input) {
       __publicField(this, "_codepoints");
@@ -8733,6 +8836,7 @@
       return ch === 32 || ch === 10 || ch === 13 || ch === 9 || ch === 11;
     }
   };
+  __name(_AlphaTexLexer, "AlphaTexLexer");
   __publicField(_AlphaTexLexer, "_eof", 0);
   __publicField(_AlphaTexLexer, "_terminalTokens", /* @__PURE__ */ new Map([
     [47, (l) => l._comment()],
@@ -9262,9 +9366,10 @@
       return valueList;
     }
   };
+  __name(_AlphaTexParser, "AlphaTexParser");
   __publicField(_AlphaTexParser, "_allowValuesAfterProperties", /* @__PURE__ */ new Set(["chord"]));
   var AlphaTexParser = _AlphaTexParser;
-  var Atnf = class _Atnf {
+  var _Atnf = class _Atnf {
     static ident(text) {
       return {
         nodeType: AlphaTexNodeType.Ident,
@@ -9348,6 +9453,8 @@
       });
     }
   };
+  __name(_Atnf, "Atnf");
+  var Atnf = _Atnf;
   var _AlphaTex1MetaDataReader = class _AlphaTex1MetaDataReader {
     hasMetaDataArguments(metaData) {
       const tag = metaData.tag.text.toLowerCase();
@@ -9471,7 +9578,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
     _filterCandidates(parser, candidates, argValues, endOfListTypes) {
       const parseFull = parser.mode === AlphaTexParseMode.Full;
-      const trackValue = (value, overloadIndex) => {
+      const trackValue = /* @__PURE__ */ __name((value, overloadIndex) => {
         const candidate = candidates.get(overloadIndex);
         if (value.nodeType === AlphaTexNodeType.LParen) {
           const args = parser.argumentList();
@@ -9493,10 +9600,10 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
             parser.lexer.advance();
           }
         }
-      };
-      const extendToFloat = (value) => {
+      }, "trackValue");
+      const extendToFloat = /* @__PURE__ */ __name((value) => {
         parser.lexer.extendToFloat(value);
-      };
+      }, "extendToFloat");
       const argTypes = _AlphaTex1MetaDataReader._argumentTypes;
       while (candidates.size > 1 || candidates.size > 0 && !_AlphaTex1MetaDataReader._hasExactMatch(candidates)) {
         const value = parser.lexer.peekToken();
@@ -9678,6 +9785,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return expected.expectedTypes.has(AlphaTexNodeType.Arguments) || expected.parseMode === ArgumentListParseTypesMode.ValueListWithoutParenthesis || expected.parseMode === ArgumentListParseTypesMode.RequiredAsValueList;
     }
   };
+  __name(_AlphaTex1MetaDataReader, "AlphaTex1MetaDataReader");
   __publicField(_AlphaTex1MetaDataReader, "instance", new _AlphaTex1MetaDataReader());
   __publicField(_AlphaTex1MetaDataReader, "_argumentTypes", /* @__PURE__ */ new Set([
     AlphaTexNodeType.LParen,
@@ -9723,6 +9831,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return [bank & 127, bank >> 7 & 127];
     }
   };
+  __name(_GeneralMidi, "GeneralMidi");
   __publicField(_GeneralMidi, "_values", /* @__PURE__ */ new Map([
     ["acousticgrandpiano", 0],
     ["brightacousticpiano", 1],
@@ -9854,7 +9963,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     ["gunshot", 127]
   ]));
   var GeneralMidi = _GeneralMidi;
-  var Chord = class {
+  var _Chord = class _Chord {
     constructor() {
       /**
       * Gets or sets the name of the chord
@@ -9907,11 +10016,15 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       ].join("|");
     }
   };
-  var FormatError = class extends AlphaTabError {
+  __name(_Chord, "Chord");
+  var Chord = _Chord;
+  var _FormatError = class _FormatError extends AlphaTabError {
     constructor(message) {
       super(AlphaTabErrorType.Format, message);
     }
   };
+  __name(_FormatError, "FormatError");
+  var FormatError = _FormatError;
   var _Color = class _Color {
     /**
     * Initializes a new instance of the {@link Color} class.
@@ -9984,6 +10097,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return obj === null ? null : obj.raw;
     }
   };
+  __name(_Color, "Color");
   __publicField(_Color, "BlackRgb", "#000000");
   var Color = _Color;
   var FermataType = /* @__PURE__ */ (function(FermataType2) {
@@ -9992,7 +10106,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     FermataType2[FermataType2["Long"] = 2] = "Long";
     return FermataType2;
   })({});
-  var Fermata = class {
+  var _Fermata = class _Fermata {
     constructor() {
       /**
       * Gets or sets the type of fermata.
@@ -10004,6 +10118,8 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "length", 0);
     }
   };
+  __name(_Fermata, "Fermata");
+  var Fermata = _Fermata;
   var _Lyrics = class _Lyrics {
     constructor() {
       /**
@@ -10115,6 +10231,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return endLength !== chunk.length ? chunk.substr(0, endLength) : chunk;
     }
   };
+  __name(_Lyrics, "Lyrics");
   __publicField(_Lyrics, "_charCodeLF", 10);
   __publicField(_Lyrics, "_charCodeTab", 9);
   __publicField(_Lyrics, "_charCodeCR", 13);
@@ -10123,7 +10240,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   __publicField(_Lyrics, "_charCodeBrackedOpen", 91);
   __publicField(_Lyrics, "_charCodeDash", 45);
   var Lyrics = _Lyrics;
-  var Section = class {
+  var _Section = class _Section {
     constructor() {
       /**
       * Gets or sets the marker ID for this section.
@@ -10135,6 +10252,8 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "text", "");
     }
   };
+  __name(_Section, "Section");
+  var Section = _Section;
   var _Tuning = class _Tuning {
     /**
     * Initializes a new instance of the {@link Tuning} class.
@@ -10604,6 +10723,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_Tuning, "Tuning");
   __publicField(_Tuning, "_sevenStrings", []);
   __publicField(_Tuning, "_sixStrings", []);
   __publicField(_Tuning, "_fiveStrings", []);
@@ -10755,9 +10875,10 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       bars.push(bar);
     }
   };
+  __name(_Staff, "Staff");
   __publicField(_Staff, "DefaultStandardNotationLineCount", 5);
   var Staff = _Staff;
-  var PlaybackInformation = class {
+  var _PlaybackInformation = class _PlaybackInformation {
     constructor() {
       /**
       * Gets or sets the volume (0-16)
@@ -10797,6 +10918,8 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "isSolo", false);
     }
   };
+  __name(_PlaybackInformation, "PlaybackInformation");
+  var PlaybackInformation = _PlaybackInformation;
   var TrackSubElement = /* @__PURE__ */ (function(TrackSubElement2) {
     TrackSubElement2[TrackSubElement2["TrackName"] = 0] = "TrackName";
     TrackSubElement2[TrackSubElement2["BracesAndBrackets"] = 1] = "BracesAndBrackets";
@@ -10804,8 +10927,10 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     TrackSubElement2[TrackSubElement2["StringTuning"] = 3] = "StringTuning";
     return TrackSubElement2;
   })({});
-  var TrackStyle = class extends ElementStyle {
+  var _TrackStyle = class _TrackStyle extends ElementStyle {
   };
+  __name(_TrackStyle, "TrackStyle");
+  var TrackStyle = _TrackStyle;
   var _Track = class _Track {
     constructor() {
       /**
@@ -10925,6 +11050,7 @@ ${_AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_Track, "Track");
   __publicField(_Track, "_shortNameMaxLength", 10);
   var Track = _Track;
   var BeamDirection = /* @__PURE__ */ (function(BeamDirection2) {
@@ -13106,6 +13232,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return properties;
     }
   };
+  __name(_AlphaTex1LanguageHandler, "AlphaTex1LanguageHandler");
   __publicField(_AlphaTex1LanguageHandler, "instance", new _AlphaTex1LanguageHandler());
   __publicField(_AlphaTex1LanguageHandler, "_timeSignatureDenominators", /* @__PURE__ */ new Set([
     1,
@@ -13120,17 +13247,21 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   __publicField(_AlphaTex1LanguageHandler, "_defaultScore", new Score());
   __publicField(_AlphaTex1LanguageHandler, "_defaultTrack", new Track());
   var AlphaTex1LanguageHandler = _AlphaTex1LanguageHandler;
-  var EndOfReaderError = class extends AlphaTabError {
+  var _EndOfReaderError = class _EndOfReaderError extends AlphaTabError {
     constructor() {
       super(AlphaTabErrorType.Format, "Unexpected end of data within reader");
     }
   };
-  var OverflowError = class extends AlphaTabError {
+  __name(_EndOfReaderError, "EndOfReaderError");
+  var EndOfReaderError = _EndOfReaderError;
+  var _OverflowError = class _OverflowError extends AlphaTabError {
     constructor(message) {
       super(AlphaTabErrorType.Format, message);
     }
   };
-  var ThrowingReadable = class {
+  __name(_OverflowError, "OverflowError");
+  var OverflowError = _OverflowError;
+  var _ThrowingReadable = class _ThrowingReadable {
     constructor(readable) {
       __publicField(this, "_readable");
       this._readable = readable;
@@ -13165,7 +13296,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this._readable.readAll();
     }
   };
-  var ScoreImporter = class {
+  __name(_ThrowingReadable, "ThrowingReadable");
+  var ThrowingReadable = _ThrowingReadable;
+  var _ScoreImporter = class _ScoreImporter {
     constructor() {
       __publicField(this, "data");
       __publicField(this, "settings");
@@ -13180,12 +13313,16 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       Score.resetIds();
     }
   };
-  var UnsupportedFormatError = class extends AlphaTabError {
+  __name(_ScoreImporter, "ScoreImporter");
+  var ScoreImporter = _ScoreImporter;
+  var _UnsupportedFormatError = class _UnsupportedFormatError extends AlphaTabError {
     constructor(message = null, inner) {
       super(AlphaTabErrorType.Format, message ?? "Unsupported format", inner);
     }
   };
-  var ByteBuffer = class _ByteBuffer {
+  __name(_UnsupportedFormatError, "UnsupportedFormatError");
+  var UnsupportedFormatError = _UnsupportedFormatError;
+  var _ByteBuffer = class _ByteBuffer {
     constructor() {
       __publicField(this, "_buffer");
       __publicField(this, "length", 0);
@@ -13270,7 +13407,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       destination.write(this._buffer, 0, this.length);
     }
   };
-  var AlphaTexErrorWithDiagnostics = class _AlphaTexErrorWithDiagnostics extends AlphaTabError {
+  __name(_ByteBuffer, "ByteBuffer");
+  var ByteBuffer = _ByteBuffer;
+  var _AlphaTexErrorWithDiagnostics = class _AlphaTexErrorWithDiagnostics extends AlphaTabError {
     constructor(message, lexerDiagnostics, parserDiagnostics, semanticDiagnostics) {
       super(AlphaTabErrorType.AlphaTex, message);
       __publicField(this, "lexerDiagnostics");
@@ -13310,7 +13449,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return s;
     }
   };
-  var AlphaTexImportState = class {
+  __name(_AlphaTexErrorWithDiagnostics, "AlphaTexErrorWithDiagnostics");
+  var AlphaTexErrorWithDiagnostics = _AlphaTexErrorWithDiagnostics;
+  var _AlphaTexImportState = class _AlphaTexImportState {
     constructor() {
       __publicField(this, "trackChannel", 0);
       __publicField(this, "score");
@@ -13343,7 +13484,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "scoreNode");
     }
   };
-  var AlphaTexImporter = class extends ScoreImporter {
+  __name(_AlphaTexImportState, "AlphaTexImportState");
+  var AlphaTexImportState = _AlphaTexImportState;
+  var _AlphaTexImporter = class _AlphaTexImporter extends ScoreImporter {
     constructor() {
       super(...arguments);
       __publicField(this, "_parser");
@@ -13848,7 +13991,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       let hadNewStaff = false;
       let hadNewVoice = false;
       let applyInitialBarMetaToPreviousStaff = false;
-      const resetInitialBarMeta = () => {
+      const resetInitialBarMeta = /* @__PURE__ */ __name(() => {
         if (!initialBarMeta) return;
         initialBarMeta = void 0;
         previousStaff = this._state.currentStaff;
@@ -13856,7 +13999,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
         hadNewStaff = false;
         hadNewVoice = false;
         applyInitialBarMetaToPreviousStaff = false;
-      };
+      }, "resetInitialBarMeta");
       const bar = new Lazy(() => {
         if (!hadNewVoice && !previousBarCompleted) this._state.barIndex++;
         const b = this._getBar(this._state.currentStaff);
@@ -14013,16 +14156,22 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (const b of this._state.currentStaff.bars) while (b.voices.length <= this._state.voiceIndex) b.addVoice(new Voice$1());
     }
   };
-  var Huffman$1 = class {
+  __name(_AlphaTexImporter, "AlphaTexImporter");
+  var AlphaTexImporter = _AlphaTexImporter;
+  var _Huffman$1 = class _Huffman$1 {
   };
-  var Found = class extends Huffman$1 {
+  __name(_Huffman$1, "Huffman$1");
+  var Huffman$1 = _Huffman$1;
+  var _Found = class _Found extends Huffman$1 {
     constructor(n) {
       super();
       __publicField(this, "n");
       this.n = n;
     }
   };
-  var NeedBit = class extends Huffman$1 {
+  __name(_Found, "Found");
+  var Found = _Found;
+  var _NeedBit = class _NeedBit extends Huffman$1 {
     constructor(left, right) {
       super();
       __publicField(this, "left");
@@ -14031,7 +14180,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.right = right;
     }
   };
-  var NeedBits = class extends Huffman$1 {
+  __name(_NeedBit, "NeedBit");
+  var NeedBit = _NeedBit;
+  var _NeedBits = class _NeedBits extends Huffman$1 {
     constructor(n, table) {
       super();
       __publicField(this, "n");
@@ -14040,7 +14191,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.table = table;
     }
   };
-  var HuffTools = class _HuffTools {
+  __name(_NeedBits, "NeedBits");
+  var NeedBits = _NeedBits;
+  var _HuffTools = class _HuffTools {
     static make(lengths, pos, nlengths, maxbits) {
       const counts = [];
       const tmp = [];
@@ -14109,6 +14262,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return 0;
     }
   };
+  __name(_HuffTools, "HuffTools");
+  var HuffTools = _HuffTools;
   var _InflateWindow = class _InflateWindow {
     constructor() {
       __publicField(this, "buffer", new Uint8Array(_InflateWindow._bufferSize));
@@ -14137,6 +14292,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.pos;
     }
   };
+  __name(_InflateWindow, "InflateWindow");
   __publicField(_InflateWindow, "_size", 32768);
   __publicField(_InflateWindow, "_bufferSize", 65536);
   var InflateWindow = _InflateWindow;
@@ -14368,6 +14524,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       throw new FormatError("Invalid data");
     }
   };
+  __name(_Inflate, "Inflate");
   __publicField(_Inflate, "_lenExtraBitsTbl", [
     0,
     0,
@@ -14521,21 +14678,25 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   ]);
   __publicField(_Inflate, "_fixedHuffman", _Inflate._buildFixedHuffman());
   var Inflate = _Inflate;
-  var ZipEntry = class {
+  var _ZipEntry = class _ZipEntry {
     constructor(fullName, data) {
       __publicField(this, "fullName");
       __publicField(this, "fileName");
       __publicField(this, "data");
-      this.fullName = (fullName || "").replace(/\\/g, "/"); const i = this.fullName.lastIndexOf("/"); this.fileName = i === -1 || i === this.fullName.length - 1 ? this.fullName : this.fullName.substr(i + 1);
+      this.fullName = fullName;
+      const i = fullName.lastIndexOf("/");
+      this.fileName = i === -1 || i === fullName.length - 1 ? this.fullName : fullName.substr(i + 1);
       this.data = data;
     }
   };
-  __publicField(ZipEntry, "OptionalDataDescriptorSignature", 134695760);
-  __publicField(ZipEntry, "CompressionMethodDeflate", 8);
-  __publicField(ZipEntry, "LocalFileHeaderSignature", 67324752);
-  __publicField(ZipEntry, "CentralFileHeaderSignature", 33639248);
-  __publicField(ZipEntry, "EndOfCentralDirSignature", 101010256);
-  var ZipReader = class {
+  __name(_ZipEntry, "ZipEntry");
+  __publicField(_ZipEntry, "OptionalDataDescriptorSignature", 134695760);
+  __publicField(_ZipEntry, "CompressionMethodDeflate", 8);
+  __publicField(_ZipEntry, "LocalFileHeaderSignature", 67324752);
+  __publicField(_ZipEntry, "CentralFileHeaderSignature", 33639248);
+  __publicField(_ZipEntry, "EndOfCentralDirSignature", 101010256);
+  var ZipEntry = _ZipEntry;
+  var _ZipReader = class _ZipReader {
     constructor(readable, maxDecodingBufferSize) {
       __publicField(this, "_readable");
       __publicField(this, "_maxDecodingBufferSize");
@@ -14591,6 +14752,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new ZipEntry(fname, data);
     }
   };
+  __name(_ZipReader, "ZipReader");
+  var ZipReader = _ZipReader;
   var XmlNodeType = /* @__PURE__ */ (function(XmlNodeType2) {
     XmlNodeType2[XmlNodeType2["None"] = 0] = "None";
     XmlNodeType2[XmlNodeType2["Element"] = 1] = "Element";
@@ -14601,7 +14764,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     XmlNodeType2[XmlNodeType2["Comment"] = 6] = "Comment";
     return XmlNodeType2;
   })({});
-  var XmlNode = class _XmlNode {
+  var _XmlNode = class _XmlNode {
     constructor() {
       __publicField(this, "nodeType", 0);
       __publicField(this, "localName", null);
@@ -14667,7 +14830,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.childNodes = [textNode];
     }
   };
-  var XmlError = class extends AlphaTabError {
+  __name(_XmlNode, "XmlNode");
+  var XmlNode = _XmlNode;
+  var _XmlError = class _XmlError extends AlphaTabError {
     constructor(message, xml, pos) {
       super(AlphaTabErrorType.Format, message);
       __publicField(this, "xml");
@@ -14676,6 +14841,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.pos = pos;
     }
   };
+  __name(_XmlError, "XmlError");
+  var XmlError = _XmlError;
   var _XmlParser = class _XmlParser {
     static parse(str, p, parent) {
       let c = str.charCodeAt(p);
@@ -14959,6 +15126,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return c >= _XmlParser.CharCodeLowerA && c <= _XmlParser.CharCodeLowerZ || c >= _XmlParser.CharCodeUpperA && c <= _XmlParser.CharCodeUpperZ || c >= _XmlParser.CharCode0 && c <= _XmlParser.CharCode9 || c === _XmlParser.CharCodeColon || c === _XmlParser.CharCodeDot || c === _XmlParser.CharCodeUnderscore || c === _XmlParser.CharCodeMinus;
     }
   };
+  __name(_XmlParser, "XmlParser");
   __publicField(_XmlParser, "CharCodeLF", 10);
   __publicField(_XmlParser, "CharCodeTab", 9);
   __publicField(_XmlParser, "CharCodeCR", 13);
@@ -14997,7 +15165,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     ["apos", "'"]
   ]));
   var XmlParser = _XmlParser;
-  var XmlWriter = class _XmlWriter {
+  var _XmlWriter = class _XmlWriter {
     constructor(indention, xmlHeader) {
       __publicField(this, "_result", []);
       __publicField(this, "_indention");
@@ -15104,7 +15272,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this._result.join("").trimRight();
     }
   };
-  var XmlDocument = class extends XmlNode {
+  __name(_XmlWriter, "XmlWriter");
+  var XmlWriter = _XmlWriter;
+  var _XmlDocument = class _XmlDocument extends XmlNode {
     constructor() {
       super();
       this.nodeType = XmlNodeType.Document;
@@ -15119,14 +15289,18 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return XmlWriter.write(this, indention, xmlHeader);
     }
   };
-  var DrawObject = class {
+  __name(_XmlDocument, "XmlDocument");
+  var XmlDocument = _XmlDocument;
+  var _DrawObject = class _DrawObject {
     constructor() {
       __publicField(this, "noteRange", 1);
       __publicField(this, "x", 0);
       __publicField(this, "y", 0);
     }
   };
-  var TextDrawObject = class extends DrawObject {
+  __name(_DrawObject, "DrawObject");
+  var DrawObject = _DrawObject;
+  var _TextDrawObject = class _TextDrawObject extends DrawObject {
     constructor() {
       super(...arguments);
       __publicField(this, "align", TextAlign.Left);
@@ -15137,29 +15311,41 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "height", 0);
     }
   };
-  var GuitarDrawObject = class extends DrawObject {
+  __name(_TextDrawObject, "TextDrawObject");
+  var TextDrawObject = _TextDrawObject;
+  var _GuitarDrawObject = class _GuitarDrawObject extends DrawObject {
     constructor() {
       super(...arguments);
       __publicField(this, "chord", new Chord());
     }
   };
-  var SlurDrawObject = class extends DrawObject {
+  __name(_GuitarDrawObject, "GuitarDrawObject");
+  var GuitarDrawObject = _GuitarDrawObject;
+  var _SlurDrawObject = class _SlurDrawObject extends DrawObject {
   };
-  var WavyLineDrawObject = class extends DrawObject {
+  __name(_SlurDrawObject, "SlurDrawObject");
+  var SlurDrawObject = _SlurDrawObject;
+  var _WavyLineDrawObject = class _WavyLineDrawObject extends DrawObject {
   };
-  var TupletBracketDrawObject = class extends DrawObject {
+  __name(_WavyLineDrawObject, "WavyLineDrawObject");
+  var WavyLineDrawObject = _WavyLineDrawObject;
+  var _TupletBracketDrawObject = class _TupletBracketDrawObject extends DrawObject {
     constructor() {
       super(...arguments);
       __publicField(this, "number", 0);
     }
   };
-  var WedgeDrawObject = class extends DrawObject {
+  __name(_TupletBracketDrawObject, "TupletBracketDrawObject");
+  var TupletBracketDrawObject = _TupletBracketDrawObject;
+  var _WedgeDrawObject = class _WedgeDrawObject extends DrawObject {
     constructor() {
       super(...arguments);
       __publicField(this, "decrescendo", false);
     }
   };
-  var VoltaDrawObject = class extends DrawObject {
+  __name(_WedgeDrawObject, "WedgeDrawObject");
+  var WedgeDrawObject = _WedgeDrawObject;
+  var _VoltaDrawObject = class _VoltaDrawObject extends DrawObject {
     constructor() {
       super(...arguments);
       __publicField(this, "allNumbers", false);
@@ -15167,15 +15353,21 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "lastNumber", 0);
     }
   };
-  var OctaveClefDrawObject = class extends DrawObject {
+  __name(_VoltaDrawObject, "VoltaDrawObject");
+  var VoltaDrawObject = _VoltaDrawObject;
+  var _OctaveClefDrawObject = class _OctaveClefDrawObject extends DrawObject {
     constructor() {
       super(...arguments);
       __publicField(this, "octave", 1);
     }
   };
-  var TrillDrawObject = class extends DrawObject {
+  __name(_OctaveClefDrawObject, "OctaveClefDrawObject");
+  var OctaveClefDrawObject = _OctaveClefDrawObject;
+  var _TrillDrawObject = class _TrillDrawObject extends DrawObject {
   };
-  var StaffLayout = class {
+  __name(_TrillDrawObject, "TrillDrawObject");
+  var TrillDrawObject = _TrillDrawObject;
+  var _StaffLayout = class _StaffLayout {
     constructor() {
       __publicField(this, "defaultClef", Clef.G2);
       __publicField(this, "description", "");
@@ -15186,14 +15378,18 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "index", 0);
     }
   };
-  var Bracket = class {
+  __name(_StaffLayout, "StaffLayout");
+  var StaffLayout = _StaffLayout;
+  var _Bracket = class _Bracket {
     constructor() {
       __publicField(this, "from", 0);
       __publicField(this, "to", 0);
       __publicField(this, "curly", false);
     }
   };
-  var CapellaVoiceState = class {
+  __name(_Bracket, "Bracket");
+  var Bracket = _Bracket;
+  var _CapellaVoiceState = class _CapellaVoiceState {
     constructor() {
       __publicField(this, "currentBarIndex", -1);
       __publicField(this, "currentBarComplete", true);
@@ -15204,7 +15400,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "repeatEnd", null);
     }
   };
-  var CapellaParser = class _CapellaParser {
+  __name(_CapellaVoiceState, "CapellaVoiceState");
+  var CapellaVoiceState = _CapellaVoiceState;
+  var _CapellaParser = class _CapellaParser {
     constructor() {
       __publicField(this, "score");
       __publicField(this, "_trackChannel", 0);
@@ -15988,7 +16186,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var CapellaImporter = class extends ScoreImporter {
+  __name(_CapellaParser, "CapellaParser");
+  var CapellaParser = _CapellaParser;
+  var _CapellaImporter = class _CapellaImporter extends ScoreImporter {
     get name() {
       return "Capella";
     }
@@ -16020,6 +16220,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_CapellaImporter, "CapellaImporter");
+  var CapellaImporter = _CapellaImporter;
   var Direction = /* @__PURE__ */ (function(Direction2) {
     Direction2[Direction2["TargetFine"] = 0] = "TargetFine";
     Direction2[Direction2["TargetSegno"] = 1] = "TargetSegno";
@@ -16939,6 +17141,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_Gp3To5Importer, "Gp3To5Importer");
   __publicField(_Gp3To5Importer, "_versionString", "FICHIER GUITAR PRO ");
   __publicField(_Gp3To5Importer, "_gp5PercussionInstrumentMap", /* @__PURE__ */ new Map([
     [27, 42],
@@ -16958,7 +17161,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   __publicField(_Gp3To5Importer, "_bassClefTuningThreshold", ModelUtils.parseTuning("B1").realValue);
   __publicField(_Gp3To5Importer, "_bendStep", 25);
   var Gp3To5Importer = _Gp3To5Importer;
-  var GpBinaryHelpers = class _GpBinaryHelpers {
+  var _GpBinaryHelpers = class _GpBinaryHelpers {
     static gpReadColor(data, readAlpha = false) {
       const r = data.readByte();
       const g = data.readByte();
@@ -17020,7 +17223,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return IOHelper.toString(fieldBytes.subarray(0, effectiveLength), encoding);
     }
   };
-  var MixTableChange = class {
+  __name(_GpBinaryHelpers, "GpBinaryHelpers");
+  var GpBinaryHelpers = _GpBinaryHelpers;
+  var _MixTableChange = class _MixTableChange {
     constructor() {
       __publicField(this, "volume", -1);
       __publicField(this, "balance", -1);
@@ -17030,7 +17235,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "duration", -1);
     }
   };
-  var Bounds = class {
+  __name(_MixTableChange, "MixTableChange");
+  var MixTableChange = _MixTableChange;
+  var _Bounds = class _Bounds {
     constructor(x = 0, y = 0, w = 0, h = 0) {
       /**
       * Gets or sets the X-position of the rectangle within the music notation.
@@ -17060,7 +17267,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.h *= scale;
     }
   };
-  var BinaryStylesheet = class _BinaryStylesheet {
+  __name(_Bounds, "Bounds");
+  var Bounds = _Bounds;
+  var _BinaryStylesheet = class _BinaryStylesheet {
     constructor(data, maxDecodingBufferSize = 0) {
       __publicField(this, "_types", /* @__PURE__ */ new Map());
       __publicField(this, "raw", /* @__PURE__ */ new Map());
@@ -17483,7 +17692,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (style.isVisible !== void 0) binaryStylesheet.addValue(`${prefix}draw${name}`, style.isVisible, 0);
     }
   };
-  var BackingTrack = class {
+  __name(_BinaryStylesheet, "BinaryStylesheet");
+  var BinaryStylesheet = _BinaryStylesheet;
+  var _BackingTrack = class _BackingTrack {
     constructor() {
       /**
       * The data of the raw audio file to be used for playback.
@@ -17492,7 +17703,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "rawAudioFile");
     }
   };
-  var GpifRhythm = class {
+  __name(_BackingTrack, "BackingTrack");
+  var BackingTrack = _BackingTrack;
+  var _GpifRhythm = class _GpifRhythm {
     constructor() {
       __publicField(this, "id", "");
       __publicField(this, "dots", 0);
@@ -17501,7 +17714,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "value", Duration.Quarter);
     }
   };
-  var GpifSound = class {
+  __name(_GpifRhythm, "GpifRhythm");
+  var GpifRhythm = _GpifRhythm;
+  var _GpifSound = class _GpifSound {
     constructor() {
       __publicField(this, "name", "");
       __publicField(this, "path", "");
@@ -17513,6 +17728,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return `${this.path};${this.name};${this.role}`;
     }
   };
+  __name(_GpifSound, "GpifSound");
+  var GpifSound = _GpifSound;
   var _GpifParser = class _GpifParser {
     constructor() {
       __publicField(this, "score");
@@ -19620,6 +19837,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_GpifParser, "GpifParser");
   __publicField(_GpifParser, "_invalidId", "-1");
   /**
   * GPX range: 0-100
@@ -19633,13 +19851,15 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   __publicField(_GpifParser, "_bendPointValueFactor", 1 / 25);
   __publicField(_GpifParser, "_sampleRate", 44100);
   var GpifParser = _GpifParser;
-  var PartConfigurationScoreView = class {
+  var _PartConfigurationScoreView = class _PartConfigurationScoreView {
     constructor() {
       __publicField(this, "isMultiRest", false);
       __publicField(this, "trackViewGroups", []);
     }
   };
-  var PartConfigurationTrackViewGroup = class {
+  __name(_PartConfigurationScoreView, "PartConfigurationScoreView");
+  var PartConfigurationScoreView = _PartConfigurationScoreView;
+  var _PartConfigurationTrackViewGroup = class _PartConfigurationTrackViewGroup {
     constructor() {
       __publicField(this, "showNumbered", false);
       __publicField(this, "showSlash", false);
@@ -19647,7 +19867,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "showTablature", false);
     }
   };
-  var PartConfiguration = class {
+  __name(_PartConfigurationTrackViewGroup, "PartConfigurationTrackViewGroup");
+  var PartConfigurationTrackViewGroup = _PartConfigurationTrackViewGroup;
+  var _PartConfiguration = class _PartConfiguration {
     constructor(partConfigurationData) {
       __publicField(this, "scoreViews", []);
       const readable = ByteBuffer.fromBuffer(partConfigurationData);
@@ -19725,17 +19947,23 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return writer.toArray();
     }
   };
-  var LayoutConfigurationScoreView = class {
+  __name(_PartConfiguration, "PartConfiguration");
+  var PartConfiguration = _PartConfiguration;
+  var _LayoutConfigurationScoreView = class _LayoutConfigurationScoreView {
     constructor() {
       __publicField(this, "trackViewGroups", []);
     }
   };
-  var LayoutConfigurationTrackViewGroup = class {
+  __name(_LayoutConfigurationScoreView, "LayoutConfigurationScoreView");
+  var LayoutConfigurationScoreView = _LayoutConfigurationScoreView;
+  var _LayoutConfigurationTrackViewGroup = class _LayoutConfigurationTrackViewGroup {
     constructor() {
       __publicField(this, "isVisible", false);
     }
   };
-  var LayoutConfiguration = class {
+  __name(_LayoutConfigurationTrackViewGroup, "LayoutConfigurationTrackViewGroup");
+  var LayoutConfigurationTrackViewGroup = _LayoutConfigurationTrackViewGroup;
+  var _LayoutConfiguration = class _LayoutConfiguration {
     constructor(partConfiguration, layoutConfigurationData) {
       __publicField(this, "zoomLevel", 4);
       __publicField(this, "view", 0);
@@ -19780,7 +20008,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return writer.toArray();
     }
   };
-  var Gp7To8Importer = class extends ScoreImporter {
+  __name(_LayoutConfiguration, "LayoutConfiguration");
+  var LayoutConfiguration = _LayoutConfiguration;
+  var _Gp7To8Importer = class _Gp7To8Importer extends ScoreImporter {
     get name() {
       return "Guitar Pro 7-8";
     }
@@ -19800,36 +20030,28 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       let layoutConfigurationData = null;
       const entryLookup = /* @__PURE__ */ new Map();
       for (const entry of entries) {
-            entryLookup.set(entry.fullName, entry);
-            if (entry.fullName) entryLookup.set(entry.fullName.toLowerCase(), entry);
-            if (entry.fileName) entryLookup.set(entry.fileName.toLowerCase(), entry);
-            const _normFileName = (entry.fileName || "").replace(/\\/g, "/");
-            const _baseFileName = (_normFileName.includes("/") ? _normFileName.substring(_normFileName.lastIndexOf("/") + 1) : _normFileName).toLowerCase();
-            switch (_baseFileName) {
-              case "score.gpif":
-                xml = IOHelper.toString(entry.data, this.settings.importer.encoding);
-                break;
-              case "binarystylesheet":
-                binaryStylesheetData = entry.data;
-                break;
-              case "partconfiguration":
-                partConfigurationData = entry.data;
-                break;
-              case "layoutconfiguration":
-                layoutConfigurationData = entry.data;
-                break;
-            }
-          }
+        entryLookup.set(entry.fullName, entry);
+        switch (entry.fileName) {
+          case "score.gpif":
+            xml = IOHelper.toString(entry.data, this.settings.importer.encoding);
+            break;
+          case "BinaryStylesheet":
+            binaryStylesheetData = entry.data;
+            break;
+          case "PartConfiguration":
+            partConfigurationData = entry.data;
+            break;
+          case "LayoutConfiguration":
+            layoutConfigurationData = entry.data;
+            break;
+        }
+      }
       if (!xml) throw new UnsupportedFormatError("No score.gpif found in zip archive");
       Logger.debug(this.name, "Start Parsing score.gpif");
       const gpifParser = new GpifParser();
       gpifParser.loadAsset = (fileName) => {
-            if (entryLookup.has(fileName)) return entryLookup.get(fileName).data;
-            if (fileName && entryLookup.has(fileName.toLowerCase())) return entryLookup.get(fileName.toLowerCase()).data;
-            const _norm = (fileName || "").replace(/\\/g, "/");
-            const _base = (_norm.includes("/") ? _norm.substring(_norm.lastIndexOf("/") + 1) : _norm).toLowerCase();
-            if (entryLookup.has(_base)) return entryLookup.get(_base).data;
-          };
+        if (entryLookup.has(fileName)) return entryLookup.get(fileName).data;
+      };
       gpifParser.parseXml(xml, this.settings);
       Logger.debug(this.name, "score.gpif parsed");
       const score = gpifParser.score;
@@ -19853,6 +20075,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return score;
     }
   };
+  __name(_Gp7To8Importer, "Gp7To8Importer");
+  var Gp7To8Importer = _Gp7To8Importer;
   var _BitReader = class _BitReader {
     constructor(source) {
       __publicField(this, "_currentByte", 0);
@@ -19902,16 +20126,19 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return all.toArray();
     }
   };
+  __name(_BitReader, "BitReader");
   __publicField(_BitReader, "_byteSize", 8);
   var BitReader = _BitReader;
-  var GpxFile = class {
+  var _GpxFile = class _GpxFile {
     constructor() {
       __publicField(this, "fileName", "");
       __publicField(this, "fileSize", 0);
       __publicField(this, "data", null);
     }
   };
-  var GpxFileSystem = class {
+  __name(_GpxFile, "GpxFile");
+  var GpxFile = _GpxFile;
+  var _GpxFileSystem = class _GpxFileSystem {
     /**
     * Creates a new GpxFileSystem instance
     */
@@ -20056,9 +20283,11 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return data[offset + 3] << 24 | data[offset + 2] << 16 | data[offset + 1] << 8 | data[offset];
     }
   };
-  __publicField(GpxFileSystem, "HeaderBcFs", "BCFS");
-  __publicField(GpxFileSystem, "HeaderBcFz", "BCFZ");
-  var GpxImporter = class extends ScoreImporter {
+  __name(_GpxFileSystem, "GpxFileSystem");
+  __publicField(_GpxFileSystem, "HeaderBcFs", "BCFS");
+  __publicField(_GpxFileSystem, "HeaderBcFz", "BCFZ");
+  var GpxFileSystem = _GpxFileSystem;
+  var _GpxImporter = class _GpxImporter extends ScoreImporter {
     get name() {
       return "Guitar Pro 6";
     }
@@ -20066,33 +20295,28 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       Logger.debug(this.name, "Loading GPX filesystem");
       const fileSystem = new GpxFileSystem();
       fileSystem.fileFilter = (s) => {
-            const _lower = (s || "").toLowerCase().replace(/\\/g, "/");
-            return _lower.endsWith("score.gpif") || _lower.endsWith("binarystylesheet") || _lower.endsWith("partconfiguration") || _lower.endsWith("layoutconfiguration");
-          };
+        return s.endsWith("score.gpif") || s.endsWith("BinaryStylesheet") || s.endsWith("PartConfiguration") || s.endsWith("LayoutConfiguration");
+      };
       fileSystem.load(this.data);
       Logger.debug(this.name, "GPX filesystem loaded");
       let xml = null;
       let binaryStylesheetData = null;
       let partConfigurationData = null;
       let layoutConfigurationData = null;
-      for (const entry of fileSystem.files) {
-            const _normFileName = (entry.fileName || "").replace(/\\/g, "/");
-            const _baseFileName = (_normFileName.includes("/") ? _normFileName.substring(_normFileName.lastIndexOf("/") + 1) : _normFileName).toLowerCase();
-            switch (_baseFileName) {
-              case "score.gpif":
-                xml = IOHelper.toString(entry.data, this.settings.importer.encoding);
-                break;
-              case "binarystylesheet":
-                binaryStylesheetData = entry.data;
-                break;
-              case "partconfiguration":
-                partConfigurationData = entry.data;
-                break;
-              case "layoutconfiguration":
-                layoutConfigurationData = entry.data;
-                break;
-            }
-          }
+      for (const entry of fileSystem.files) switch (entry.fileName) {
+        case "score.gpif":
+          xml = IOHelper.toString(entry.data, this.settings.importer.encoding);
+          break;
+        case "BinaryStylesheet":
+          binaryStylesheetData = entry.data;
+          break;
+        case "PartConfiguration":
+          partConfigurationData = entry.data;
+          break;
+        case "LayoutConfiguration":
+          layoutConfigurationData = entry.data;
+          break;
+      }
       if (!xml) throw new UnsupportedFormatError("No score.gpif found in GPX");
       Logger.debug(this.name, "Start Parsing score.gpif");
       const gpifParser = new GpifParser();
@@ -20119,7 +20343,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return score;
     }
   };
-  var BeatSteps = class {
+  __name(_GpxImporter, "GpxImporter");
+  var GpxImporter = _GpxImporter;
+  var _BeatSteps = class _BeatSteps {
     constructor() {
       __publicField(this, "maxSteps", -1e3);
       __publicField(this, "maxStepsNote", null);
@@ -20127,6 +20353,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "minStepsNote", null);
     }
   };
+  __name(_BeatSteps, "BeatSteps");
+  var BeatSteps = _BeatSteps;
   var _AccidentalHelper = class _AccidentalHelper {
     constructor(barRenderer) {
       __publicField(this, "_bar");
@@ -20283,6 +20511,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return 0;
     }
   };
+  __name(_AccidentalHelper, "AccidentalHelper");
   /**
   * We always have 7 steps per octave.
   * (by a step the offsets inbetween score lines is meant,
@@ -20314,7 +20543,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     6
   ]);
   var AccidentalHelper = _AccidentalHelper;
-  var StaffContext = class {
+  var _StaffContext = class _StaffContext {
     constructor() {
       __publicField(this, "slurStarts");
       __publicField(this, "currentDynamics", DynamicValue.F);
@@ -20329,7 +20558,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.slurStarts = /* @__PURE__ */ new Map();
     }
   };
-  var InstrumentArticulationWithPlaybackInfo = class extends InstrumentArticulation {
+  __name(_StaffContext, "StaffContext");
+  var StaffContext = _StaffContext;
+  var _InstrumentArticulationWithPlaybackInfo = class _InstrumentArticulationWithPlaybackInfo extends InstrumentArticulation {
     constructor() {
       super(...arguments);
       /**
@@ -20354,6 +20585,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "outputBalance", -1);
     }
   };
+  __name(_InstrumentArticulationWithPlaybackInfo, "InstrumentArticulationWithPlaybackInfo");
+  var InstrumentArticulationWithPlaybackInfo = _InstrumentArticulationWithPlaybackInfo;
   var _TrackInfo = class _TrackInfo {
     constructor(track) {
       __publicField(this, "track");
@@ -20394,6 +20627,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return index;
     }
   };
+  __name(_TrackInfo, "TrackInfo");
   __publicField(_TrackInfo, "_defaultNoteArticulation", InstrumentArticulation.create(0, "Default", 0, 0, MusicFontSymbol.NoteheadBlack, MusicFontSymbol.NoteheadHalf, MusicFontSymbol.NoteheadWhole));
   var TrackInfo = _TrackInfo;
   var _MusicXmlImporter = class _MusicXmlImporter extends ScoreImporter {
@@ -21673,12 +21907,12 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       else if (this._lastBeat !== null) staff = this._lastBeat.voice.bar.staff;
       else staff = this._getOrCreateStaff(track, 0);
       const bar = staff ? this._getOrCreateBar(staff, masterBar) : null;
-      const getRatioPosition = () => {
+      const getRatioPosition = /* @__PURE__ */ __name(() => {
         let timelyPosition = this._musicalPosition;
         if (offset !== null) timelyPosition += offset;
         const totalDuration = masterBar.calculateDuration(false);
         return timelyPosition / totalDuration;
-      };
+      }, "getRatioPosition");
       if (tempo > 0) {
         const tempoAutomation = new Automation();
         tempoAutomation.type = AutomationType.Tempo;
@@ -21931,7 +22165,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       let isPitched = false;
       let instrumentId = null;
       const noteIsVisible = element.getAttribute("print-object", "yes") !== "no";
-      const ensureBeat = () => {
+      const ensureBeat = /* @__PURE__ */ __name(() => {
         if (beat !== null) return;
         if (isChord && !this._lastBeat) {
           Logger.warning("MusicXML", "Malformed MusicXML, <chord /> cannot be set on the first note of a measure");
@@ -22019,7 +22253,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
         }
         this._musicalPosition = newBeat.displayEnd;
         this._lastBeat = newBeat;
-      };
+      }, "ensureBeat");
       for (const c of element.childElements()) switch (c.localName) {
         case "grace":
           const makeTime = Number.parseFloat(c.getAttribute("make-time", "-1"));
@@ -22773,6 +23007,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_MusicXmlImporter, "MusicXmlImporter");
   __publicField(_MusicXmlImporter, "_b4Value", 71);
   __publicField(_MusicXmlImporter, "_allDurations", [
     Duration.TwoHundredFiftySixth,
@@ -22795,7 +23030,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     LayoutMode2[LayoutMode2["Parchment"] = 2] = "Parchment";
     return LayoutMode2;
   })({});
-  var EventEmitter = class {
+  var _EventEmitter = class _EventEmitter {
     constructor(fireOnRegister = void 0) {
       __publicField(this, "_listeners", []);
       __publicField(this, "_fireOnRegister");
@@ -22815,7 +23050,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (const l of this._listeners) l();
     }
   };
-  var EventEmitterOfT = class {
+  __name(_EventEmitter, "EventEmitter");
+  var EventEmitter = _EventEmitter;
+  var _EventEmitterOfT = class _EventEmitterOfT {
     constructor(fireOnRegister = void 0) {
       __publicField(this, "_listeners", []);
       __publicField(this, "_fireOnRegister");
@@ -22838,7 +23075,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (const l of this._listeners) l(arg);
     }
   };
-  var AlphaSynthWebAudioSynthOutputDevice = class {
+  __name(_EventEmitterOfT, "EventEmitterOfT");
+  var EventEmitterOfT = _EventEmitterOfT;
+  var _AlphaSynthWebAudioSynthOutputDevice = class _AlphaSynthWebAudioSynthOutputDevice {
     constructor(device) {
       __publicField(this, "device");
       __publicField(this, "isDefault", false);
@@ -22851,6 +23090,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.device.label;
     }
   };
+  __name(_AlphaSynthWebAudioSynthOutputDevice, "AlphaSynthWebAudioSynthOutputDevice");
+  var AlphaSynthWebAudioSynthOutputDevice = _AlphaSynthWebAudioSynthOutputDevice;
   var _WebAudioHelper = class _WebAudioHelper {
     static findKnownDevice(sinkId) {
       return _WebAudioHelper._knownDevices.find((d) => d.deviceId === sinkId);
@@ -22899,6 +23140,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_WebAudioHelper, "WebAudioHelper");
   __publicField(_WebAudioHelper, "_knownDevices", []);
   var WebAudioHelper = _WebAudioHelper;
   var _AlphaSynthWebAudioOutputBase = class _AlphaSynthWebAudioOutputBase {
@@ -23011,17 +23253,20 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return null;
     }
   };
+  __name(_AlphaSynthWebAudioOutputBase, "AlphaSynthWebAudioOutputBase");
   __publicField(_AlphaSynthWebAudioOutputBase, "BufferSize", 4096);
   __publicField(_AlphaSynthWebAudioOutputBase, "PreferredSampleRate", 44100);
   var AlphaSynthWebAudioOutputBase = _AlphaSynthWebAudioOutputBase;
-  var FileLoadError = class extends AlphaTabError {
+  var _FileLoadError = class _FileLoadError extends AlphaTabError {
     constructor(message, xhr) {
       super(AlphaTabErrorType.General, message);
       __publicField(this, "xhr");
       this.xhr = xhr;
     }
   };
-  var EngravingSettingsCloner = class {
+  __name(_FileLoadError, "FileLoadError");
+  var FileLoadError = _FileLoadError;
+  var _EngravingSettingsCloner = class _EngravingSettingsCloner {
     static clone(original) {
       const clone = new EngravingSettings();
       clone.musicFontSize = original.musicFontSize;
@@ -23111,7 +23356,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return clone;
     }
   };
-  var JsonHelper = class {
+  __name(_EngravingSettingsCloner, "EngravingSettingsCloner");
+  var EngravingSettingsCloner = _EngravingSettingsCloner;
+  var _JsonHelper = class _JsonHelper {
     /**
     * @target web
     * @partial
@@ -23154,7 +23401,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return null;
     }
   };
-  var EngravingStemInfo = class {
+  __name(_JsonHelper, "JsonHelper");
+  var JsonHelper = _JsonHelper;
+  var _EngravingStemInfo = class _EngravingStemInfo {
     constructor() {
       /**
       * The top Y coordinate where the stem should start/end.
@@ -23170,6 +23419,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "x", 0);
     }
   };
+  __name(_EngravingStemInfo, "EngravingStemInfo");
+  var EngravingStemInfo = _EngravingStemInfo;
   var _EngravingSettings = class _EngravingSettings {
     constructor() {
       /**
@@ -23758,6 +24009,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.standardStemLength + (hasFlag ? this.stemFlagOffsets.get(duration) : 0);
     }
   };
+  __name(_EngravingSettings, "EngravingSettings");
   __publicField(_EngravingSettings, "_bravuraDefaults");
   /**
   * @internal
@@ -25255,7 +25507,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
   });
   var EngravingSettings = _EngravingSettings;
-  var FontParserToken = class {
+  var _FontParserToken = class _FontParserToken {
     constructor(text, startPos, endPos) {
       __publicField(this, "startPos");
       __publicField(this, "endPos");
@@ -25265,7 +25517,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.endPos = endPos;
     }
   };
-  var FontParser = class _FontParser {
+  __name(_FontParserToken, "FontParserToken");
+  var FontParserToken = _FontParserToken;
+  var _FontParser = class _FontParser {
     constructor(input) {
       __publicField(this, "style", "normal");
       __publicField(this, "variant", "normal");
@@ -25447,6 +25701,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return `"${f.replaceAll('"', '\\"')}"`;
     }
   };
+  __name(_FontParser, "FontParser");
+  var FontParser = _FontParser;
   var FontStyle = /* @__PURE__ */ (function(FontStyle2) {
     FontStyle2[FontStyle2["Plain"] = 0] = "Plain";
     FontStyle2[FontStyle2["Italic"] = 1] = "Italic";
@@ -25457,7 +25713,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     FontWeight2[FontWeight2["Bold"] = 1] = "Bold";
     return FontWeight2;
   })({});
-  var Font = class _Font {
+  var _Font = class _Font {
     /**
     * Initializes a new instance of the {@link Font} class.
     * @param family The family.
@@ -25663,6 +25919,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return o;
     }
   };
+  __name(_Font, "Font");
+  var Font = _Font;
   var _RenderingResources = class _RenderingResources {
     constructor() {
       /**
@@ -25960,6 +26218,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.elementFonts.has(notationElement) ? this.elementFonts.get(notationElement) : _RenderingResources.defaultFonts.get(notationElement);
     }
   };
+  __name(_RenderingResources, "RenderingResources");
   __publicField(_RenderingResources, "_sansFont", "Arial, sans-serif");
   __publicField(_RenderingResources, "_serifFont", "Georgia, serif");
   __publicField(_RenderingResources, "_effectFont", new Font(_RenderingResources._serifFont, 12, FontStyle.Italic));
@@ -26018,7 +26277,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     SystemsLayoutMode2[SystemsLayoutMode2["UseModelLayout"] = 1] = "UseModelLayout";
     return SystemsLayoutMode2;
   })({});
-  var DisplaySettings = class {
+  var _DisplaySettings = class _DisplaySettings {
     constructor() {
       /**
       * The zoom level of the rendered notation.
@@ -26378,7 +26637,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "systemsLayoutMode", 0);
     }
   };
-  var ImporterSettings = class {
+  __name(_DisplaySettings, "DisplaySettings");
+  var DisplaySettings = _DisplaySettings;
+  var _ImporterSettings = class _ImporterSettings {
     constructor() {
       /**
       * The text encoding to use when decoding strings.
@@ -26449,6 +26710,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "maxDecodingBufferSize", 128e6);
     }
   };
+  __name(_ImporterSettings, "ImporterSettings");
+  var ImporterSettings = _ImporterSettings;
   var ScrollMode = /* @__PURE__ */ (function(ScrollMode2) {
     ScrollMode2[ScrollMode2["Off"] = 0] = "Off";
     ScrollMode2[ScrollMode2["Continuous"] = 1] = "Continuous";
@@ -26456,7 +26719,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     ScrollMode2[ScrollMode2["Smooth"] = 3] = "Smooth";
     return ScrollMode2;
   })({});
-  var VibratoPlaybackSettings = class {
+  var _VibratoPlaybackSettings = class _VibratoPlaybackSettings {
     constructor() {
       /**
       * The wavelength of the note-wide vibrato in midi ticks.
@@ -26500,7 +26763,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "beatSlightAmplitude", 2);
     }
   };
-  var SlidePlaybackSettings = class {
+  __name(_VibratoPlaybackSettings, "VibratoPlaybackSettings");
+  var VibratoPlaybackSettings = _VibratoPlaybackSettings;
+  var _SlidePlaybackSettings = class _SlidePlaybackSettings {
     constructor() {
       /**
       * Gets or sets 1/4 tones (bend value) offset that
@@ -26526,6 +26791,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "shiftSlideDurationRatio", 0.5);
     }
   };
+  __name(_SlidePlaybackSettings, "SlidePlaybackSettings");
+  var SlidePlaybackSettings = _SlidePlaybackSettings;
   var PlayerOutputMode = /* @__PURE__ */ (function(PlayerOutputMode2) {
     PlayerOutputMode2[PlayerOutputMode2["WebAudioAudioWorklets"] = 0] = "WebAudioAudioWorklets";
     PlayerOutputMode2[PlayerOutputMode2["WebAudioScriptProcessor"] = 1] = "WebAudioScriptProcessor";
@@ -26539,7 +26806,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     PlayerMode2[PlayerMode2["EnabledExternalMedia"] = 4] = "EnabledExternalMedia";
     return PlayerMode2;
   })({});
-  var PlayerSettings = class {
+  var _PlayerSettings = class _PlayerSettings {
     constructor() {
       /**
       * The sound font file to load for the player.
@@ -26805,7 +27072,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "bufferTimeInMilliseconds", 500);
     }
   };
-  var CoreSettingsSerializer = class _CoreSettingsSerializer {
+  __name(_PlayerSettings, "PlayerSettings");
+  var PlayerSettings = _PlayerSettings;
+  var _CoreSettingsSerializer = class _CoreSettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _CoreSettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -26872,7 +27141,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var EngravingStemInfoSerializer = class _EngravingStemInfoSerializer {
+  __name(_CoreSettingsSerializer, "CoreSettingsSerializer");
+  var CoreSettingsSerializer = _CoreSettingsSerializer;
+  var _EngravingStemInfoSerializer = class _EngravingStemInfoSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _EngravingStemInfoSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -26900,7 +27171,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var EngravingSettingsSerializer = class _EngravingSettingsSerializer {
+  __name(_EngravingStemInfoSerializer, "EngravingStemInfoSerializer");
+  var EngravingStemInfoSerializer = _EngravingStemInfoSerializer;
+  var _EngravingSettingsSerializer = class _EngravingSettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _EngravingSettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27319,7 +27592,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var RenderingResourcesSerializer = class _RenderingResourcesSerializer {
+  __name(_EngravingSettingsSerializer, "EngravingSettingsSerializer");
+  var EngravingSettingsSerializer = _EngravingSettingsSerializer;
+  var _RenderingResourcesSerializer = class _RenderingResourcesSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _RenderingResourcesSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27394,7 +27669,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var DisplaySettingsSerializer = class _DisplaySettingsSerializer {
+  __name(_RenderingResourcesSerializer, "RenderingResourcesSerializer");
+  var RenderingResourcesSerializer = _RenderingResourcesSerializer;
+  var _DisplaySettingsSerializer = class _DisplaySettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _DisplaySettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27534,7 +27811,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var NotationSettingsSerializer = class _NotationSettingsSerializer {
+  __name(_DisplaySettingsSerializer, "DisplaySettingsSerializer");
+  var DisplaySettingsSerializer = _DisplaySettingsSerializer;
+  var _NotationSettingsSerializer = class _NotationSettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _NotationSettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27601,7 +27880,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var ImporterSettingsSerializer = class _ImporterSettingsSerializer {
+  __name(_NotationSettingsSerializer, "NotationSettingsSerializer");
+  var NotationSettingsSerializer = _NotationSettingsSerializer;
+  var _ImporterSettingsSerializer = class _ImporterSettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _ImporterSettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27633,7 +27914,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var VibratoPlaybackSettingsSerializer = class _VibratoPlaybackSettingsSerializer {
+  __name(_ImporterSettingsSerializer, "ImporterSettingsSerializer");
+  var ImporterSettingsSerializer = _ImporterSettingsSerializer;
+  var _VibratoPlaybackSettingsSerializer = class _VibratoPlaybackSettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _VibratoPlaybackSettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27681,7 +27964,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var SlidePlaybackSettingsSerializer = class _SlidePlaybackSettingsSerializer {
+  __name(_VibratoPlaybackSettingsSerializer, "VibratoPlaybackSettingsSerializer");
+  var VibratoPlaybackSettingsSerializer = _VibratoPlaybackSettingsSerializer;
+  var _SlidePlaybackSettingsSerializer = class _SlidePlaybackSettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _SlidePlaybackSettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27709,7 +27994,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var PlayerSettingsSerializer = class _PlayerSettingsSerializer {
+  __name(_SlidePlaybackSettingsSerializer, "SlidePlaybackSettingsSerializer");
+  var SlidePlaybackSettingsSerializer = _SlidePlaybackSettingsSerializer;
+  var _PlayerSettingsSerializer = class _PlayerSettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _PlayerSettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27812,7 +28099,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var ExporterSettingsSerializer = class _ExporterSettingsSerializer {
+  __name(_PlayerSettingsSerializer, "PlayerSettingsSerializer");
+  var PlayerSettingsSerializer = _PlayerSettingsSerializer;
+  var _ExporterSettingsSerializer = class _ExporterSettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _ExporterSettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27836,7 +28125,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var SettingsSerializer = class _SettingsSerializer {
+  __name(_ExporterSettingsSerializer, "ExporterSettingsSerializer");
+  var ExporterSettingsSerializer = _ExporterSettingsSerializer;
+  var _SettingsSerializer = class _SettingsSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _SettingsSerializer.setProperty(obj, k.toLowerCase(), v));
@@ -27898,7 +28189,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var ExporterSettings = class {
+  __name(_SettingsSerializer, "SettingsSerializer");
+  var SettingsSerializer = _SettingsSerializer;
+  var _ExporterSettings = class _ExporterSettings {
     constructor() {
       /**
       * How many characters should be indented on formatted outputs. If set to negative values
@@ -27917,7 +28210,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "comments", false);
     }
   };
-  var Settings = class _Settings {
+  __name(_ExporterSettings, "ExporterSettings");
+  var ExporterSettings = _ExporterSettings;
+  var _Settings = class _Settings {
     constructor() {
       /**
       * The core settings control the general behavior of alphatab like
@@ -27981,7 +28276,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (this.player.playerMode === PlayerMode.Disabled && this.player.enablePlayer) this.player.playerMode = PlayerMode.EnabledAutomatic;
     }
   };
-  var ScoreLoader = class _ScoreLoader {
+  __name(_Settings, "Settings");
+  var Settings = _Settings;
+  var _ScoreLoader = class _ScoreLoader {
     /**
     * Loads the given alphaTex string.
     * @param tex The alphaTex string.
@@ -28058,7 +28355,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       throw new UnsupportedFormatError("No compatible importer found for file");
     }
   };
-  var BrowserMouseEventArgs = class {
+  __name(_ScoreLoader, "ScoreLoader");
+  var ScoreLoader = _ScoreLoader;
+  var _BrowserMouseEventArgs = class _BrowserMouseEventArgs {
     constructor(e) {
       __publicField(this, "mouseEvent");
       this.mouseEvent = e;
@@ -28080,6 +28379,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.mouseEvent.preventDefault();
     }
   };
+  __name(_BrowserMouseEventArgs, "BrowserMouseEventArgs");
+  var BrowserMouseEventArgs = _BrowserMouseEventArgs;
   var _HtmlElementContainer = class _HtmlElementContainer {
     constructor(element) {
       __publicField(this, "_resizeListeners", 0);
@@ -28103,60 +28404,60 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "mouseUp");
       this.element = element;
       this.mouseDown = {
-        on: (value) => {
-          const nativeListener = (e) => {
+        on: /* @__PURE__ */ __name((value) => {
+          const nativeListener = /* @__PURE__ */ __name((e) => {
             value(new BrowserMouseEventArgs(e));
-          };
+          }, "nativeListener");
           this.element.addEventListener("mousedown", nativeListener, true);
           return () => {
             this.element.removeEventListener("mousedown", nativeListener, true);
           };
-        },
-        off: (_value) => {
-        }
+        }, "on"),
+        off: /* @__PURE__ */ __name((_value) => {
+        }, "off")
       };
       this.mouseUp = {
-        on: (value) => {
-          const nativeListener = (e) => {
+        on: /* @__PURE__ */ __name((value) => {
+          const nativeListener = /* @__PURE__ */ __name((e) => {
             value(new BrowserMouseEventArgs(e));
-          };
+          }, "nativeListener");
           this.element.addEventListener("mouseup", nativeListener, true);
           return () => {
             this.element.removeEventListener("mouseup", nativeListener, true);
           };
-        },
-        off: (_value) => {
-        }
+        }, "on"),
+        off: /* @__PURE__ */ __name((_value) => {
+        }, "off")
       };
       this.mouseMove = {
-        on: (value) => {
-          const nativeListener = (e) => {
+        on: /* @__PURE__ */ __name((value) => {
+          const nativeListener = /* @__PURE__ */ __name((e) => {
             value(new BrowserMouseEventArgs(e));
-          };
+          }, "nativeListener");
           this.element.addEventListener("mousemove", nativeListener, true);
           return () => {
             this.element.removeEventListener("mousemove", nativeListener, true);
           };
-        },
-        off: (_) => {
-        }
+        }, "on"),
+        off: /* @__PURE__ */ __name((_) => {
+        }, "off")
       };
       const container = this;
       this.resize = {
-        on: function(value) {
+        on: /* @__PURE__ */ __name(function(value) {
           if (container._resizeListeners === 0) _HtmlElementContainer._resizeObserver.value.observe(container.element);
           container.element.addEventListener("resize", value, true);
           container._resizeListeners++;
           return () => this.off(value);
-        },
-        off: (value) => {
+        }, "on"),
+        off: /* @__PURE__ */ __name((value) => {
           this.element.removeEventListener("resize", value, true);
           this._resizeListeners--;
           if (this._resizeListeners <= 0) {
             this._resizeListeners = 0;
             _HtmlElementContainer._resizeObserver.value.unobserve(this.element);
           }
-        }
+        }, "off")
       };
     }
     get width() {
@@ -28213,6 +28514,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.element.innerText = "";
     }
   };
+  __name(_HtmlElementContainer, "HtmlElementContainer");
   __publicField(_HtmlElementContainer, "_resizeObserver", new Lazy(() => new ResizeObserver((entries) => {
     for (const e of entries) {
       const evt = new CustomEvent("resize", { detail: e });
@@ -28226,7 +28528,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     WebPlatform2[WebPlatform2["BrowserModule"] = 2] = "BrowserModule";
     return WebPlatform2;
   })({});
-  var FontSizeDefinition = class {
+  var _FontSizeDefinition = class _FontSizeDefinition {
     constructor(characterWidths, characterHeights) {
       /**
       * The widths of each character starting with the ascii code 0x20 at index 0.
@@ -28240,6 +28542,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.characterHeights = characterHeights;
     }
   };
+  __name(_FontSizeDefinition, "FontSizeDefinition");
+  var FontSizeDefinition = _FontSizeDefinition;
   var _FontSizes = class _FontSizes {
     /**
     * @target web
@@ -28292,10 +28596,11 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new MeasuredText(stringSize * factor, stringHeight);
     }
   };
+  __name(_FontSizes, "FontSizes");
   __publicField(_FontSizes, "fontSizeLookupTables", /* @__PURE__ */ new Map());
   __publicField(_FontSizes, "ControlChars", 32);
   var FontSizes = _FontSizes;
-  var FontLoadingChecker = class {
+  var _FontLoadingChecker = class _FontLoadingChecker {
     constructor(families) {
       __publicField(this, "_originalFamilies");
       __publicField(this, "_families");
@@ -28321,7 +28626,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
         } else failCounter++;
       }, 5e3);
       Logger.debug("Font", `Start checking for font availablility: ${this._families.join(", ")}`);
-      const errorHandler = (e) => {
+      const errorHandler = /* @__PURE__ */ __name((e) => {
         if (this._families.length > 1) {
           Logger.debug("Font", `[${this._families[0]}] Loading Failed, switching to ${this._families[1]}`, e);
           this._families.shift();
@@ -28332,14 +28637,14 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
           Logger.error("Font", `[${this._originalFamilies.join(",")}] Loading Failed, rendering cannot start`, e);
           window.clearInterval(failCounterId);
         }
-      };
-      const successHandler = (font) => {
+      }, "errorHandler");
+      const successHandler = /* @__PURE__ */ __name((font) => {
         Logger.debug("Font", `[${font}] Font API signaled available`);
         this.isFontLoaded = true;
         window.clearInterval(failCounterId);
         this.fontLoaded.trigger(this._families[0]);
-      };
-      const checkFont = async () => {
+      }, "successHandler");
+      const checkFont = /* @__PURE__ */ __name(async () => {
         for (const font of this._families) if (await this._isFontAvailable(font, false)) {
           successHandler(font);
           return;
@@ -28353,7 +28658,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
         if (await this._isFontAvailable(this._families[0], true)) successHandler(this._families[0]);
         else errorHandler("Font not available");
         return true;
-      };
+      }, "checkFont");
       document.fonts.ready.then(() => {
         checkFont();
       });
@@ -28381,7 +28686,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       });
     }
   };
-  var CircularSampleBuffer = class {
+  __name(_FontLoadingChecker, "FontLoadingChecker");
+  var FontLoadingChecker = _FontLoadingChecker;
+  var _CircularSampleBuffer = class _CircularSampleBuffer {
     /**
     * Initializes a new instance of the {@link CircularSampleBuffer} class.
     * @param size The size.
@@ -28452,7 +28759,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return samplesRead;
     }
   };
-  var AlphaSynthScriptProcessorOutput = class extends AlphaSynthWebAudioOutputBase {
+  __name(_CircularSampleBuffer, "CircularSampleBuffer");
+  var CircularSampleBuffer = _CircularSampleBuffer;
+  var _AlphaSynthScriptProcessorOutput = class _AlphaSynthScriptProcessorOutput extends AlphaSynthWebAudioOutputBase {
     constructor() {
       super(...arguments);
       __publicField(this, "_audioNode", null);
@@ -28525,7 +28834,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._requestBuffers();
     }
   };
-  var BeamingRulesSerializer = class _BeamingRulesSerializer {
+  __name(_AlphaSynthScriptProcessorOutput, "AlphaSynthScriptProcessorOutput");
+  var AlphaSynthScriptProcessorOutput = _AlphaSynthScriptProcessorOutput;
+  var _BeamingRulesSerializer = class _BeamingRulesSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _BeamingRulesSerializer.setProperty(obj, k, v));
@@ -28552,7 +28863,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var SectionSerializer = class _SectionSerializer {
+  __name(_BeamingRulesSerializer, "BeamingRulesSerializer");
+  var BeamingRulesSerializer = _BeamingRulesSerializer;
+  var _SectionSerializer = class _SectionSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _SectionSerializer.setProperty(obj, k, v));
@@ -28576,7 +28889,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var SyncPointDataSerializer = class _SyncPointDataSerializer {
+  __name(_SectionSerializer, "SectionSerializer");
+  var SectionSerializer = _SectionSerializer;
+  var _SyncPointDataSerializer = class _SyncPointDataSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _SyncPointDataSerializer.setProperty(obj, k, v));
@@ -28600,7 +28915,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var AutomationSerializer = class _AutomationSerializer {
+  __name(_SyncPointDataSerializer, "SyncPointDataSerializer");
+  var SyncPointDataSerializer = _SyncPointDataSerializer;
+  var _AutomationSerializer = class _AutomationSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _AutomationSerializer.setProperty(obj, k, v));
@@ -28647,7 +28964,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var FermataSerializer = class _FermataSerializer {
+  __name(_AutomationSerializer, "AutomationSerializer");
+  var AutomationSerializer = _AutomationSerializer;
+  var _FermataSerializer = class _FermataSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _FermataSerializer.setProperty(obj, k, v));
@@ -28671,7 +28990,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var MasterBarSerializer = class _MasterBarSerializer {
+  __name(_FermataSerializer, "FermataSerializer");
+  var FermataSerializer = _FermataSerializer;
+  var _MasterBarSerializer = class _MasterBarSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _MasterBarSerializer.setProperty(obj, k, v));
@@ -28794,7 +29115,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var BendPointSerializer = class _BendPointSerializer {
+  __name(_MasterBarSerializer, "MasterBarSerializer");
+  var MasterBarSerializer = _MasterBarSerializer;
+  var _BendPointSerializer = class _BendPointSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _BendPointSerializer.setProperty(obj, k, v));
@@ -28818,7 +29141,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var NoteStyleSerializer = class _NoteStyleSerializer {
+  __name(_BendPointSerializer, "BendPointSerializer");
+  var BendPointSerializer = _BendPointSerializer;
+  var _NoteStyleSerializer = class _NoteStyleSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _NoteStyleSerializer.setProperty(obj, k, v));
@@ -28853,7 +29178,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var NoteSerializer = class _NoteSerializer {
+  __name(_NoteStyleSerializer, "NoteStyleSerializer");
+  var NoteStyleSerializer = _NoteStyleSerializer;
+  var _NoteSerializer = class _NoteSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _NoteSerializer.setProperty(obj, k, v));
@@ -29024,7 +29351,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return obj.setProperty(property, v);
     }
   };
-  var TremoloPickingEffectSerializer = class _TremoloPickingEffectSerializer {
+  __name(_NoteSerializer, "NoteSerializer");
+  var NoteSerializer = _NoteSerializer;
+  var _TremoloPickingEffectSerializer = class _TremoloPickingEffectSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _TremoloPickingEffectSerializer.setProperty(obj, k, v));
@@ -29048,7 +29377,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var BeatStyleSerializer = class _BeatStyleSerializer {
+  __name(_TremoloPickingEffectSerializer, "TremoloPickingEffectSerializer");
+  var TremoloPickingEffectSerializer = _TremoloPickingEffectSerializer;
+  var _BeatStyleSerializer = class _BeatStyleSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _BeatStyleSerializer.setProperty(obj, k, v));
@@ -29075,7 +29406,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var BeatSerializer = class _BeatSerializer {
+  __name(_BeatStyleSerializer, "BeatStyleSerializer");
+  var BeatStyleSerializer = _BeatStyleSerializer;
+  var _BeatSerializer = class _BeatSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _BeatSerializer.setProperty(obj, k, v));
@@ -29302,7 +29635,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var VoiceStyleSerializer = class _VoiceStyleSerializer {
+  __name(_BeatSerializer, "BeatSerializer");
+  var BeatSerializer = _BeatSerializer;
+  var _VoiceStyleSerializer = class _VoiceStyleSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _VoiceStyleSerializer.setProperty(obj, k, v));
@@ -29329,7 +29664,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var VoiceSerializer = class _VoiceSerializer {
+  __name(_VoiceStyleSerializer, "VoiceStyleSerializer");
+  var VoiceStyleSerializer = _VoiceStyleSerializer;
+  var _VoiceSerializer = class _VoiceSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _VoiceSerializer.setProperty(obj, k, v));
@@ -29365,7 +29702,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var SustainPedalMarkerSerializer = class _SustainPedalMarkerSerializer {
+  __name(_VoiceSerializer, "VoiceSerializer");
+  var VoiceSerializer = _VoiceSerializer;
+  var _SustainPedalMarkerSerializer = class _SustainPedalMarkerSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _SustainPedalMarkerSerializer.setProperty(obj, k, v));
@@ -29389,7 +29728,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var BarStyleSerializer = class _BarStyleSerializer {
+  __name(_SustainPedalMarkerSerializer, "SustainPedalMarkerSerializer");
+  var SustainPedalMarkerSerializer = _SustainPedalMarkerSerializer;
+  var _BarStyleSerializer = class _BarStyleSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _BarStyleSerializer.setProperty(obj, k, v));
@@ -29416,7 +29757,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var BarSerializer = class _BarSerializer {
+  __name(_BarStyleSerializer, "BarStyleSerializer");
+  var BarStyleSerializer = _BarStyleSerializer;
+  var _BarSerializer = class _BarSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _BarSerializer.setProperty(obj, k, v));
@@ -29501,7 +29844,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var ChordSerializer = class _ChordSerializer {
+  __name(_BarSerializer, "BarSerializer");
+  var BarSerializer = _BarSerializer;
+  var _ChordSerializer = class _ChordSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _ChordSerializer.setProperty(obj, k, v));
@@ -29545,7 +29890,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var TuningSerializer = class _TuningSerializer {
+  __name(_ChordSerializer, "ChordSerializer");
+  var ChordSerializer = _ChordSerializer;
+  var _TuningSerializer = class _TuningSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _TuningSerializer.setProperty(obj, k, v));
@@ -29573,7 +29920,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var StaffSerializer = class _StaffSerializer {
+  __name(_TuningSerializer, "TuningSerializer");
+  var TuningSerializer = _TuningSerializer;
+  var _StaffSerializer = class _StaffSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _StaffSerializer.setProperty(obj, k, v));
@@ -29651,7 +30000,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var PlaybackInformationSerializer = class _PlaybackInformationSerializer {
+  __name(_StaffSerializer, "StaffSerializer");
+  var StaffSerializer = _StaffSerializer;
+  var _PlaybackInformationSerializer = class _PlaybackInformationSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _PlaybackInformationSerializer.setProperty(obj, k, v));
@@ -29703,7 +30054,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var InstrumentArticulationSerializer = class _InstrumentArticulationSerializer {
+  __name(_PlaybackInformationSerializer, "PlaybackInformationSerializer");
+  var PlaybackInformationSerializer = _PlaybackInformationSerializer;
+  var _InstrumentArticulationSerializer = class _InstrumentArticulationSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _InstrumentArticulationSerializer.setProperty(obj, k, v));
@@ -29755,7 +30108,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var TrackStyleSerializer = class _TrackStyleSerializer {
+  __name(_InstrumentArticulationSerializer, "InstrumentArticulationSerializer");
+  var InstrumentArticulationSerializer = _InstrumentArticulationSerializer;
+  var _TrackStyleSerializer = class _TrackStyleSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _TrackStyleSerializer.setProperty(obj, k, v));
@@ -29782,7 +30137,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var TrackSerializer = class _TrackSerializer {
+  __name(_TrackStyleSerializer, "TrackStyleSerializer");
+  var TrackStyleSerializer = _TrackStyleSerializer;
+  var _TrackSerializer = class _TrackSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _TrackSerializer.setProperty(obj, k, v));
@@ -29859,7 +30216,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var RenderStylesheetSerializer = class _RenderStylesheetSerializer {
+  __name(_TrackSerializer, "TrackSerializer");
+  var TrackSerializer = _TrackSerializer;
+  var _RenderStylesheetSerializer = class _RenderStylesheetSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _RenderStylesheetSerializer.setProperty(obj, k, v));
@@ -29977,7 +30336,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var BackingTrackSerializer = class _BackingTrackSerializer {
+  __name(_RenderStylesheetSerializer, "RenderStylesheetSerializer");
+  var RenderStylesheetSerializer = _RenderStylesheetSerializer;
+  var _BackingTrackSerializer = class _BackingTrackSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _BackingTrackSerializer.setProperty(obj, k, v));
@@ -29990,7 +30351,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var HeaderFooterStyleSerializer = class _HeaderFooterStyleSerializer {
+  __name(_BackingTrackSerializer, "BackingTrackSerializer");
+  var BackingTrackSerializer = _BackingTrackSerializer;
+  var _HeaderFooterStyleSerializer = class _HeaderFooterStyleSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _HeaderFooterStyleSerializer.setProperty(obj, k, v));
@@ -30018,7 +30381,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var ScoreStyleSerializer = class _ScoreStyleSerializer {
+  __name(_HeaderFooterStyleSerializer, "HeaderFooterStyleSerializer");
+  var HeaderFooterStyleSerializer = _HeaderFooterStyleSerializer;
+  var _ScoreStyleSerializer = class _ScoreStyleSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _ScoreStyleSerializer.setProperty(obj, k, v));
@@ -30058,7 +30423,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var ScoreSerializer = class _ScoreSerializer {
+  __name(_ScoreStyleSerializer, "ScoreStyleSerializer");
+  var ScoreStyleSerializer = _ScoreStyleSerializer;
+  var _ScoreSerializer = class _ScoreSerializer {
     static fromJson(obj, m) {
       if (!m) return;
       JsonHelper.forEach(m, (v, k) => _ScoreSerializer.setProperty(obj, k, v));
@@ -30158,12 +30525,14 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
+  __name(_ScoreSerializer, "ScoreSerializer");
+  var ScoreSerializer = _ScoreSerializer;
   var MidiFileFormat = /* @__PURE__ */ (function(MidiFileFormat2) {
     MidiFileFormat2[MidiFileFormat2["SingleTrackMultiChannel"] = 0] = "SingleTrackMultiChannel";
     MidiFileFormat2[MidiFileFormat2["MultiTrack"] = 1] = "MultiTrack";
     return MidiFileFormat2;
   })({});
-  var MidiTrack = class {
+  var _MidiTrack = class _MidiTrack {
     constructor() {
       /**
       * Gets a list of midi events sorted by time.
@@ -30207,7 +30576,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       s.write(data, 0, data.length);
     }
   };
-  var MidiFile = class {
+  __name(_MidiTrack, "MidiTrack");
+  var MidiTrack = _MidiTrack;
+  var _MidiFile = class _MidiFile {
     constructor() {
       /**
       * Gets or sets the midi file format to use.
@@ -30294,6 +30665,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_MidiFile, "MidiFile");
+  var MidiFile = _MidiFile;
   var MidiEventType = /* @__PURE__ */ (function(MidiEventType2) {
     MidiEventType2[MidiEventType2["TimeSignature"] = 88] = "TimeSignature";
     MidiEventType2[MidiEventType2["NoteOn"] = 128] = "NoteOn";
@@ -30311,7 +30684,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     MidiEventType2[MidiEventType2["Meta"] = 255] = "Meta";
     return MidiEventType2;
   })({});
-  var MidiEvent = class {
+  var _MidiEvent = class _MidiEvent {
     /**
     * Initializes a new instance of the {@link MidiEvent} class.
     * @param track The track this event belongs to.
@@ -30363,7 +30736,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return 0;
     }
   };
-  var TimeSignatureEvent = class extends MidiEvent {
+  __name(_MidiEvent, "MidiEvent");
+  var MidiEvent = _MidiEvent;
+  var _TimeSignatureEvent = class _TimeSignatureEvent extends MidiEvent {
     constructor(track, tick, numerator, denominatorIndex, midiClocksPerMetronomeClick, thirtySecondNodesInQuarter) {
       super(track, tick, 88);
       /**
@@ -30400,6 +30775,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       s.writeByte(this.thirtySecondNodesInQuarter & 255);
     }
   };
+  __name(_TimeSignatureEvent, "TimeSignatureEvent");
+  var TimeSignatureEvent = _TimeSignatureEvent;
   var _AlphaTabSysExEvent = class _AlphaTabSysExEvent extends MidiEvent {
     writeTo(s) {
       s.writeByte(240);
@@ -30411,11 +30788,12 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       data.copyTo(s);
     }
   };
+  __name(_AlphaTabSysExEvent, "AlphaTabSysExEvent");
   __publicField(_AlphaTabSysExEvent, "AlphaTabManufacturerId", 125);
   __publicField(_AlphaTabSysExEvent, "MetronomeEventId", 0);
   __publicField(_AlphaTabSysExEvent, "RestEventId", 1);
   var AlphaTabSysExEvent = _AlphaTabSysExEvent;
-  var AlphaTabMetronomeEvent = class extends AlphaTabSysExEvent {
+  var _AlphaTabMetronomeEvent = class _AlphaTabMetronomeEvent extends AlphaTabSysExEvent {
     constructor(track, tick, counter, durationInTicks, durationInMillis) {
       super(track, tick, 242);
       /**
@@ -30445,7 +30823,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       IOHelper.writeInt32LE(s, this.metronomeDurationInMilliseconds);
     }
   };
-  var AlphaTabRestEvent = class extends AlphaTabSysExEvent {
+  __name(_AlphaTabMetronomeEvent, "AlphaTabMetronomeEvent");
+  var AlphaTabMetronomeEvent = _AlphaTabMetronomeEvent;
+  var _AlphaTabRestEvent = class _AlphaTabRestEvent extends AlphaTabSysExEvent {
     constructor(track, tick, channel) {
       super(track, tick, 241);
       __publicField(this, "channel");
@@ -30456,7 +30836,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       s.writeByte(this.channel);
     }
   };
-  var NoteEvent = class extends MidiEvent {
+  __name(_AlphaTabRestEvent, "AlphaTabRestEvent");
+  var AlphaTabRestEvent = _AlphaTabRestEvent;
+  var _NoteEvent = class _NoteEvent extends MidiEvent {
     constructor(track, tick, type, channel, noteKey, noteVelocity) {
       super(track, tick, type);
       /**
@@ -30482,7 +30864,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.noteVelocity;
     }
   };
-  var NoteOnEvent = class extends NoteEvent {
+  __name(_NoteEvent, "NoteEvent");
+  var NoteEvent = _NoteEvent;
+  var _NoteOnEvent = class _NoteOnEvent extends NoteEvent {
     constructor(track, tick, channel, noteKey, noteVelocity) {
       super(track, tick, 128, channel, noteKey, noteVelocity);
     }
@@ -30492,7 +30876,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       s.writeByte(this.noteVelocity & 255);
     }
   };
-  var NoteOffEvent = class extends NoteEvent {
+  __name(_NoteOnEvent, "NoteOnEvent");
+  var NoteOnEvent = _NoteOnEvent;
+  var _NoteOffEvent = class _NoteOffEvent extends NoteEvent {
     constructor(track, tick, channel, noteKey, noteVelocity) {
       super(track, tick, 144, channel, noteKey, noteVelocity);
     }
@@ -30502,7 +30888,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       s.writeByte(this.noteVelocity & 255);
     }
   };
-  var ControlChangeEvent = class extends MidiEvent {
+  __name(_NoteOffEvent, "NoteOffEvent");
+  var NoteOffEvent = _NoteOffEvent;
+  var _ControlChangeEvent = class _ControlChangeEvent extends MidiEvent {
     constructor(track, tick, channel, controller, value) {
       super(track, tick, 176);
       /**
@@ -30533,7 +30921,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.value;
     }
   };
-  var ProgramChangeEvent = class extends MidiEvent {
+  __name(_ControlChangeEvent, "ControlChangeEvent");
+  var ControlChangeEvent = _ControlChangeEvent;
+  var _ProgramChangeEvent = class _ProgramChangeEvent extends MidiEvent {
     constructor(track, tick, channel, program) {
       super(track, tick, 192);
       /**
@@ -30555,7 +30945,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.program;
     }
   };
-  var TempoChangeEvent = class extends MidiEvent {
+  __name(_ProgramChangeEvent, "ProgramChangeEvent");
+  var ProgramChangeEvent = _ProgramChangeEvent;
+  var _TempoChangeEvent = class _TempoChangeEvent extends MidiEvent {
     constructor(tick, microSecondsPerQuarterNote) {
       super(0, tick, 81);
       /**
@@ -30585,7 +30977,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       s.writeByte(this.microSecondsPerQuarterNote & 255);
     }
   };
-  var PitchBendEvent = class extends MidiEvent {
+  __name(_TempoChangeEvent, "TempoChangeEvent");
+  var TempoChangeEvent = _TempoChangeEvent;
+  var _PitchBendEvent = class _PitchBendEvent extends MidiEvent {
     constructor(track, tick, channel, value) {
       super(track, tick, 224);
       /**
@@ -30611,7 +31005,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.value >> 7 & 127;
     }
   };
-  var NoteBendEvent = class extends MidiEvent {
+  __name(_PitchBendEvent, "PitchBendEvent");
+  var PitchBendEvent = _PitchBendEvent;
+  var _NoteBendEvent = class _NoteBendEvent extends MidiEvent {
     constructor(track, tick, channel, noteKey, value) {
       super(track, tick, 96);
       /**
@@ -30634,7 +31030,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       throw new AlphaTabError(AlphaTabErrorType.General, "Note Bend (Midi2.0) events cannot be exported to SMF1.0");
     }
   };
-  var EndOfTrackEvent = class extends MidiEvent {
+  __name(_NoteBendEvent, "NoteBendEvent");
+  var NoteBendEvent = _NoteBendEvent;
+  var _EndOfTrackEvent = class _EndOfTrackEvent extends MidiEvent {
     constructor(track, tick) {
       super(track, tick, 47);
     }
@@ -30644,7 +31042,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       s.writeByte(0);
     }
   };
-  var JsonConverter = class _JsonConverter {
+  __name(_EndOfTrackEvent, "EndOfTrackEvent");
+  var EndOfTrackEvent = _EndOfTrackEvent;
+  var _JsonConverter = class _JsonConverter {
     /**
     * @target web
     */
@@ -30890,7 +31290,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return o;
     }
   };
-  var MidiEventsPlayedEventArgs = class {
+  __name(_JsonConverter, "JsonConverter");
+  var JsonConverter = _JsonConverter;
+  var _MidiEventsPlayedEventArgs = class _MidiEventsPlayedEventArgs {
     /**
     * Initializes a new instance of the {@link MidiEventsPlayedEventArgs} class.
     * @param events The events which were played.
@@ -30903,7 +31305,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.events = events;
     }
   };
-  var PlaybackRangeChangedEventArgs = class {
+  __name(_MidiEventsPlayedEventArgs, "MidiEventsPlayedEventArgs");
+  var MidiEventsPlayedEventArgs = _MidiEventsPlayedEventArgs;
+  var _PlaybackRangeChangedEventArgs = class _PlaybackRangeChangedEventArgs {
     /**
     * Initializes a new instance of the {@link PlaybackRangeChangedEventArgs} class.
     * @param range The range.
@@ -30916,12 +31320,14 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.playbackRange = playbackRange;
     }
   };
+  __name(_PlaybackRangeChangedEventArgs, "PlaybackRangeChangedEventArgs");
+  var PlaybackRangeChangedEventArgs = _PlaybackRangeChangedEventArgs;
   var PlayerState = /* @__PURE__ */ (function(PlayerState2) {
     PlayerState2[PlayerState2["Paused"] = 0] = "Paused";
     PlayerState2[PlayerState2["Playing"] = 1] = "Playing";
     return PlayerState2;
   })({});
-  var PlayerStateChangedEventArgs = class {
+  var _PlayerStateChangedEventArgs = class _PlayerStateChangedEventArgs {
     /**
     * Initializes a new instance of the {@link PlayerStateChangedEventArgs} class.
     * @param state The state.
@@ -30940,7 +31346,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.stopped = stopped;
     }
   };
-  var PositionChangedEventArgs = class {
+  __name(_PlayerStateChangedEventArgs, "PlayerStateChangedEventArgs");
+  var PlayerStateChangedEventArgs = _PlayerStateChangedEventArgs;
+  var _PositionChangedEventArgs = class _PositionChangedEventArgs {
     /**
     * Initializes a new instance of the {@link PositionChangedEventArgs} class.
     * @param currentTime The current time.
@@ -30988,7 +31396,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.modifiedTempo = modifiedTempo;
     }
   };
-  var AlphaSynthWebWorkerApi = class {
+  __name(_PositionChangedEventArgs, "PositionChangedEventArgs");
+  var PositionChangedEventArgs = _PositionChangedEventArgs;
+  var _AlphaSynthWebWorkerApi = class _AlphaSynthWebWorkerApi {
     constructor(player, settings, synthWorker) {
       __publicField(this, "_synth");
       __publicField(this, "_output");
@@ -31339,7 +31749,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     updateSyncPoints(_syncPoints) {
     }
   };
-  var BarBounds = class {
+  __name(_AlphaSynthWebWorkerApi, "AlphaSynthWebWorkerApi");
+  var AlphaSynthWebWorkerApi = _AlphaSynthWebWorkerApi;
+  var _BarBounds = class _BarBounds {
     constructor() {
       /**
       * Gets or sets the reference to the related {@link MasterBarBounds}
@@ -31392,7 +31804,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (const b of this.beats) b.finish(scale);
     }
   };
-  var BeatBounds = class {
+  __name(_BarBounds, "BarBounds");
+  var BarBounds = _BarBounds;
+  var _BeatBounds = class _BeatBounds {
     constructor() {
       /**
       * Gets or sets the reference to the parent {@link BarBounds}.
@@ -31455,7 +31869,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (this.notes) for (const n of this.notes) n.finish(scale);
     }
   };
-  var MasterBarBounds = class {
+  __name(_BeatBounds, "BeatBounds");
+  var BeatBounds = _BeatBounds;
+  var _MasterBarBounds = class _MasterBarBounds {
     constructor() {
       /**
       * The MasterBar index within the data model represented by these bounds.
@@ -31542,7 +31958,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.staffSystemBounds.boundsLookup.addBeat(bounds);
     }
   };
-  var NoteBounds = class {
+  __name(_MasterBarBounds, "MasterBarBounds");
+  var MasterBarBounds = _MasterBarBounds;
+  var _NoteBounds = class _NoteBounds {
     constructor() {
       /**
       * Gets or sets the reference to the beat boudns this note relates to.
@@ -31564,7 +31982,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.noteHeadBounds.scaleWith(scale);
     }
   };
-  var StaffSystemBounds = class {
+  __name(_NoteBounds, "NoteBounds");
+  var NoteBounds = _NoteBounds;
+  var _StaffSystemBounds = class _StaffSystemBounds {
     constructor() {
       /**
       * Gets or sets the index of the bounds within the parent lookup.
@@ -31626,7 +32046,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return b;
     }
   };
-  var BoundsLookup = class _BoundsLookup {
+  __name(_StaffSystemBounds, "StaffSystemBounds");
+  var StaffSystemBounds = _StaffSystemBounds;
+  var _BoundsLookup = class _BoundsLookup {
     constructor() {
       __publicField(this, "_beatLookup", /* @__PURE__ */ new Map());
       __publicField(this, "_masterBarLookup", /* @__PURE__ */ new Map());
@@ -31909,7 +32331,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return null;
     }
   };
-  var AlphaTabWorkerScoreRenderer = class {
+  __name(_BoundsLookup, "BoundsLookup");
+  var BoundsLookup = _BoundsLookup;
+  var _AlphaTabWorkerScoreRenderer = class _AlphaTabWorkerScoreRenderer {
     constructor(api, worker) {
       __publicField(this, "_api");
       __publicField(this, "_worker");
@@ -32006,7 +32430,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       });
     }
   };
-  var Cursors = class {
+  __name(_AlphaTabWorkerScoreRenderer, "AlphaTabWorkerScoreRenderer");
+  var AlphaTabWorkerScoreRenderer = _AlphaTabWorkerScoreRenderer;
+  var _Cursors = class _Cursors {
     /**
     * Initializes a new instance of the {@link Cursors} class.
     * @param cursorWrapper
@@ -32037,7 +32463,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.selectionWrapper = selectionWrapper;
     }
   };
-  var ScalableHtmlElementContainer = class extends HtmlElementContainer {
+  __name(_Cursors, "Cursors");
+  var Cursors = _Cursors;
+  var _ScalableHtmlElementContainer = class _ScalableHtmlElementContainer extends HtmlElementContainer {
     constructor(element, xscale, yscale) {
       super(element);
       __publicField(this, "_xscale");
@@ -32076,7 +32504,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.lastBounds.h = h;
     }
   };
-  var AudioElementBackingTrackSynthOutput = class {
+  __name(_ScalableHtmlElementContainer, "ScalableHtmlElementContainer");
+  var ScalableHtmlElementContainer = _ScalableHtmlElementContainer;
+  var _AudioElementBackingTrackSynthOutput = class _AudioElementBackingTrackSynthOutput {
     constructor() {
       __publicField(this, "sampleRate", 44100);
       __publicField(this, "audioElement");
@@ -32170,14 +32600,18 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return null;
     }
   };
-  var QueueItem = class {
+  __name(_AudioElementBackingTrackSynthOutput, "AudioElementBackingTrackSynthOutput");
+  var AudioElementBackingTrackSynthOutput = _AudioElementBackingTrackSynthOutput;
+  var _QueueItem = class _QueueItem {
     constructor(value) {
       __publicField(this, "value");
       __publicField(this, "next");
       this.value = value;
     }
   };
-  var Queue = class {
+  __name(_QueueItem, "QueueItem");
+  var QueueItem = _QueueItem;
+  var _Queue = class _Queue {
     constructor() {
       __publicField(this, "_head");
       __publicField(this, "_tail");
@@ -32222,7 +32656,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return head.value;
     }
   };
-  var AudioExportOptions = class {
+  __name(_Queue, "Queue");
+  var Queue = _Queue;
+  var _AudioExportOptions = class _AudioExportOptions {
     constructor() {
       /**
       * The soundfonts to load and use for generating the audio.
@@ -32282,7 +32718,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "trackTranspositionPitches", /* @__PURE__ */ new Map());
     }
   };
-  var AudioExportChunk = class {
+  __name(_AudioExportOptions, "AudioExportOptions");
+  var AudioExportOptions = _AudioExportOptions;
+  var _AudioExportChunk = class _AudioExportChunk {
     constructor() {
       /**
       * The generated samples for the requested chunk.
@@ -32306,7 +32744,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "endTick", 0);
     }
   };
-  var SynthEvent = class _SynthEvent {
+  __name(_AudioExportChunk, "AudioExportChunk");
+  var AudioExportChunk = _AudioExportChunk;
+  var _SynthEvent = class _SynthEvent {
     constructor(eventIndex, e) {
       __publicField(this, "eventIndex");
       __publicField(this, "event");
@@ -32320,7 +32760,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new _SynthEvent(eventIndex, new AlphaTabMetronomeEvent(0, tick, counter, durationInTicks, durationInMillis));
     }
   };
-  var BackingTrackSyncPoint = class {
+  __name(_SynthEvent, "SynthEvent");
+  var SynthEvent = _SynthEvent;
+  var _BackingTrackSyncPoint = class _BackingTrackSyncPoint {
     constructor() {
       /**
       * The index of the masterbar to which this sync point belongs to.
@@ -32369,7 +32811,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.syncBpm = modifiedTempo;
     }
   };
-  var MidiFileSequencerTempoChange = class {
+  __name(_BackingTrackSyncPoint, "BackingTrackSyncPoint");
+  var BackingTrackSyncPoint = _BackingTrackSyncPoint;
+  var _MidiFileSequencerTempoChange = class _MidiFileSequencerTempoChange {
     constructor(bpm, ticks, time) {
       __publicField(this, "bpm");
       __publicField(this, "ticks");
@@ -32379,7 +32823,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.time = time;
     }
   };
-  var MidiSequencerState = class {
+  __name(_MidiFileSequencerTempoChange, "MidiFileSequencerTempoChange");
+  var MidiFileSequencerTempoChange = _MidiFileSequencerTempoChange;
+  var _MidiSequencerState = class _MidiSequencerState {
     constructor() {
       __publicField(this, "tempoChanges", []);
       __publicField(this, "tempoChangeIndex", 0);
@@ -32402,7 +32848,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "metronomeChannel", SynthConstants.DefaultChannelCount - 1);
     }
   };
-  var MidiFileSequencer = class _MidiFileSequencer {
+  __name(_MidiSequencerState, "MidiSequencerState");
+  var MidiSequencerState = _MidiSequencerState;
+  var _MidiFileSequencer = class _MidiFileSequencer {
     constructor(synthesizer) {
       __publicField(this, "_synthesizer");
       __publicField(this, "_currentState");
@@ -32828,6 +33276,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._countInState = state;
     }
   };
+  __name(_MidiFileSequencer, "MidiFileSequencer");
+  var MidiFileSequencer = _MidiFileSequencer;
   var _RiffChunk = class _RiffChunk {
     constructor() {
       __publicField(this, "id", "");
@@ -32851,9 +33301,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
+  __name(_RiffChunk, "RiffChunk");
   __publicField(_RiffChunk, "HeaderSize", 8);
   var RiffChunk = _RiffChunk;
-  var OggPacket = class {
+  var _OggPacket = class _OggPacket {
     constructor(data, isBeginOfStream, isEndOfStream, granulePosition) {
       __publicField(this, "packetData");
       __publicField(this, "isBeginningOfStream");
@@ -32871,7 +33322,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       newBuffer.set(newData, oldData.length);
     }
   };
-  var OggReader = class {
+  __name(_OggPacket, "OggPacket");
+  var OggPacket = _OggPacket;
+  var _OggReader = class _OggReader {
     constructor(readable) {
       __publicField(this, "_readable");
       this._readable = readable;
@@ -32924,7 +33377,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var VorbisStream = class {
+  __name(_OggReader, "OggReader");
+  var OggReader = _OggReader;
+  var _VorbisStream = class _VorbisStream {
     constructor() {
       __publicField(this, "audioChannels", 0);
       __publicField(this, "audioSampleRate", 0);
@@ -32936,12 +33391,16 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "blocksize1", 0);
     }
   };
-  var IntBitReaderReadResult = class {
+  __name(_VorbisStream, "VorbisStream");
+  var VorbisStream = _VorbisStream;
+  var _IntBitReaderReadResult = class _IntBitReaderReadResult {
     constructor() {
       __publicField(this, "value", 0);
       __publicField(this, "bitsRead", 0);
     }
   };
+  __name(_IntBitReaderReadResult, "IntBitReaderReadResult");
+  var IntBitReaderReadResult = _IntBitReaderReadResult;
   var _IntBitReader = class _IntBitReader {
     constructor(source) {
       __publicField(this, "_source");
@@ -33027,9 +33486,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_IntBitReader, "IntBitReader");
   __publicField(_IntBitReader, "_byteSize", 8);
   var IntBitReader = _IntBitReader;
-  var VorbisSetupHeader = class {
+  var _VorbisSetupHeader = class _VorbisSetupHeader {
     constructor() {
       __publicField(this, "codebooks", []);
       __publicField(this, "timeDomainTransforms", []);
@@ -33039,7 +33499,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "modes", []);
     }
   };
-  var VorbisUtils = class {
+  __name(_VorbisSetupHeader, "VorbisSetupHeader");
+  var VorbisSetupHeader = _VorbisSetupHeader;
+  var _VorbisUtils = class _VorbisUtils {
     static ilog(x) {
       let cnt = 0;
       while (x > 0) {
@@ -33066,7 +33528,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return Number(bmantissa) * Math.pow(2, Number(bexponent) - 788);
     }
   };
-  var FastListArray = class {
+  __name(_VorbisUtils, "VorbisUtils");
+  var VorbisUtils = _VorbisUtils;
+  var _FastListArray = class _FastListArray {
     constructor(data) {
       __publicField(this, "_data");
       this._data = data;
@@ -33075,14 +33539,17 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this._data[index];
     }
   };
+  __name(_FastListArray, "FastListArray");
+  var FastListArray = _FastListArray;
   var _FastRange = class _FastRange {
     get(index) {
       return index;
     }
   };
+  __name(_FastRange, "FastRange");
   __publicField(_FastRange, "instance", new _FastRange());
   var FastRange = _FastRange;
-  var VorbisCodebook = class {
+  var _VorbisCodebook = class _VorbisCodebook {
     constructor(packet, huffman) {
       __publicField(this, "_lengths");
       __publicField(this, "_maxBits", 0);
@@ -33241,7 +33708,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return r;
     }
   };
-  var HuffmanListNode = class {
+  __name(_VorbisCodebook, "VorbisCodebook");
+  var VorbisCodebook = _VorbisCodebook;
+  var _HuffmanListNode = class _HuffmanListNode {
     constructor() {
       __publicField(this, "value", 0);
       __publicField(this, "length", 0);
@@ -33249,6 +33718,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "mask", 0);
     }
   };
+  __name(_HuffmanListNode, "HuffmanListNode");
+  var HuffmanListNode = _HuffmanListNode;
   var _Huffman = class _Huffman {
     constructor() {
       __publicField(this, "tableBits", 0);
@@ -33296,14 +33767,17 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.overflowList = overflowList;
     }
   };
+  __name(_Huffman, "Huffman");
   __publicField(_Huffman, "maxTableBits", 10);
   var Huffman = _Huffman;
-  var VorbisTimeDomainTransform = class {
+  var _VorbisTimeDomainTransform = class _VorbisTimeDomainTransform {
     constructor(packet) {
       packet.readBits(16);
     }
   };
-  var VorbisFloorData0 = class {
+  __name(_VorbisTimeDomainTransform, "VorbisTimeDomainTransform");
+  var VorbisTimeDomainTransform = _VorbisTimeDomainTransform;
+  var _VorbisFloorData0 = class _VorbisFloorData0 {
     constructor(coeff) {
       __publicField(this, "coeff");
       __publicField(this, "amp", 0);
@@ -33315,7 +33789,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return (this.forceEnergy || this.amp > 0) && !this.forceNoEnergy;
     }
   };
-  var VorbisFloor0 = class _VorbisFloor0 {
+  __name(_VorbisFloorData0, "VorbisFloorData0");
+  var VorbisFloorData0 = _VorbisFloorData0;
+  var _VorbisFloor0 = class _VorbisFloor0 {
     constructor(packet, block0Size, block1Size, codebooks) {
       __publicField(this, "_order");
       __publicField(this, "_rate");
@@ -33424,7 +33900,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       } else residue.fill(0, 0, n);
     }
   };
-  var VorbisFloor1Data = class {
+  __name(_VorbisFloor0, "VorbisFloor0");
+  var VorbisFloor0 = _VorbisFloor0;
+  var _VorbisFloor1Data = class _VorbisFloor1Data {
     constructor() {
       __publicField(this, "posts", new Int32Array(64));
       __publicField(this, "postCount", 0);
@@ -33435,6 +33913,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return (this.forceEnergy || this.postCount > 0) && !this.forceNoEnergy;
     }
   };
+  __name(_VorbisFloor1Data, "VorbisFloor1Data");
+  var VorbisFloor1Data = _VorbisFloor1Data;
   var _VorbisFloor1 = class _VorbisFloor1 {
     constructor(packet, codebooks) {
       __publicField(this, "_partitionClass");
@@ -33638,6 +34118,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_VorbisFloor1, "VorbisFloor1");
   __publicField(_VorbisFloor1, "_rangeLookup", [
     256,
     128,
@@ -33909,7 +34390,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     1
   ]));
   var VorbisFloor1 = _VorbisFloor1;
-  var VorbisFloor = class {
+  var _VorbisFloor = class _VorbisFloor {
     constructor(packet, block0Size, block1Size, codebooks) {
       __publicField(this, "floor");
       const type = packet.readBits(16);
@@ -33931,7 +34412,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.floor.unpack(packet, blockSize, channel);
     }
   };
-  var VorbisResidue0 = class _VorbisResidue0 {
+  __name(_VorbisFloor, "VorbisFloor");
+  var VorbisFloor = _VorbisFloor;
+  var _VorbisResidue0 = class _VorbisResidue0 {
     constructor(packet, channels, codebooks) {
       __publicField(this, "_channels");
       __publicField(this, "_begin");
@@ -34052,7 +34535,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var VorbisResidue1 = class extends VorbisResidue0 {
+  __name(_VorbisResidue0, "VorbisResidue0");
+  var VorbisResidue0 = _VorbisResidue0;
+  var _VorbisResidue1 = class _VorbisResidue1 extends VorbisResidue0 {
     writeVectors(codebook, packet, residue, channel, offset, partitionSize) {
       const res = residue[channel];
       for (let i = 0; i < partitionSize; ) {
@@ -34063,7 +34548,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var VorbisResidue2 = class extends VorbisResidue0 {
+  __name(_VorbisResidue1, "VorbisResidue1");
+  var VorbisResidue1 = _VorbisResidue1;
+  var _VorbisResidue2 = class _VorbisResidue2 extends VorbisResidue0 {
     constructor(packet, channels, codebooks) {
       super(packet, 1, codebooks);
       __publicField(this, "_realChannels");
@@ -34089,7 +34576,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var VorbisResidue = class {
+  __name(_VorbisResidue2, "VorbisResidue2");
+  var VorbisResidue2 = _VorbisResidue2;
+  var _VorbisResidue = class _VorbisResidue {
     constructor(packet, channels, codebooks) {
       __publicField(this, "residue");
       const type = packet.readBits(16);
@@ -34111,7 +34600,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.residue.decode(packet, doNotDecodeChannel, blockSize, buffer);
     }
   };
-  var VorbisMapping = class {
+  __name(_VorbisResidue, "VorbisResidue");
+  var VorbisResidue = _VorbisResidue;
+  var _VorbisMapping = class _VorbisMapping {
     constructor(packet, channels, floors, residues, mdct) {
       __publicField(this, "_mdct");
       __publicField(this, "_couplingAngle");
@@ -34210,25 +34701,33 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       } else buffer[c].fill(0, halfBlockSize, halfBlockSize * 2);
     }
   };
-  var VorbisModeOverlapInfo = class {
+  __name(_VorbisMapping, "VorbisMapping");
+  var VorbisMapping = _VorbisMapping;
+  var _VorbisModeOverlapInfo = class _VorbisModeOverlapInfo {
     constructor() {
       __publicField(this, "packetStartIndex", 0);
       __publicField(this, "packetTotalLength", 0);
       __publicField(this, "packetValidLength", 0);
     }
   };
-  var VorbisModePacketInfo = class {
+  __name(_VorbisModeOverlapInfo, "VorbisModeOverlapInfo");
+  var VorbisModeOverlapInfo = _VorbisModeOverlapInfo;
+  var _VorbisModePacketInfo = class _VorbisModePacketInfo {
     constructor() {
       __publicField(this, "overlapInfo", new VorbisModeOverlapInfo());
       __publicField(this, "windowIndex", 0);
     }
   };
-  var VorbisReadNextPacketResult = class {
+  __name(_VorbisModePacketInfo, "VorbisModePacketInfo");
+  var VorbisModePacketInfo = _VorbisModePacketInfo;
+  var _VorbisReadNextPacketResult = class _VorbisReadNextPacketResult {
     constructor(samplePosition = null) {
       __publicField(this, "samplePosition", null);
       this.samplePosition = samplePosition;
     }
   };
+  __name(_VorbisReadNextPacketResult, "VorbisReadNextPacketResult");
+  var VorbisReadNextPacketResult = _VorbisReadNextPacketResult;
   var _VorbisMode = class _VorbisMode {
     constructor(packet, channels, block0Size, block1Size, mappings) {
       __publicField(this, "_channels");
@@ -34320,6 +34819,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return info;
     }
   };
+  __name(_VorbisMode, "VorbisMode");
   __publicField(_VorbisMode, "_piHalf", 3.1415926539 / 2);
   var VorbisMode = _VorbisMode;
   var _MdctImpl = class _MdctImpl {
@@ -34719,9 +35219,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       e[z - 7] = k11 + k22;
     }
   };
+  __name(_MdctImpl, "MdctImpl");
   __publicField(_MdctImpl, "_pi", 3.141592653589793);
   var MdctImpl = _MdctImpl;
-  var Mdct = class {
+  var _Mdct = class _Mdct {
     constructor() {
       __publicField(this, "_setupCache", /* @__PURE__ */ new Map());
     }
@@ -34735,7 +35236,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       impl.calcReverse(samples);
     }
   };
-  var VorbisStreamDecoder = class _VorbisStreamDecoder {
+  __name(_Mdct, "Mdct");
+  var Mdct = _Mdct;
+  var _VorbisStreamDecoder = class _VorbisStreamDecoder {
     constructor(stream, setup, packets) {
       __publicField(this, "_stream");
       __publicField(this, "_setup");
@@ -34862,7 +35365,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return res;
     }
   };
-  var DecodeNextPacketInfo = class {
+  __name(_VorbisStreamDecoder, "VorbisStreamDecoder");
+  var VorbisStreamDecoder = _VorbisStreamDecoder;
+  var _DecodeNextPacketInfo = class _DecodeNextPacketInfo {
     constructor() {
       __publicField(this, "curPacket", null);
       __publicField(this, "startIndex", 0);
@@ -34872,6 +35377,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "samplePosition", null);
     }
   };
+  __name(_DecodeNextPacketInfo, "DecodeNextPacketInfo");
+  var DecodeNextPacketInfo = _DecodeNextPacketInfo;
   var _VorbisStreamReader = class _VorbisStreamReader {
     constructor(packets) {
       __publicField(this, "_packets");
@@ -35021,6 +35528,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
+  __name(_VorbisStreamReader, "VorbisStreamReader");
   __publicField(_VorbisStreamReader, "vorbisHeaderMarker", new Uint8Array([
     "v".charCodeAt(0),
     "o".charCodeAt(0),
@@ -35030,7 +35538,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     "s".charCodeAt(0)
   ]));
   var VorbisStreamReader = _VorbisStreamReader;
-  var VorbisFile = class {
+  var _VorbisFile = class _VorbisFile {
     constructor(readable) {
       __publicField(this, "streams", []);
       const decoder = new VorbisStreamReader(new OggReader(readable).read());
@@ -35041,7 +35549,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var Hydra = class {
+  __name(_VorbisFile, "VorbisFile");
+  var VorbisFile = _VorbisFile;
+  var _Hydra = class _Hydra {
     constructor() {
       __publicField(this, "phdrs", []);
       __publicField(this, "pbags", []);
@@ -35122,7 +35632,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var HydraIbag = class {
+  __name(_Hydra, "Hydra");
+  var Hydra = _Hydra;
+  var _HydraIbag = class _HydraIbag {
     constructor(reader) {
       __publicField(this, "instGenNdx");
       __publicField(this, "instModNdx");
@@ -35130,8 +35642,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.instModNdx = IOHelper.readUInt16LE(reader);
     }
   };
-  __publicField(HydraIbag, "SizeInFile", 4);
-  var HydraImod = class {
+  __name(_HydraIbag, "HydraIbag");
+  __publicField(_HydraIbag, "SizeInFile", 4);
+  var HydraIbag = _HydraIbag;
+  var _HydraImod = class _HydraImod {
     constructor(reader) {
       __publicField(this, "modSrcOper");
       __publicField(this, "modDestOper");
@@ -35145,8 +35659,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.modTransOper = IOHelper.readUInt16LE(reader);
     }
   };
-  __publicField(HydraImod, "SizeInFile", 10);
-  var HydraIgen = class {
+  __name(_HydraImod, "HydraImod");
+  __publicField(_HydraImod, "SizeInFile", 10);
+  var HydraImod = _HydraImod;
+  var _HydraIgen = class _HydraIgen {
     constructor(reader) {
       __publicField(this, "genOper");
       __publicField(this, "genAmount");
@@ -35154,8 +35670,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.genAmount = new HydraGenAmount(reader);
     }
   };
-  __publicField(HydraIgen, "SizeInFile", 4);
-  var HydraInst = class {
+  __name(_HydraIgen, "HydraIgen");
+  __publicField(_HydraIgen, "SizeInFile", 4);
+  var HydraIgen = _HydraIgen;
+  var _HydraInst = class _HydraInst {
     constructor(reader) {
       __publicField(this, "instName");
       __publicField(this, "instBagNdx");
@@ -35163,8 +35681,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.instBagNdx = IOHelper.readUInt16LE(reader);
     }
   };
-  __publicField(HydraInst, "SizeInFile", 22);
-  var HydraPbag = class {
+  __name(_HydraInst, "HydraInst");
+  __publicField(_HydraInst, "SizeInFile", 22);
+  var HydraInst = _HydraInst;
+  var _HydraPbag = class _HydraPbag {
     constructor(reader) {
       __publicField(this, "genNdx");
       __publicField(this, "modNdx");
@@ -35172,8 +35692,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.modNdx = IOHelper.readUInt16LE(reader);
     }
   };
-  __publicField(HydraPbag, "SizeInFile", 4);
-  var HydraPgen = class {
+  __name(_HydraPbag, "HydraPbag");
+  __publicField(_HydraPbag, "SizeInFile", 4);
+  var HydraPbag = _HydraPbag;
+  var _HydraPgen = class _HydraPgen {
     constructor(reader) {
       __publicField(this, "genOper");
       __publicField(this, "genAmount");
@@ -35181,12 +35703,14 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.genAmount = new HydraGenAmount(reader);
     }
   };
-  __publicField(HydraPgen, "SizeInFile", 4);
-  __publicField(HydraPgen, "GenInstrument", 41);
-  __publicField(HydraPgen, "GenKeyRange", 43);
-  __publicField(HydraPgen, "GenVelRange", 44);
-  __publicField(HydraPgen, "GenSampleId", 53);
-  var HydraPhdr = class {
+  __name(_HydraPgen, "HydraPgen");
+  __publicField(_HydraPgen, "SizeInFile", 4);
+  __publicField(_HydraPgen, "GenInstrument", 41);
+  __publicField(_HydraPgen, "GenKeyRange", 43);
+  __publicField(_HydraPgen, "GenVelRange", 44);
+  __publicField(_HydraPgen, "GenSampleId", 53);
+  var HydraPgen = _HydraPgen;
+  var _HydraPhdr = class _HydraPhdr {
     constructor(reader) {
       __publicField(this, "presetName");
       __publicField(this, "preset");
@@ -35204,8 +35728,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.morphology = IOHelper.readUInt32LE(reader);
     }
   };
-  __publicField(HydraPhdr, "SizeInFile", 38);
-  var HydraPmod = class {
+  __name(_HydraPhdr, "HydraPhdr");
+  __publicField(_HydraPhdr, "SizeInFile", 38);
+  var HydraPhdr = _HydraPhdr;
+  var _HydraPmod = class _HydraPmod {
     constructor(reader) {
       __publicField(this, "modSrcOper");
       __publicField(this, "modDestOper");
@@ -35219,8 +35745,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.modTransOper = IOHelper.readUInt16LE(reader);
     }
   };
-  __publicField(HydraPmod, "SizeInFile", 10);
-  var HydraShdr = class {
+  __name(_HydraPmod, "HydraPmod");
+  __publicField(_HydraPmod, "SizeInFile", 10);
+  var HydraPmod = _HydraPmod;
+  var _HydraShdr = class _HydraShdr {
     constructor(reader) {
       __publicField(this, "sampleName");
       __publicField(this, "start");
@@ -35244,8 +35772,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.sampleType = IOHelper.readUInt16LE(reader);
     }
   };
-  __publicField(HydraShdr, "SizeInFile", 46);
-  var HydraGenAmount = class {
+  __name(_HydraShdr, "HydraShdr");
+  __publicField(_HydraShdr, "SizeInFile", 46);
+  var HydraShdr = _HydraShdr;
+  var _HydraGenAmount = class _HydraGenAmount {
     constructor(reader) {
       __publicField(this, "wordAmount");
       this.wordAmount = IOHelper.readUInt16LE(reader);
@@ -35260,7 +35790,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return (this.wordAmount & 65280) >> 8 & 255;
     }
   };
-  var Channel = class {
+  __name(_HydraGenAmount, "HydraGenAmount");
+  var HydraGenAmount = _HydraGenAmount;
+  var _Channel = class _Channel {
     constructor() {
       __publicField(this, "presetIndex", 0);
       __publicField(this, "bank", 0);
@@ -35280,7 +35812,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "solo", false);
     }
   };
-  var Channels = class {
+  __name(_Channel, "Channel");
+  var Channel = _Channel;
+  var _Channels = class _Channels {
     constructor() {
       __publicField(this, "activeChannel", 0);
       __publicField(this, "channelList", []);
@@ -35304,6 +35838,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_Channels, "Channels");
+  var Channels = _Channels;
   var LoopMode = /* @__PURE__ */ (function(LoopMode2) {
     LoopMode2[LoopMode2["None"] = 0] = "None";
     LoopMode2[LoopMode2["Continuous"] = 1] = "Continuous";
@@ -35316,7 +35852,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     OutputMode2[OutputMode2["Mono"] = 2] = "Mono";
     return OutputMode2;
   })({});
-  var Preset = class {
+  var _Preset = class _Preset {
     constructor() {
       __publicField(this, "name", "");
       __publicField(this, "presetNumber", 0);
@@ -35324,7 +35860,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "regions", null);
     }
   };
-  var SynthHelper = class {
+  __name(_Preset, "Preset");
+  var Preset = _Preset;
+  var _SynthHelper = class _SynthHelper {
     static timecents2Secs(timecents) {
       return Math.pow(2, timecents / 1200);
     }
@@ -35338,7 +35876,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return 8.176 * Math.pow(2, cents / 1200);
     }
   };
-  var Envelope = class {
+  __name(_SynthHelper, "SynthHelper");
+  var SynthHelper = _SynthHelper;
+  var _Envelope = class _Envelope {
     constructor(other) {
       __publicField(this, "delay", 0);
       __publicField(this, "attack", 0);
@@ -35380,6 +35920,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       else this.sustain = 1 - this.sustain / 1e3;
     }
   };
+  __name(_Envelope, "Envelope");
+  var Envelope = _Envelope;
   var _Region = class _Region {
     constructor(other) {
       __publicField(this, "loopMode", LoopMode.None);
@@ -35647,6 +36189,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_Region, "Region");
   __publicField(_Region, "_noSamples", new Float32Array(0));
   var Region = _Region;
   var VoiceEnvelopeSegment = /* @__PURE__ */ (function(VoiceEnvelopeSegment2) {
@@ -35776,9 +36319,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (this.samplesUntilNextSegment <= 0) this.nextSegment(this.segment, outSampleRate);
     }
   };
+  __name(_VoiceEnvelope, "VoiceEnvelope");
   __publicField(_VoiceEnvelope, "_fastReleaseTime", 0.01);
   var VoiceEnvelope = _VoiceEnvelope;
-  var VoiceLfo = class {
+  var _VoiceLfo = class _VoiceLfo {
     constructor() {
       __publicField(this, "samplesUntil", 0);
       __publicField(this, "level", 0);
@@ -35804,7 +36348,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var VoiceLowPass = class {
+  __name(_VoiceLfo, "VoiceLfo");
+  var VoiceLfo = _VoiceLfo;
+  var _VoiceLowPass = class _VoiceLowPass {
     constructor(other) {
       __publicField(this, "qInv", 0);
       __publicField(this, "a0", 0);
@@ -35841,6 +36387,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return output;
     }
   };
+  __name(_VoiceLowPass, "VoiceLowPass");
+  var VoiceLowPass = _VoiceLowPass;
   var _Voice = class _Voice {
     constructor() {
       __publicField(this, "playingPreset", 0);
@@ -36028,6 +36576,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.playingPreset = -1;
     }
   };
+  __name(_Voice, "Voice");
   /**
   * The lower this block size is the more accurate the effects are.
   * Increasing the value significantly lowers the CPU usage of the voice rendering.
@@ -36059,7 +36608,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     ControllerType2[ControllerType2["AllNotesOff"] = 123] = "AllNotesOff";
     return ControllerType2;
   })({});
-  var TinySoundFont = class _TinySoundFont {
+  var _TinySoundFont = class _TinySoundFont {
     constructor(sampleRate2) {
       __publicField(this, "_midiEventQueue", new Queue());
       __publicField(this, "_mutedChannels", /* @__PURE__ */ new Map());
@@ -36943,7 +37492,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var AlphaSynthBase = class {
+  __name(_TinySoundFont, "TinySoundFont");
+  var TinySoundFont = _TinySoundFont;
+  var _AlphaSynthBase = class _AlphaSynthBase {
     /**
     * Initializes a new instance of the {@link AlphaSynthBase} class.
     * @param output The output to use for playing the generated samples.
@@ -37403,7 +37954,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     updateSyncPoints(_syncPoints) {
     }
   };
-  var AlphaSynth = class extends AlphaSynthBase {
+  __name(_AlphaSynthBase, "AlphaSynthBase");
+  var AlphaSynthBase = _AlphaSynthBase;
+  var _AlphaSynth = class _AlphaSynth extends AlphaSynthBase {
     /**
     * Initializes a new instance of the {@link AlphaSynth} class.
     * @param output The output to use for playing the generated samples.
@@ -37434,7 +37987,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return exporter;
     }
   };
-  var AlphaSynthAudioExporter = class {
+  __name(_AlphaSynth, "AlphaSynth");
+  var AlphaSynth = _AlphaSynth;
+  var _AlphaSynthAudioExporter = class _AlphaSynthAudioExporter {
     constructor(options) {
       __publicField(this, "_synth");
       __publicField(this, "_sequencer");
@@ -37559,7 +38114,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return chunk;
     }
   };
-  var BackingTrackAudioSynthesizer = class {
+  __name(_AlphaSynthAudioExporter, "AlphaSynthAudioExporter");
+  var AlphaSynthAudioExporter = _AlphaSynthAudioExporter;
+  var _BackingTrackAudioSynthesizer = class _BackingTrackAudioSynthesizer {
     constructor() {
       __publicField(this, "_midiEventQueue", new Queue());
       __publicField(this, "masterVolume", 1);
@@ -37621,7 +38178,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var BackingTrackPlayer = class extends AlphaSynthBase {
+  __name(_BackingTrackAudioSynthesizer, "BackingTrackAudioSynthesizer");
+  var BackingTrackAudioSynthesizer = _BackingTrackAudioSynthesizer;
+  var _BackingTrackPlayer = class _BackingTrackPlayer extends AlphaSynthBase {
     constructor(backingTrackOutput, bufferTimeInMilliseconds) {
       super(backingTrackOutput, new BackingTrackAudioSynthesizer(), bufferTimeInMilliseconds);
       __publicField(this, "_backingTrackOutput");
@@ -37668,6 +38227,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.tickPosition = this.tickPosition;
     }
   };
+  __name(_BackingTrackPlayer, "BackingTrackPlayer");
+  var BackingTrackPlayer = _BackingTrackPlayer;
   var _AlphaSynthAudioExporterWorkerApi = class _AlphaSynthAudioExporterWorkerApi {
     constructor(synthWorker, ownsWorker) {
       __publicField(this, "_worker");
@@ -37680,7 +38241,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._ownsWorker = ownsWorker;
     }
     async initialize(options, midi, syncPoints, transpositionPitches) {
-      const onmessage = (e) => this.handleWorkerMessage(e);
+      const onmessage = /* @__PURE__ */ __name((e) => this.handleWorkerMessage(e), "onmessage");
       this._worker.worker.addEventListener("message", onmessage);
       this._unsubscribe = () => {
         this._worker.worker.removeEventListener("message", onmessage);
@@ -37742,9 +38303,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.destroy();
     }
   };
+  __name(_AlphaSynthAudioExporterWorkerApi, "AlphaSynthAudioExporterWorkerApi");
   __publicField(_AlphaSynthAudioExporterWorkerApi, "_nextExporterId", 1);
   var AlphaSynthAudioExporterWorkerApi = _AlphaSynthAudioExporterWorkerApi;
-  var RenderFinishedEventArgs = class {
+  var _RenderFinishedEventArgs = class _RenderFinishedEventArgs {
     constructor() {
       /**
       * Gets or sets the unique id of this event args.
@@ -37800,7 +38362,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "renderResult", null);
     }
   };
-  var ScoreRenderer = class {
+  __name(_RenderFinishedEventArgs, "RenderFinishedEventArgs");
+  var RenderFinishedEventArgs = _RenderFinishedEventArgs;
+  var _ScoreRenderer = class _ScoreRenderer {
     /**
     * Initializes a new instance of the {@link ScoreRenderer} class.
     * @param settings The settings to use for rendering.
@@ -37956,6 +38520,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.renderFinished.trigger(e);
     }
   };
+  __name(_ScoreRenderer, "ScoreRenderer");
+  var ScoreRenderer = _ScoreRenderer;
   var _BrowserUiFacade = class _BrowserUiFacade {
     constructor(rootElement) {
       __publicField(this, "_fontCheckers", /* @__PURE__ */ new Map());
@@ -38174,7 +38740,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
         this._resultIdToElementLookup.clear();
         this._barToElementLookup.clear();
       });
-      const initialRender = () => {
+      const initialRender = /* @__PURE__ */ __name(() => {
         this._api.renderer.width = this.rootContainer.width | 0;
         this._api.renderer.updateSettings(this._api.settings);
         if (this._contents) {
@@ -38186,7 +38752,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
         }, (e) => {
           this._api.onError(e);
         }, this._api.settings);
-      };
+      }, "initialRender");
       if (!this.rootContainer.isVisible) this.rootContainerBecameVisible.on(initialRender);
       else initialRender();
     }
@@ -38601,14 +39167,14 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._activeScrollAnimations.add(animationId);
       const diff = endScroll - startScroll;
       let start = 0;
-      const step = (x) => {
+      const step = /* @__PURE__ */ __name((x) => {
         if (!this._activeScrollAnimations.has(animationId)) return;
         if (start === 0) start = x;
         const time = x - start;
         setValue(startScroll + diff * Math.min(time / scrollDuration, 1) | 0);
         if (time < scrollDuration) window.requestAnimationFrame(step);
         else this._activeScrollAnimations.delete(animationId);
-      };
+      }, "step");
       window.requestAnimationFrame(step);
     }
     _internalScrollToX(element, scrollTargetX, speed) {
@@ -38631,6 +39197,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       };
     }
   };
+  __name(_BrowserUiFacade, "BrowserUiFacade");
   __publicField(_BrowserUiFacade, "_registeredWebFonts", /* @__PURE__ */ new Map());
   /**
   * @internal
@@ -38718,12 +39285,13 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
             this._requestedBufferCount += halfBufferCount;
           }
         }
-      }, __publicField(_a, "BufferSize", 4096), _a));
+      }, __name(_a, "AlphaSynthWebWorkletProcessor"), __publicField(_a, "BufferSize", 4096), _a));
     }
   };
+  __name(_AlphaSynthWebWorklet, "AlphaSynthWebWorklet");
   __publicField(_AlphaSynthWebWorklet, "_isRegistered", false);
   var AlphaSynthWebWorklet = _AlphaSynthWebWorklet;
-  var AlphaSynthAudioWorkletOutput = class extends AlphaSynthWebAudioOutputBase {
+  var _AlphaSynthAudioWorkletOutput = class _AlphaSynthAudioWorkletOutput extends AlphaSynthWebAudioOutputBase {
     constructor(settings) {
       super();
       __publicField(this, "_worklet", null);
@@ -38802,7 +39370,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._postWorkerMessage({ cmd: "alphaSynth.output.resetSamples" });
     }
   };
-  var Html5Canvas = class {
+  __name(_AlphaSynthAudioWorkletOutput, "AlphaSynthAudioWorkletOutput");
+  var AlphaSynthAudioWorkletOutput = _AlphaSynthAudioWorkletOutput;
+  var _Html5Canvas = class _Html5Canvas {
     constructor() {
       __publicField(this, "_measureCanvas");
       __publicField(this, "_measureContext");
@@ -39008,7 +39578,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._context.restore();
     }
   };
-  var AlphaSynthMidiFileHandler = class _AlphaSynthMidiFileHandler {
+  __name(_Html5Canvas, "Html5Canvas");
+  var Html5Canvas = _Html5Canvas;
+  var _AlphaSynthMidiFileHandler = class _AlphaSynthMidiFileHandler {
     /**
     * Initializes a new instance of the {@link AlphaSynthMidiFileHandler} class.
     * @param midiFile The midi file.
@@ -39088,7 +39660,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (this._midiFile.format === MidiFileFormat.MultiTrack || track === 0) this._midiFile.addEvent(new EndOfTrackEvent(track, tick));
     }
   };
-  var Repeat = class {
+  __name(_AlphaSynthMidiFileHandler, "AlphaSynthMidiFileHandler");
+  var AlphaSynthMidiFileHandler = _AlphaSynthMidiFileHandler;
+  var _Repeat = class _Repeat {
     constructor(group, opening) {
       __publicField(this, "group");
       __publicField(this, "opening");
@@ -39100,7 +39674,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.iterations = group.closings.map((_) => 0);
     }
   };
-  var MidiPlaybackController = class {
+  __name(_Repeat, "Repeat");
+  var Repeat = _Repeat;
+  var _MidiPlaybackController = class _MidiPlaybackController {
     constructor(score) {
       __publicField(this, "_score");
       __publicField(this, "_repeatStack", []);
@@ -39276,7 +39852,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       } else this.index++;
     }
   };
-  var BeatTickLookupItem = class {
+  __name(_MidiPlaybackController, "MidiPlaybackController");
+  var MidiPlaybackController = _MidiPlaybackController;
+  var _BeatTickLookupItem = class _BeatTickLookupItem {
     constructor(beat, playbackStart) {
       /**
       * Gets the beat represented by this item.
@@ -39290,7 +39868,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.playbackStart = playbackStart;
     }
   };
-  var BeatTickLookup = class {
+  __name(_BeatTickLookupItem, "BeatTickLookupItem");
+  var BeatTickLookupItem = _BeatTickLookupItem;
+  var _BeatTickLookup = class _BeatTickLookup {
     constructor(start, end) {
       __publicField(this, "_highlightedBeats", /* @__PURE__ */ new Map());
       /**
@@ -39355,7 +39935,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return null;
     }
   };
-  var MasterBarTickLookupTempoChange = class {
+  __name(_BeatTickLookup, "BeatTickLookup");
+  var BeatTickLookup = _BeatTickLookup;
+  var _MasterBarTickLookupTempoChange = class _MasterBarTickLookupTempoChange {
     constructor(tick, tempo) {
       /**
       * Gets or sets the tick position within the {@link MasterBarTickLookup.start} and  {@link MasterBarTickLookup.end} range.
@@ -39369,7 +39951,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.tempo = tempo;
     }
   };
-  var MasterBarTickLookup = class {
+  __name(_MasterBarTickLookupTempoChange, "MasterBarTickLookupTempoChange");
+  var MasterBarTickLookupTempoChange = _MasterBarTickLookupTempoChange;
+  var _MasterBarTickLookup = class _MasterBarTickLookup {
     constructor() {
       /**
       * Gets or sets the start time in midi ticks at which the MasterBar is played.
@@ -39543,7 +40127,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var PlaybackRange = class {
+  __name(_MasterBarTickLookup, "MasterBarTickLookup");
+  var MasterBarTickLookup = _MasterBarTickLookup;
+  var _PlaybackRange = class _PlaybackRange {
     constructor() {
       /**
       * The position in midi ticks from where the song should start.
@@ -39555,6 +40141,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "endTick", 0);
     }
   };
+  __name(_PlaybackRange, "PlaybackRange");
+  var PlaybackRange = _PlaybackRange;
   var MidiTickLookupFindBeatResultCursorMode = /* @__PURE__ */ (function(MidiTickLookupFindBeatResultCursorMode2) {
     MidiTickLookupFindBeatResultCursorMode2[MidiTickLookupFindBeatResultCursorMode2["Unknown"] = 0] = "Unknown";
     MidiTickLookupFindBeatResultCursorMode2[MidiTickLookupFindBeatResultCursorMode2["ToNextBext"] = 1] = "ToNextBext";
@@ -39562,7 +40150,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     MidiTickLookupFindBeatResultCursorMode2[MidiTickLookupFindBeatResultCursorMode2["ToEndOfBeat"] = 3] = "ToEndOfBeat";
     return MidiTickLookupFindBeatResultCursorMode2;
   })({});
-  var MidiTickLookupFindBeatResult = class {
+  var _MidiTickLookupFindBeatResult = class _MidiTickLookupFindBeatResult {
     constructor(masterBar) {
       /**
       * Gets or sets the beat that is currently played and used for the start
@@ -39620,7 +40208,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TrackLookupBeatVisibilityChecker = class {
+  __name(_MidiTickLookupFindBeatResult, "MidiTickLookupFindBeatResult");
+  var MidiTickLookupFindBeatResult = _MidiTickLookupFindBeatResult;
+  var _TrackLookupBeatVisibilityChecker = class _TrackLookupBeatVisibilityChecker {
     constructor(lookup) {
       __publicField(this, "_lookup");
       this._lookup = lookup;
@@ -39629,7 +40219,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this._lookup.has(beat.voice.bar.staff.track.index);
     }
   };
-  var MidiTickLookup = class {
+  __name(_TrackLookupBeatVisibilityChecker, "TrackLookupBeatVisibilityChecker");
+  var TrackLookupBeatVisibilityChecker = _TrackLookupBeatVisibilityChecker;
+  var _MidiTickLookup = class _MidiTickLookup {
     constructor() {
       __publicField(this, "_currentMasterBar", null);
       /**
@@ -39940,7 +40532,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       } else currentMasterBar.addBeat(beat, start, start, duration);
     }
   };
-  var MidiNoteDuration = class {
+  __name(_MidiTickLookup, "MidiTickLookup");
+  var MidiTickLookup = _MidiTickLookup;
+  var _MidiNoteDuration = class _MidiNoteDuration {
     constructor() {
       __publicField(this, "noteOnly", 0);
       __publicField(this, "untilTieOrSlideEnd", 0);
@@ -39954,20 +40548,26 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "beatDurationFactor", 1);
     }
   };
-  var TripletFeelDurations = class {
+  __name(_MidiNoteDuration, "MidiNoteDuration");
+  var MidiNoteDuration = _MidiNoteDuration;
+  var _TripletFeelDurations = class _TripletFeelDurations {
     constructor() {
       __publicField(this, "firstBeatDuration", 0);
       __publicField(this, "secondBeatStartOffset", 0);
       __publicField(this, "secondBeatDuration", 0);
     }
   };
-  var RasgueadoInfo = class {
+  __name(_TripletFeelDurations, "TripletFeelDurations");
+  var TripletFeelDurations = _TripletFeelDurations;
+  var _RasgueadoInfo = class _RasgueadoInfo {
     constructor() {
       __publicField(this, "durations", []);
       __publicField(this, "brushInfos", []);
     }
   };
-  var PlayThroughContext = class {
+  __name(_RasgueadoInfo, "RasgueadoInfo");
+  var RasgueadoInfo = _RasgueadoInfo;
+  var _PlayThroughContext = class _PlayThroughContext {
     constructor() {
       __publicField(this, "synthTick", 0);
       __publicField(this, "synthTime", 0);
@@ -39977,6 +40577,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "createNewSyncPoints", false);
     }
   };
+  __name(_PlayThroughContext, "PlayThroughContext");
+  var PlayThroughContext = _PlayThroughContext;
   var _MidiFileGenerator = class _MidiFileGenerator {
     /**
     * Initializes a new instance of the {@link MidiFileGenerator} class.
@@ -40756,9 +41358,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     _generateBend(note, noteStart, noteDuration, noteKey, channel, tempoOnBeatStart) {
       const bendPoints = note.bendPoints;
       const track = note.beat.voice.bar.staff.track;
-      const addBend = (tick, value) => {
+      const addBend = /* @__PURE__ */ __name((tick, value) => {
         this._handler.addNoteBend(track.index, tick, channel, noteKey, value);
-      };
+      }, "addBend");
       let finalBendValue = null;
       let duration;
       if (note.isTieOrigin && this._settings.notation.extendBendArrowsOnTiedNotes) {
@@ -40880,9 +41482,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       const track = beat.voice.bar.staff.track;
       const duration = noteDuration.noteOnly;
       if (bendPoints[0].value > 0 && !beat.isContinuedWhammy) noteStart--;
-      const addBend = (tick, value) => {
+      const addBend = /* @__PURE__ */ __name((tick, value) => {
         this._handler.addBend(track.index, tick, channel, value);
-      };
+      }, "addBend");
       let playedBendPoints = [];
       switch (beat.whammyBarType) {
         case WhammyType.Custom:
@@ -41126,6 +41728,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._generateNote(note, 0, note.beat.playbackDuration, tempo, new Int32Array(note.beat.voice.bar.staff.tuning.length), null);
     }
   };
+  __name(_MidiFileGenerator, "MidiFileGenerator");
   __publicField(_MidiFileGenerator, "_defaultDurationDead", 30);
   __publicField(_MidiFileGenerator, "_defaultDurationPalmMute", 80);
   /**
@@ -41369,7 +41972,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     ]]
   ]));
   var MidiFileGenerator = _MidiFileGenerator;
-  var ToNextBeatAnimatingCursorHandler = class {
+  var _ToNextBeatAnimatingCursorHandler = class _ToNextBeatAnimatingCursorHandler {
     onAttach(_cursors) {
     }
     onDetach(_cursors) {
@@ -41390,7 +41993,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       beatCursor.transitionToX(duration, nextBeatX);
     }
   };
-  var NonAnimatingCursorHandler = class {
+  __name(_ToNextBeatAnimatingCursorHandler, "ToNextBeatAnimatingCursorHandler");
+  var ToNextBeatAnimatingCursorHandler = _ToNextBeatAnimatingCursorHandler;
+  var _NonAnimatingCursorHandler = class _NonAnimatingCursorHandler {
     onAttach(_cursors) {
     }
     onDetach(_cursors) {
@@ -41408,6 +42013,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.placeBeatCursor(beatCursor, beatBounds, startBeatX);
     }
   };
+  __name(_NonAnimatingCursorHandler, "NonAnimatingCursorHandler");
+  var NonAnimatingCursorHandler = _NonAnimatingCursorHandler;
   var BeatXPosition = /* @__PURE__ */ (function(BeatXPosition2) {
     BeatXPosition2[BeatXPosition2["PreNotes"] = 0] = "PreNotes";
     BeatXPosition2[BeatXPosition2["OnNotes"] = 1] = "OnNotes";
@@ -41417,7 +42024,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     BeatXPosition2[BeatXPosition2["EndBeat"] = 5] = "EndBeat";
     return BeatXPosition2;
   })({});
-  var Glyph = class {
+  var _Glyph = class _Glyph {
     constructor(x, y) {
       __publicField(this, "x");
       __publicField(this, "y");
@@ -41438,12 +42045,16 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     paint(_cx, _cy, _canvas) {
     }
   };
-  var BeatContainerGlyphBase = class extends Glyph {
+  __name(_Glyph, "Glyph");
+  var Glyph = _Glyph;
+  var _BeatContainerGlyphBase = class _BeatContainerGlyphBase extends Glyph {
     scaleToWidth(beatWidth) {
       this.width = beatWidth;
     }
   };
-  var BeatContainerGlyph = class _BeatContainerGlyph extends BeatContainerGlyphBase {
+  __name(_BeatContainerGlyphBase, "BeatContainerGlyphBase");
+  var BeatContainerGlyphBase = _BeatContainerGlyphBase;
+  var _BeatContainerGlyph = class _BeatContainerGlyph extends BeatContainerGlyphBase {
     constructor(beat) {
       super(0, 0);
       __publicField(this, "_ties", []);
@@ -41642,7 +42253,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.preNotes.x;
     }
   };
-  var ScoreRendererWrapper = class {
+  __name(_BeatContainerGlyph, "BeatContainerGlyph");
+  var BeatContainerGlyph = _BeatContainerGlyph;
+  var _ScoreRendererWrapper = class _ScoreRendererWrapper {
     constructor() {
       __publicField(this, "_instance");
       __publicField(this, "_instanceEventUnregister");
@@ -41711,7 +42324,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._instance = void 0;
     }
   };
-  var ResizeEventArgs = class {
+  __name(_ScoreRendererWrapper, "ScoreRendererWrapper");
+  var ScoreRendererWrapper = _ScoreRendererWrapper;
+  var _ResizeEventArgs = class _ResizeEventArgs {
     constructor() {
       /**
       * Gets the size before the resizing happened.
@@ -41727,7 +42342,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "settings", null);
     }
   };
-  var BasicScrollHandler = class {
+  __name(_ResizeEventArgs, "ResizeEventArgs");
+  var ResizeEventArgs = _ResizeEventArgs;
+  var _BasicScrollHandler = class _BasicScrollHandler {
     constructor(api) {
       __publicField(this, "api");
       __publicField(this, "lastScroll", -1);
@@ -41749,7 +42366,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._scrollToBeat(startBeat, false);
     }
   };
-  var VerticalContinuousScrollHandler = class extends BasicScrollHandler {
+  __name(_BasicScrollHandler, "BasicScrollHandler");
+  var BasicScrollHandler = _BasicScrollHandler;
+  var _VerticalContinuousScrollHandler = class _VerticalContinuousScrollHandler extends BasicScrollHandler {
     calculateLastScroll(currentBeatBounds) {
       return currentBeatBounds.barBounds.masterBarBounds.realBounds.y;
     }
@@ -41762,7 +42381,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       ui.scrollToY(scroll, elementOffset.y + y, this.api.settings.player.scrollSpeed);
     }
   };
-  var VerticalOffScreenScrollHandler = class extends BasicScrollHandler {
+  __name(_VerticalContinuousScrollHandler, "VerticalContinuousScrollHandler");
+  var VerticalContinuousScrollHandler = _VerticalContinuousScrollHandler;
+  var _VerticalOffScreenScrollHandler = class _VerticalOffScreenScrollHandler extends BasicScrollHandler {
     calculateLastScroll(currentBeatBounds) {
       return currentBeatBounds.barBounds.masterBarBounds.realBounds.y;
     }
@@ -41778,7 +42399,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var VerticalSmoothScrollHandler = class {
+  __name(_VerticalOffScreenScrollHandler, "VerticalOffScreenScrollHandler");
+  var VerticalOffScreenScrollHandler = _VerticalOffScreenScrollHandler;
+  var _VerticalSmoothScrollHandler = class _VerticalSmoothScrollHandler {
     constructor(api) {
       __publicField(this, "_api");
       __publicField(this, "_lastScroll", -1);
@@ -41843,7 +42466,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return duration;
     }
   };
-  var HorizontalContinuousScrollHandler = class extends BasicScrollHandler {
+  __name(_VerticalSmoothScrollHandler, "VerticalSmoothScrollHandler");
+  var VerticalSmoothScrollHandler = _VerticalSmoothScrollHandler;
+  var _HorizontalContinuousScrollHandler = class _HorizontalContinuousScrollHandler extends BasicScrollHandler {
     calculateLastScroll(currentBeatBounds) {
       return currentBeatBounds.barBounds.masterBarBounds.visualBounds.x;
     }
@@ -41855,7 +42480,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       ui.scrollToX(scroll, scrollLeftContinuous, settings.player.scrollSpeed);
     }
   };
-  var HorizontalOffScreenScrollHandler = class extends BasicScrollHandler {
+  __name(_HorizontalContinuousScrollHandler, "HorizontalContinuousScrollHandler");
+  var HorizontalContinuousScrollHandler = _HorizontalContinuousScrollHandler;
+  var _HorizontalOffScreenScrollHandler = class _HorizontalOffScreenScrollHandler extends BasicScrollHandler {
     calculateLastScroll(currentBeatBounds) {
       return currentBeatBounds.barBounds.masterBarBounds.visualBounds.x;
     }
@@ -41871,7 +42498,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var HorizontalSmoothScrollHandler = class {
+  __name(_HorizontalOffScreenScrollHandler, "HorizontalOffScreenScrollHandler");
+  var HorizontalOffScreenScrollHandler = _HorizontalOffScreenScrollHandler;
+  var _HorizontalSmoothScrollHandler = class _HorizontalSmoothScrollHandler {
     constructor(api) {
       __publicField(this, "_api");
       __publicField(this, "_lastScroll", -1);
@@ -41911,7 +42540,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       ui.scrollToX(scroll, scrollX, actualBeatCursorTransitionDuration);
     }
   };
-  var ActiveBeatsChangedEventArgs = class {
+  __name(_HorizontalSmoothScrollHandler, "HorizontalSmoothScrollHandler");
+  var HorizontalSmoothScrollHandler = _HorizontalSmoothScrollHandler;
+  var _ActiveBeatsChangedEventArgs = class _ActiveBeatsChangedEventArgs {
     constructor(activeBeats) {
       /**
       * The currently active beats across all tracks and voices.
@@ -41920,7 +42551,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.activeBeats = activeBeats;
     }
   };
-  var AlphaSynthWrapper = class {
+  __name(_ActiveBeatsChangedEventArgs, "ActiveBeatsChangedEventArgs");
+  var ActiveBeatsChangedEventArgs = _ActiveBeatsChangedEventArgs;
+  var _AlphaSynthWrapper = class _AlphaSynthWrapper {
     constructor() {
       __publicField(this, "_masterVolume", 1);
       __publicField(this, "_metronomeVolume", 0);
@@ -42180,7 +42813,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return tickPosition + this.midiTickShift;
     }
   };
-  var ExternalMediaSynthOutput = class {
+  __name(_AlphaSynthWrapper, "AlphaSynthWrapper");
+  var AlphaSynthWrapper = _AlphaSynthWrapper;
+  var _ExternalMediaSynthOutput = class _ExternalMediaSynthOutput {
     constructor() {
       __publicField(this, "sampleRate", 44100);
       __publicField(this, "_seekPosition", 0);
@@ -42255,7 +42890,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return null;
     }
   };
-  var ExternalMediaPlayer = class extends BackingTrackPlayer {
+  __name(_ExternalMediaSynthOutput, "ExternalMediaSynthOutput");
+  var ExternalMediaSynthOutput = _ExternalMediaSynthOutput;
+  var _ExternalMediaPlayer = class _ExternalMediaPlayer extends BackingTrackPlayer {
     get handler() {
       return this.output.handler;
     }
@@ -42266,7 +42903,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       super(new ExternalMediaSynthOutput(), bufferTimeInMilliseconds);
     }
   };
-  var BoundsLookupVisibilityChecker = class {
+  __name(_ExternalMediaPlayer, "ExternalMediaPlayer");
+  var ExternalMediaPlayer = _ExternalMediaPlayer;
+  var _BoundsLookupVisibilityChecker = class _BoundsLookupVisibilityChecker {
     constructor() {
       __publicField(this, "bounds", null);
     }
@@ -42276,7 +42915,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return bounds.findBeat(beat) !== null;
     }
   };
-  var AlphaTabApiBase = class {
+  __name(_BoundsLookupVisibilityChecker, "BoundsLookupVisibilityChecker");
+  var BoundsLookupVisibilityChecker = _BoundsLookupVisibilityChecker;
+  var _AlphaTabApiBase = class _AlphaTabApiBase {
     /**
     * Initializes a new instance of the {@link AlphaTabApiBase} class.
     * @param uiFacade The UI facade to use for interacting with the user interface.
@@ -45933,7 +46574,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return exporter;
     }
   };
-  var ProgressEventArgs = class {
+  __name(_AlphaTabApiBase, "AlphaTabApiBase");
+  var AlphaTabApiBase = _AlphaTabApiBase;
+  var _ProgressEventArgs = class _ProgressEventArgs {
     /**
     * Initializes a new instance of the {@link ProgressEventArgs} class.
     * @param loaded
@@ -45952,7 +46595,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.total = total;
     }
   };
-  var AlphaTabApi = class _AlphaTabApi extends AlphaTabApiBase {
+  __name(_ProgressEventArgs, "ProgressEventArgs");
+  var ProgressEventArgs = _ProgressEventArgs;
+  var _AlphaTabApi = class _AlphaTabApi extends AlphaTabApiBase {
     /**
     * Initializes a new instance of the {@link AlphaTabApi} class.
     * @param element The HTML element into which alphaTab should be initialized.
@@ -46174,7 +46819,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       request.send();
     }
   };
-  var JQueryAlphaTab = class {
+  __name(_AlphaTabApi, "AlphaTabApi");
+  var AlphaTabApi = _AlphaTabApi;
+  var _JQueryAlphaTab = class _JQueryAlphaTab {
     constructor() {
       __publicField(this, "_initListeners", []);
     }
@@ -46318,6 +46965,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       new jQuery(selector).empty().removeData("alphaTab");
     }
   };
+  __name(_JQueryAlphaTab, "JQueryAlphaTab");
+  var JQueryAlphaTab = _JQueryAlphaTab;
   function _usingCtx() {
     var r = "function" == typeof SuppressedError ? SuppressedError : function(r2, e2) {
       var n2 = Error();
@@ -46329,13 +46978,13 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
         if (r2) var o = e2[Symbol.asyncDispose || Symbol["for"]("Symbol.asyncDispose")];
         if (void 0 === o && (o = e2[Symbol.dispose || Symbol["for"]("Symbol.dispose")], r2)) var t = o;
         if ("function" != typeof o) throw new TypeError("Object is not disposable.");
-        t && (o = function o2() {
+        t && (o = /* @__PURE__ */ __name(function o2() {
           try {
             t.call(e2);
           } catch (r3) {
             return Promise.reject(r3);
           }
-        }), n.push({
+        }, "o")), n.push({
           v: e2,
           d: o,
           a: r2
@@ -46346,11 +46995,12 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       });
       return e2;
     }
+    __name(using, "using");
     return {
       e,
       u: using.bind(null, false),
       a: using.bind(null, true),
-      d: function d() {
+      d: /* @__PURE__ */ __name(function d() {
         var o, t = this.e, s = 0;
         function next() {
           for (; o = n.pop(); ) try {
@@ -46365,13 +47015,16 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
           if (1 === s) return t !== e ? Promise.reject(t) : Promise.resolve();
           if (t !== e) throw t;
         }
+        __name(next, "next");
         function err(n2) {
           return t = t !== e ? new r(n2, t) : n2, next();
         }
+        __name(err, "err");
         return next();
-      }
+      }, "d")
     };
   }
+  __name(_usingCtx, "_usingCtx");
   var _SkiaCanvas = class _SkiaCanvas {
     constructor() {
       __publicField(this, "_canvas");
@@ -46572,6 +47225,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._canvas.endRotate();
     }
   };
+  __name(_SkiaCanvas, "SkiaCanvas");
   /**
   * @target web
   * @delegated csharp
@@ -46580,7 +47234,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   __publicField(_SkiaCanvas, "_alphaSkia");
   __publicField(_SkiaCanvas, "_defaultMusicTextStyle", null);
   var SkiaCanvas = _SkiaCanvas;
-  var SvgCanvas = class _SvgCanvas {
+  var _SvgCanvas = class _SvgCanvas {
     constructor() {
       __publicField(this, "buffer", "");
       __publicField(this, "_currentPath", "");
@@ -46728,7 +47382,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.buffer += "</g>";
     }
   };
-  var CssFontSvgCanvas = class extends SvgCanvas {
+  __name(_SvgCanvas, "SvgCanvas");
+  var SvgCanvas = _SvgCanvas;
+  var _CssFontSvgCanvas = class _CssFontSvgCanvas extends SvgCanvas {
     fillMusicFontSymbol(x, y, relativeScale, symbol, centerAtPosition) {
       if (symbol === MusicFontSymbol.None) return;
       this._fillMusicFontSymbolText(x, y, relativeScale, `&#${symbol};`, centerAtPosition);
@@ -46750,6 +47406,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.buffer += `>${symbols}</text></g>`;
     }
   };
+  __name(_CssFontSvgCanvas, "CssFontSvgCanvas");
+  var CssFontSvgCanvas = _CssFontSvgCanvas;
   var _AlphaSynthWorkerSynthOutput = class _AlphaSynthWorkerSynthOutput {
     constructor(main) {
       __publicField(this, "_main");
@@ -46806,9 +47464,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return null;
     }
   };
+  __name(_AlphaSynthWorkerSynthOutput, "AlphaSynthWorkerSynthOutput");
   __publicField(_AlphaSynthWorkerSynthOutput, "preferredSampleRate", 0);
   var AlphaSynthWorkerSynthOutput = _AlphaSynthWorkerSynthOutput;
-  var AlphaSynthWebWorker = class _AlphaSynthWebWorker {
+  var _AlphaSynthWebWorker = class _AlphaSynthWebWorker {
     constructor(main) {
       __publicField(this, "_player");
       __publicField(this, "_main");
@@ -47015,7 +47674,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       });
     }
   };
-  var AlphaTabWebWorker = class _AlphaTabWebWorker {
+  __name(_AlphaSynthWebWorker, "AlphaSynthWebWorker");
+  var AlphaSynthWebWorker = _AlphaSynthWebWorker;
+  var _AlphaTabWebWorker = class _AlphaTabWebWorker {
     constructor(main) {
       __publicField(this, "_renderer");
       __publicField(this, "_main");
@@ -47109,6 +47770,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       });
     }
   };
+  __name(_AlphaTabWebWorker, "AlphaTabWebWorker");
+  var AlphaTabWebWorker = _AlphaTabWebWorker;
   var EffectBandMode = /* @__PURE__ */ (function(EffectBandMode2) {
     EffectBandMode2[EffectBandMode2["OwnedTop"] = 0] = "OwnedTop";
     EffectBandMode2[EffectBandMode2["OwnedBottom"] = 1] = "OwnedBottom";
@@ -47116,7 +47779,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     EffectBandMode2[EffectBandMode2["SharedBottom"] = 3] = "SharedBottom";
     return EffectBandMode2;
   })({});
-  var BarRendererFactory = class {
+  var _BarRendererFactory = class _BarRendererFactory {
     constructor(effectBands) {
       __publicField(this, "hideOnMultiTrack", false);
       __publicField(this, "hideOnPercussionTrack", false);
@@ -47127,6 +47790,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return !this.hideOnPercussionTrack || !staff.isPercussion;
     }
   };
+  __name(_BarRendererFactory, "BarRendererFactory");
+  var BarRendererFactory = _BarRendererFactory;
   var EffectBarGlyphSizing = /* @__PURE__ */ (function(EffectBarGlyphSizing2) {
     EffectBarGlyphSizing2[EffectBarGlyphSizing2["SinglePreBeat"] = 0] = "SinglePreBeat";
     EffectBarGlyphSizing2[EffectBarGlyphSizing2["SingleOnBeat"] = 1] = "SingleOnBeat";
@@ -47136,7 +47801,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     EffectBarGlyphSizing2[EffectBarGlyphSizing2["FullBar"] = 5] = "FullBar";
     return EffectBarGlyphSizing2;
   })({});
-  var EffectGlyph = class extends Glyph {
+  var _EffectGlyph = class _EffectGlyph extends Glyph {
     constructor(x = 0, y = 0) {
       super(x, y);
       /**
@@ -47155,7 +47820,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "previousGlyph", null);
     }
   };
-  var AlternateEndingsGlyph = class extends EffectGlyph {
+  __name(_EffectGlyph, "EffectGlyph");
+  var EffectGlyph = _EffectGlyph;
+  var _AlternateEndingsGlyph = class _AlternateEndingsGlyph extends EffectGlyph {
     constructor(x, y, alternateEndings, openLine, closeLine, indent) {
       super(x, y);
       __publicField(this, "_endings");
@@ -47203,7 +47870,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var EffectInfo = class {
+  __name(_AlternateEndingsGlyph, "AlternateEndingsGlyph");
+  var AlternateEndingsGlyph = _AlternateEndingsGlyph;
+  var _EffectInfo = class _EffectInfo {
     /**
     * Gets the unique effect name for this effect. (Used for grouping)
     */
@@ -47224,7 +47893,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     onAlignGlyphs(_band) {
     }
   };
-  var AlternateEndingsEffectInfo = class extends EffectInfo {
+  __name(_EffectInfo, "EffectInfo");
+  var EffectInfo = _EffectInfo;
+  var _AlternateEndingsEffectInfo = class _AlternateEndingsEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectAlternateEndings;
     }
@@ -47252,7 +47923,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var GroupedEffectGlyph = class extends EffectGlyph {
+  __name(_AlternateEndingsEffectInfo, "AlternateEndingsEffectInfo");
+  var AlternateEndingsEffectInfo = _AlternateEndingsEffectInfo;
+  var _GroupedEffectGlyph = class _GroupedEffectGlyph extends EffectGlyph {
     constructor(endPosition) {
       super();
       __publicField(this, "endPosition");
@@ -47295,7 +47968,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.paintGrouped(cx, cy, endX, canvas);
     }
   };
-  var LineRangedGlyph = class extends GroupedEffectGlyph {
+  __name(_GroupedEffectGlyph, "GroupedEffectGlyph");
+  var GroupedEffectGlyph = _GroupedEffectGlyph;
+  var _LineRangedGlyph = class _LineRangedGlyph extends GroupedEffectGlyph {
     constructor(label, fontElement, dashed = true) {
       super(BeatXPosition.OnNotes);
       __publicField(this, "_label");
@@ -47347,6 +48022,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_LineRangedGlyph, "LineRangedGlyph");
+  var LineRangedGlyph = _LineRangedGlyph;
   var _BeatBarreEffectInfo = class _BeatBarreEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectLetRing;
@@ -47389,6 +48066,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return from.barreFret === to.barreFret && from.barreShape === to.barreShape;
     }
   };
+  __name(_BeatBarreEffectInfo, "BeatBarreEffectInfo");
   __publicField(_BeatBarreEffectInfo, "_romanLetters", /* @__PURE__ */ new Map([
     ["L", 50],
     ["XL", 40],
@@ -47399,7 +48077,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     ["I", 1]
   ]));
   var BeatBarreEffectInfo = _BeatBarreEffectInfo;
-  var BeatTimerGlyph = class extends EffectGlyph {
+  var _BeatTimerGlyph = class _BeatTimerGlyph extends EffectGlyph {
     constructor(timer) {
       super(0, 0);
       __publicField(this, "_timer");
@@ -47434,7 +48112,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.textAlign = a;
     }
   };
-  var BeatTimerEffectInfo = class extends EffectInfo {
+  __name(_BeatTimerGlyph, "BeatTimerGlyph");
+  var BeatTimerGlyph = _BeatTimerGlyph;
+  var _BeatTimerEffectInfo = class _BeatTimerEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectBeatTimer;
     }
@@ -47457,7 +48137,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var TextGlyph = class extends EffectGlyph {
+  __name(_BeatTimerEffectInfo, "BeatTimerEffectInfo");
+  var BeatTimerEffectInfo = _BeatTimerEffectInfo;
+  var _TextGlyph = class _TextGlyph extends EffectGlyph {
     constructor(x, y, text, font, textAlign = TextAlign.Left, testBaseline = null, color) {
       super(x, y);
       __publicField(this, "_lines");
@@ -47503,7 +48185,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.color = color;
     }
   };
-  var CapoEffectInfo = class extends EffectInfo {
+  __name(_TextGlyph, "TextGlyph");
+  var TextGlyph = _TextGlyph;
+  var _CapoEffectInfo = class _CapoEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectCapo;
     }
@@ -47526,6 +48210,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
+  __name(_CapoEffectInfo, "CapoEffectInfo");
+  var CapoEffectInfo = _CapoEffectInfo;
   var _ChordDiagramGlyph = class _ChordDiagramGlyph extends EffectGlyph {
     constructor(x, y, chord, fontElement, center = false) {
       super(x, y);
@@ -47636,9 +48322,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_ChordDiagramGlyph, "ChordDiagramGlyph");
   __publicField(_ChordDiagramGlyph, "_frets", 5);
   var ChordDiagramGlyph = _ChordDiagramGlyph;
-  var ChordsEffectInfo = class extends EffectInfo {
+  var _ChordsEffectInfo = class _ChordsEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectChordNames;
     }
@@ -47661,7 +48348,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var CrescendoGlyph = class extends GroupedEffectGlyph {
+  __name(_ChordsEffectInfo, "ChordsEffectInfo");
+  var ChordsEffectInfo = _ChordsEffectInfo;
+  var _CrescendoGlyph = class _CrescendoGlyph extends GroupedEffectGlyph {
     constructor(x, y, crescendo) {
       super(BeatXPosition.EndBeat);
       __publicField(this, "_crescendo");
@@ -47696,7 +48385,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.lineWidth = lineWidth;
     }
   };
-  var CrescendoEffectInfo = class extends EffectInfo {
+  __name(_CrescendoGlyph, "CrescendoGlyph");
+  var CrescendoGlyph = _CrescendoGlyph;
+  var _CrescendoEffectInfo = class _CrescendoEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectCrescendo;
     }
@@ -47719,7 +48410,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return from.crescendo === to.crescendo;
     }
   };
-  var TargetDirectionGlyph = class extends Glyph {
+  __name(_CrescendoEffectInfo, "CrescendoEffectInfo");
+  var CrescendoEffectInfo = _CrescendoEffectInfo;
+  var _TargetDirectionGlyph = class _TargetDirectionGlyph extends Glyph {
     constructor(symbols) {
       super(0, 0);
       __publicField(this, "_symbols");
@@ -47739,7 +48432,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.fillMusicFontSymbols(cx + this.x, cy + this.y + this.height, this._scale, this._symbols, true);
     }
   };
-  var JumpDirectionGlyph = class extends Glyph {
+  __name(_TargetDirectionGlyph, "TargetDirectionGlyph");
+  var TargetDirectionGlyph = _TargetDirectionGlyph;
+  var _JumpDirectionGlyph = class _JumpDirectionGlyph extends Glyph {
     constructor(text) {
       super(0, 0);
       __publicField(this, "_text");
@@ -47763,7 +48458,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.textAlign = align;
     }
   };
-  var DirectionsContainerGlyph = class extends EffectGlyph {
+  __name(_JumpDirectionGlyph, "JumpDirectionGlyph");
+  var JumpDirectionGlyph = _JumpDirectionGlyph;
+  var _DirectionsContainerGlyph = class _DirectionsContainerGlyph extends EffectGlyph {
     constructor(x, y, directions) {
       super(x, y);
       __publicField(this, "_directions");
@@ -47812,7 +48509,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (const end of this._barEndGlyphs) end.paint(cx + this.x + this.width, cy + this.y, canvas);
     }
   };
-  var DirectionsEffectInfo = class extends EffectInfo {
+  __name(_DirectionsContainerGlyph, "DirectionsContainerGlyph");
+  var DirectionsContainerGlyph = _DirectionsContainerGlyph;
+  var _DirectionsEffectInfo = class _DirectionsEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectDirections;
     }
@@ -47835,7 +48534,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var MusicFontGlyph = class extends EffectGlyph {
+  __name(_DirectionsEffectInfo, "DirectionsEffectInfo");
+  var DirectionsEffectInfo = _DirectionsEffectInfo;
+  var _MusicFontGlyph = class _MusicFontGlyph extends EffectGlyph {
     constructor(x, y, glyphScale, symbol) {
       super(x, y);
       __publicField(this, "glyphScale", 0);
@@ -47863,7 +48564,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.color = c;
     }
   };
-  var MusicFontTextGlyph = class extends EffectGlyph {
+  __name(_MusicFontGlyph, "MusicFontGlyph");
+  var MusicFontGlyph = _MusicFontGlyph;
+  var _MusicFontTextGlyph = class _MusicFontTextGlyph extends EffectGlyph {
     constructor(x, y, glyphScale, symbols) {
       super(x, y);
       __publicField(this, "glyphScale", 0);
@@ -47901,7 +48604,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.color = c;
     }
   };
-  var DynamicsGlyph = class _DynamicsGlyph extends MusicFontGlyph {
+  __name(_MusicFontTextGlyph, "MusicFontTextGlyph");
+  var MusicFontTextGlyph = _MusicFontTextGlyph;
+  var _DynamicsGlyph = class _DynamicsGlyph extends MusicFontGlyph {
     constructor(x, y, dynamics) {
       super(x, y, 1, _DynamicsGlyph._getSymbol(dynamics));
     }
@@ -47971,7 +48676,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var DynamicsEffectInfo = class extends EffectInfo {
+  __name(_DynamicsGlyph, "DynamicsGlyph");
+  var DynamicsGlyph = _DynamicsGlyph;
+  var _DynamicsEffectInfo = class _DynamicsEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectDynamics;
     }
@@ -48014,7 +48721,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var FadeGlyph = class _FadeGlyph extends MusicFontGlyph {
+  __name(_DynamicsEffectInfo, "DynamicsEffectInfo");
+  var DynamicsEffectInfo = _DynamicsEffectInfo;
+  var _FadeGlyph = class _FadeGlyph extends MusicFontGlyph {
     constructor(type) {
       super(0, 0, 1, _FadeGlyph._getSymbol(type));
       this.center = true;
@@ -48034,7 +48743,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       super.paint(cx, cy + this.height, canvas);
     }
   };
-  var FadeEffectInfo = class extends EffectInfo {
+  __name(_FadeGlyph, "FadeGlyph");
+  var FadeGlyph = _FadeGlyph;
+  var _FadeEffectInfo = class _FadeEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectFadeIn;
     }
@@ -48057,7 +48768,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var FermataGlyph = class _FermataGlyph extends MusicFontGlyph {
+  __name(_FadeEffectInfo, "FadeEffectInfo");
+  var FadeEffectInfo = _FadeEffectInfo;
+  var _FermataGlyph = class _FermataGlyph extends MusicFontGlyph {
     constructor(x, y, fermata) {
       super(x, y, 1, _FermataGlyph._getSymbol(fermata));
     }
@@ -48077,7 +48790,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       super.paint(cx - this.width / 2, cy + this.height, canvas);
     }
   };
-  var FermataEffectInfo = class extends EffectInfo {
+  __name(_FermataGlyph, "FermataGlyph");
+  var FermataGlyph = _FermataGlyph;
+  var _FermataEffectInfo = class _FermataEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectFermata;
     }
@@ -48100,7 +48815,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var GlyphGroup = class extends Glyph {
+  __name(_FermataEffectInfo, "FermataEffectInfo");
+  var FermataEffectInfo = _FermataEffectInfo;
+  var _GlyphGroup = class _GlyphGroup extends Glyph {
     constructor() {
       super(...arguments);
       __publicField(this, "glyphs", null);
@@ -48148,7 +48865,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (const g of glyphs) g.paint(cx + this.x, cy + this.y, canvas);
     }
   };
-  var ElementStyleHelper = class _ElementStyleHelper {
+  __name(_GlyphGroup, "GlyphGroup");
+  var GlyphGroup = _GlyphGroup;
+  var _ElementStyleHelper = class _ElementStyleHelper {
     static score(canvas, element, score, forceDefault = false) {
       if (!score.style && !forceDefault) return;
       const defaultColor = _ElementStyleHelper._scoreDefaultColor(canvas.settings.display.resources, element);
@@ -48251,7 +48970,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new ElementStyleScope(canvas, element, note.style, defaultColor);
     }
   };
-  var ElementStyleScope = class {
+  __name(_ElementStyleHelper, "ElementStyleHelper");
+  var ElementStyleHelper = _ElementStyleHelper;
+  var _ElementStyleScope = class _ElementStyleScope {
     constructor(canvas, element, container, defaultColor) {
       __publicField(this, "_canvas");
       __publicField(this, "_previousColor");
@@ -48268,7 +48989,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (this._previousColor) this._canvas.color = this._previousColor;
     }
   };
-  var FingeringInfo = class {
+  __name(_ElementStyleScope, "ElementStyleScope");
+  var ElementStyleScope = _ElementStyleScope;
+  var _FingeringInfo = class _FingeringInfo {
     constructor(line, symbols) {
       __publicField(this, "line", 0);
       __publicField(this, "symbols");
@@ -48277,7 +49000,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.symbols = symbols;
     }
   };
-  var FingeringGroupGlyph = class _FingeringGroupGlyph extends GlyphGroup {
+  __name(_FingeringInfo, "FingeringInfo");
+  var FingeringInfo = _FingeringInfo;
+  var _FingeringGroupGlyph = class _FingeringGroupGlyph extends GlyphGroup {
     constructor() {
       super(0, 0);
       __publicField(this, "_infos", /* @__PURE__ */ new Map());
@@ -48375,7 +49100,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var FingeringEffectInfo = class extends EffectInfo {
+  __name(_FingeringGroupGlyph, "FingeringGroupGlyph");
+  var FingeringGroupGlyph = _FingeringGroupGlyph;
+  var _FingeringEffectInfo = class _FingeringEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectFingering;
     }
@@ -48412,7 +49139,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var FreeTimeEffectInfo = class extends EffectInfo {
+  __name(_FingeringEffectInfo, "FingeringEffectInfo");
+  var FingeringEffectInfo = _FingeringEffectInfo;
+  var _FreeTimeEffectInfo = class _FreeTimeEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectText;
     }
@@ -48436,7 +49165,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var GuitarGolpeGlyph = class extends MusicFontGlyph {
+  __name(_FreeTimeEffectInfo, "FreeTimeEffectInfo");
+  var FreeTimeEffectInfo = _FreeTimeEffectInfo;
+  var _GuitarGolpeGlyph = class _GuitarGolpeGlyph extends MusicFontGlyph {
     constructor(x, y, center = false) {
       super(x, y, EngravingSettings.GraceScale, MusicFontSymbol.GuitarGolpe);
       this.center = center;
@@ -48446,7 +49177,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.offsetY = this.height;
     }
   };
-  var GolpeEffectInfo = class extends EffectInfo {
+  __name(_GuitarGolpeGlyph, "GuitarGolpeGlyph");
+  var GuitarGolpeGlyph = _GuitarGolpeGlyph;
+  var _GolpeEffectInfo = class _GolpeEffectInfo extends EffectInfo {
     constructor(type) {
       super();
       __publicField(this, "_type");
@@ -48477,7 +49210,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var NoteEffectInfoBase = class extends EffectInfo {
+  __name(_GolpeEffectInfo, "GolpeEffectInfo");
+  var GolpeEffectInfo = _GolpeEffectInfo;
+  var _NoteEffectInfoBase = class _NoteEffectInfoBase extends EffectInfo {
     constructor() {
       super(...arguments);
       __publicField(this, "lastCreateInfo", null);
@@ -48500,7 +49235,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var HarmonicsEffectInfo = class _HarmonicsEffectInfo extends NoteEffectInfoBase {
+  __name(_NoteEffectInfoBase, "NoteEffectInfoBase");
+  var NoteEffectInfoBase = _NoteEffectInfoBase;
+  var _HarmonicsEffectInfo = class _HarmonicsEffectInfo extends NoteEffectInfoBase {
     constructor(harmonicType) {
       super();
       __publicField(this, "_harmonicType");
@@ -48569,7 +49306,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return "";
     }
   };
-  var LeftHandTapGlyph = class extends MusicFontGlyph {
+  __name(_HarmonicsEffectInfo, "HarmonicsEffectInfo");
+  var HarmonicsEffectInfo = _HarmonicsEffectInfo;
+  var _LeftHandTapGlyph = class _LeftHandTapGlyph extends MusicFontGlyph {
     constructor() {
       super(0, 0, 1, MusicFontSymbol.GuitarLeftHandTapping);
       this.center = true;
@@ -48579,7 +49318,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.offsetY = this.renderer.smuflMetrics.glyphTop.get(this.symbol);
     }
   };
-  var LeftHandTapEffectInfo = class extends NoteEffectInfoBase {
+  __name(_LeftHandTapGlyph, "LeftHandTapGlyph");
+  var LeftHandTapGlyph = _LeftHandTapGlyph;
+  var _LeftHandTapEffectInfo = class _LeftHandTapEffectInfo extends NoteEffectInfoBase {
     get notationElement() {
       return NotationElement.EffectTap;
     }
@@ -48593,7 +49334,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new LeftHandTapGlyph();
     }
   };
-  var LetRingEffectInfo = class extends EffectInfo {
+  __name(_LeftHandTapEffectInfo, "LeftHandTapEffectInfo");
+  var LeftHandTapEffectInfo = _LeftHandTapEffectInfo;
+  var _LetRingEffectInfo = class _LetRingEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectLetRing;
     }
@@ -48616,7 +49359,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var LyricsGlyph = class extends EffectGlyph {
+  __name(_LetRingEffectInfo, "LetRingEffectInfo");
+  var LetRingEffectInfo = _LetRingEffectInfo;
+  var _LyricsGlyph = class _LyricsGlyph extends EffectGlyph {
     constructor(x, y, lines, font, textAlign = TextAlign.Center) {
       super(x, y);
       __publicField(this, "_lines");
@@ -48649,7 +49394,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.textAlign = old;
     }
   };
-  var LyricsEffectInfo = class extends EffectInfo {
+  __name(_LyricsGlyph, "LyricsGlyph");
+  var LyricsGlyph = _LyricsGlyph;
+  var _LyricsEffectInfo = class _LyricsEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectLyrics;
     }
@@ -48672,7 +49419,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var MarkerEffectInfo = class extends EffectInfo {
+  __name(_LyricsEffectInfo, "LyricsEffectInfo");
+  var LyricsEffectInfo = _LyricsEffectInfo;
+  var _MarkerEffectInfo = class _MarkerEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectMarker;
     }
@@ -48695,7 +49444,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var NoteOrnamentGlyph = class _NoteOrnamentGlyph extends MusicFontGlyph {
+  __name(_MarkerEffectInfo, "MarkerEffectInfo");
+  var MarkerEffectInfo = _MarkerEffectInfo;
+  var _NoteOrnamentGlyph = class _NoteOrnamentGlyph extends MusicFontGlyph {
     constructor(ornament) {
       super(0, 0, 1, _NoteOrnamentGlyph._getSymbol(ornament));
       this.center = true;
@@ -48719,7 +49470,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.offsetY = this.renderer.smuflMetrics.glyphTop.get(MusicFontSymbol.OrnamentMordent);
     }
   };
-  var NoteOrnamentEffectInfo = class extends EffectInfo {
+  __name(_NoteOrnamentGlyph, "NoteOrnamentGlyph");
+  var NoteOrnamentGlyph = _NoteOrnamentGlyph;
+  var _NoteOrnamentEffectInfo = class _NoteOrnamentEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectNoteOrnament;
     }
@@ -48742,7 +49495,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var AccidentalGlyph = class _AccidentalGlyph extends MusicFontGlyph {
+  __name(_NoteOrnamentEffectInfo, "NoteOrnamentEffectInfo");
+  var NoteOrnamentEffectInfo = _NoteOrnamentEffectInfo;
+  var _AccidentalGlyph = class _AccidentalGlyph extends MusicFontGlyph {
     constructor(x, y, accidentalType, scale) {
       super(x, y, scale, _AccidentalGlyph.getMusicSymbol(accidentalType));
     }
@@ -48768,7 +49523,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return MusicFontSymbol.None;
     }
   };
-  var NumberedKeySignatureGlyph = class extends EffectGlyph {
+  __name(_AccidentalGlyph, "AccidentalGlyph");
+  var AccidentalGlyph = _AccidentalGlyph;
+  var _NumberedKeySignatureGlyph = class _NumberedKeySignatureGlyph extends EffectGlyph {
     constructor(x, y, keySignature, keySignatureType) {
       super(x, y);
       __publicField(this, "_keySignature");
@@ -48938,7 +49695,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var NumberedBarKeySignatureEffectInfo = class extends EffectInfo {
+  __name(_NumberedKeySignatureGlyph, "NumberedKeySignatureGlyph");
+  var NumberedKeySignatureGlyph = _NumberedKeySignatureGlyph;
+  var _NumberedBarKeySignatureEffectInfo = class _NumberedBarKeySignatureEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectNumberedNotationKeySignature;
     }
@@ -48962,7 +49721,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var OttavaGlyph = class extends GroupedEffectGlyph {
+  __name(_NumberedBarKeySignatureEffectInfo, "NumberedBarKeySignatureEffectInfo");
+  var NumberedBarKeySignatureEffectInfo = _NumberedBarKeySignatureEffectInfo;
+  var _OttavaGlyph = class _OttavaGlyph extends GroupedEffectGlyph {
     constructor(ottava, aboveStaff) {
       super(BeatXPosition.PostNotes);
       __publicField(this, "_ottava");
@@ -49035,7 +49796,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.lineWidth = lw;
     }
   };
-  var OttaviaEffectInfo = class extends EffectInfo {
+  __name(_OttavaGlyph, "OttavaGlyph");
+  var OttavaGlyph = _OttavaGlyph;
+  var _OttaviaEffectInfo = class _OttaviaEffectInfo extends EffectInfo {
     constructor(aboveStaff) {
       super();
       __publicField(this, "_aboveStaff");
@@ -49076,7 +49839,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return from.ottava === to.ottava;
     }
   };
-  var PalmMuteEffectInfo = class extends NoteEffectInfoBase {
+  __name(_OttaviaEffectInfo, "OttaviaEffectInfo");
+  var OttaviaEffectInfo = _OttaviaEffectInfo;
+  var _PalmMuteEffectInfo = class _PalmMuteEffectInfo extends NoteEffectInfoBase {
     get notationElement() {
       return NotationElement.EffectPalmMute;
     }
@@ -49090,7 +49855,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new LineRangedGlyph("P.M.", NotationElement.EffectPalmMute);
     }
   };
-  var PickSlideEffectInfo = class extends NoteEffectInfoBase {
+  __name(_PalmMuteEffectInfo, "PalmMuteEffectInfo");
+  var PalmMuteEffectInfo = _PalmMuteEffectInfo;
+  var _PickSlideEffectInfo = class _PickSlideEffectInfo extends NoteEffectInfoBase {
     get notationElement() {
       return NotationElement.EffectPickSlide;
     }
@@ -49104,7 +49871,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new LineRangedGlyph("P.S.", NotationElement.EffectPickSlide);
     }
   };
-  var PickStrokeGlyph = class _PickStrokeGlyph extends MusicFontGlyph {
+  __name(_PickSlideEffectInfo, "PickSlideEffectInfo");
+  var PickSlideEffectInfo = _PickSlideEffectInfo;
+  var _PickStrokeGlyph = class _PickStrokeGlyph extends MusicFontGlyph {
     constructor(x, y, pickStroke) {
       super(x, y, EngravingSettings.GraceScale, _PickStrokeGlyph._getSymbol(pickStroke));
       this.center = true;
@@ -49124,7 +49893,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var PickStrokeEffectInfo = class extends EffectInfo {
+  __name(_PickStrokeGlyph, "PickStrokeGlyph");
+  var PickStrokeGlyph = _PickStrokeGlyph;
+  var _PickStrokeEffectInfo = class _PickStrokeEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectPickStroke;
     }
@@ -49147,7 +49918,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var RasgueadoEffectInfo = class extends EffectInfo {
+  __name(_PickStrokeEffectInfo, "PickStrokeEffectInfo");
+  var PickStrokeEffectInfo = _PickStrokeEffectInfo;
+  var _RasgueadoEffectInfo = class _RasgueadoEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectRasgueado;
     }
@@ -49170,7 +49943,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var EffectBand = class _EffectBand extends Glyph {
+  __name(_RasgueadoEffectInfo, "RasgueadoEffectInfo");
+  var RasgueadoEffectInfo = _RasgueadoEffectInfo;
+  var _EffectBand = class _EffectBand extends Glyph {
     constructor(voice, info, container) {
       super(0, 0);
       __publicField(this, "_uniqueEffectGlyphs", []);
@@ -49327,7 +50102,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var EffectBandSlotShared = class {
+  __name(_EffectBand, "EffectBand");
+  var EffectBand = _EffectBand;
+  var _EffectBandSlotShared = class _EffectBandSlotShared {
     constructor() {
       __publicField(this, "uniqueEffectId", null);
       __publicField(this, "y", 0);
@@ -49336,7 +50113,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "lastBeat", null);
     }
   };
-  var EffectBandSlot = class {
+  __name(_EffectBandSlotShared, "EffectBandSlotShared");
+  var EffectBandSlotShared = _EffectBandSlotShared;
+  var _EffectBandSlot = class _EffectBandSlot {
     constructor() {
       __publicField(this, "bands");
       __publicField(this, "shared");
@@ -49360,7 +50139,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var EffectBandSizingInfo = class {
+  __name(_EffectBandSlot, "EffectBandSlot");
+  var EffectBandSlot = _EffectBandSlot;
+  var _EffectBandSizingInfo = class _EffectBandSizingInfo {
     constructor(owner) {
       __publicField(this, "_effectSlot");
       __publicField(this, "_assignedSlots");
@@ -49408,7 +50189,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       });
     }
   };
-  var EffectBandContainer = class {
+  __name(_EffectBandSizingInfo, "EffectBandSizingInfo");
+  var EffectBandSizingInfo = _EffectBandSizingInfo;
+  var _EffectBandContainer = class _EffectBandContainer {
     constructor(renderer, isTopContainer) {
       __publicField(this, "_bands", []);
       __publicField(this, "_bandLookup", /* @__PURE__ */ new Map());
@@ -49519,7 +50302,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return null;
     }
   };
-  var LeftToRightLayoutingGlyphGroup = class extends GlyphGroup {
+  __name(_EffectBandContainer, "EffectBandContainer");
+  var EffectBandContainer = _EffectBandContainer;
+  var _LeftToRightLayoutingGlyphGroup = class _LeftToRightLayoutingGlyphGroup extends GlyphGroup {
     constructor() {
       super(0, 0);
       __publicField(this, "gap", 0);
@@ -49535,7 +50320,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       super.addGlyph(g);
     }
   };
-  var MultiVoiceContainerGlyph = class extends Glyph {
+  __name(_LeftToRightLayoutingGlyphGroup, "LeftToRightLayoutingGlyphGroup");
+  var LeftToRightLayoutingGlyphGroup = _LeftToRightLayoutingGlyphGroup;
+  var _MultiVoiceContainerGlyph = class _MultiVoiceContainerGlyph extends Glyph {
     constructor() {
       super(0, 0);
       __publicField(this, "voiceDrawOrder");
@@ -49709,8 +50496,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  __publicField(MultiVoiceContainerGlyph, "KeySizeBeat", "Beat");
-  var TieGlyph = class _TieGlyph extends Glyph {
+  __name(_MultiVoiceContainerGlyph, "MultiVoiceContainerGlyph");
+  __publicField(_MultiVoiceContainerGlyph, "KeySizeBeat", "Beat");
+  var MultiVoiceContainerGlyph = _MultiVoiceContainerGlyph;
+  var _TieGlyph = class _TieGlyph extends Glyph {
     constructor(slurEffectId, forEnd) {
       super(0, 0);
       __publicField(this, "tieDirection", BeamDirection.Up);
@@ -50074,7 +50863,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var NoteTieGlyph = class extends TieGlyph {
+  __name(_TieGlyph, "TieGlyph");
+  var TieGlyph = _TieGlyph;
+  var _NoteTieGlyph = class _NoteTieGlyph extends TieGlyph {
     constructor(slurEffectId, startNote, endNote, forEnd) {
       super(slurEffectId, forEnd);
       __publicField(this, "startNote");
@@ -50149,7 +50940,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var ContinuationTieGlyph = class extends TieGlyph {
+  __name(_NoteTieGlyph, "NoteTieGlyph");
+  var NoteTieGlyph = _NoteTieGlyph;
+  var _ContinuationTieGlyph = class _ContinuationTieGlyph extends TieGlyph {
     constructor(startTie) {
       super(startTie.slurEffectId, false);
       __publicField(this, "_startTie");
@@ -50181,7 +50974,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return last.x + last.width;
     }
   };
-  var NumberGlyph = class _NumberGlyph extends Glyph {
+  __name(_ContinuationTieGlyph, "ContinuationTieGlyph");
+  var ContinuationTieGlyph = _ContinuationTieGlyph;
+  var _NumberGlyph = class _NumberGlyph extends Glyph {
     constructor(x, y, num, baseline, scale = 1) {
       super(x, y);
       __publicField(this, "_scale", 0);
@@ -50243,6 +51038,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.fillMusicFontSymbols(cx + this.x, cy + this.y, this._scale, this._symbols);
     }
   };
+  __name(_NumberGlyph, "NumberGlyph");
+  var NumberGlyph = _NumberGlyph;
   var _MultiBarRestGlyph = class _MultiBarRestGlyph extends Glyph {
     constructor() {
       super(0, 0);
@@ -50264,6 +51061,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.fillMusicFontSymbols(cx + this.x + this.width / 2, cy + this.y + numberTop | 0, 1, this._numberGlyph, true);
     }
   };
+  __name(_MultiBarRestGlyph, "MultiBarRestGlyph");
   __publicField(_MultiBarRestGlyph, "_restSymbols", [
     MusicFontSymbol.RestHBarLeft,
     MusicFontSymbol.RestHBarMiddle,
@@ -50272,7 +51070,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     MusicFontSymbol.RestHBarRight
   ]);
   var MultiBarRestGlyph = _MultiBarRestGlyph;
-  var MultiBarRestBeatContainerGlyph = class extends BeatContainerGlyphBase {
+  var _MultiBarRestBeatContainerGlyph = class _MultiBarRestBeatContainerGlyph extends BeatContainerGlyphBase {
     constructor() {
       super(0, 0);
       __publicField(this, "_glyph");
@@ -50392,7 +51190,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._glyph?.paint(cx + this.x, cy + this.y, canvas);
     }
   };
-  var BeamingHelperDrawInfo = class {
+  __name(_MultiBarRestBeatContainerGlyph, "MultiBarRestBeatContainerGlyph");
+  var MultiBarRestBeatContainerGlyph = _MultiBarRestBeatContainerGlyph;
+  var _BeamingHelperDrawInfo = class _BeamingHelperDrawInfo {
     constructor() {
       __publicField(this, "startBeat", null);
       __publicField(this, "startX", 0);
@@ -50410,7 +51210,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return (this.endY - this.startY) / (this.endX - this.startX) * (x - this.startX) + this.startY;
     }
   };
-  var BeamingHelper = class _BeamingHelper {
+  __name(_BeamingHelperDrawInfo, "BeamingHelperDrawInfo");
+  var BeamingHelperDrawInfo = _BeamingHelperDrawInfo;
+  var _BeamingHelper = class _BeamingHelper {
     constructor(staff, renderer, beamingRuleLookup) {
       __publicField(this, "_staff");
       __publicField(this, "_renderer");
@@ -50572,7 +51374,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.highestNoteInHelper.beat;
     }
   };
-  var ReservedLayoutAreaSlot = class {
+  __name(_BeamingHelper, "BeamingHelper");
+  var BeamingHelper = _BeamingHelper;
+  var _ReservedLayoutAreaSlot = class _ReservedLayoutAreaSlot {
     constructor(topY, bottomY) {
       __publicField(this, "topY", 0);
       __publicField(this, "bottomY", 0);
@@ -50580,7 +51384,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.bottomY = bottomY;
     }
   };
-  var ReservedLayoutArea = class {
+  __name(_ReservedLayoutAreaSlot, "ReservedLayoutAreaSlot");
+  var ReservedLayoutAreaSlot = _ReservedLayoutAreaSlot;
+  var _ReservedLayoutArea = class _ReservedLayoutArea {
     constructor(beat) {
       __publicField(this, "beat");
       __publicField(this, "topY", -1e3);
@@ -50601,7 +51407,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var BarCollisionHelper = class {
+  __name(_ReservedLayoutArea, "ReservedLayoutArea");
+  var ReservedLayoutArea = _ReservedLayoutArea;
+  var _BarCollisionHelper = class _BarCollisionHelper {
     constructor() {
       __publicField(this, "reservedLayoutAreasByDisplayTime", /* @__PURE__ */ new Map());
       __publicField(this, "restDurationsByDisplayTime", /* @__PURE__ */ new Map());
@@ -50657,7 +51465,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return 0;
     }
   };
-  var BeamingRuleLookup = class _BeamingRuleLookup {
+  __name(_BarCollisionHelper, "BarCollisionHelper");
+  var BarCollisionHelper = _BarCollisionHelper;
+  var _BeamingRuleLookup = class _BeamingRuleLookup {
     constructor(barDuration, division, slots) {
       __publicField(this, "_division", 0);
       __publicField(this, "_slots", []);
@@ -50694,6 +51504,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new _BeamingRuleLookup(totalDuration, division, slots);
     }
   };
+  __name(_BeamingRuleLookup, "BeamingRuleLookup");
+  var BeamingRuleLookup = _BeamingRuleLookup;
   var _BarHelpers = class _BarHelpers {
     constructor(renderer) {
       __publicField(this, "_renderer");
@@ -50880,6 +51692,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this._beamHelperLookup.has(beat.id) ? this._beamHelperLookup.get(beat.id) : void 0;
     }
   };
+  __name(_BarHelpers, "BarHelpers");
   __publicField(_BarHelpers, "_defaultBeamingRules");
   var BarHelpers = _BarHelpers;
   var NoteYPosition = /* @__PURE__ */ (function(NoteYPosition2) {
@@ -50898,7 +51711,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     NoteXPosition2[NoteXPosition2["Right"] = 2] = "Right";
     return NoteXPosition2;
   })({});
-  var BarRendererBase = class {
+  var _BarRendererBase = class _BarRendererBase {
     constructor(renderer, bar) {
       __publicField(this, "_preBeatGlyphs", new LeftToRightLayoutingGlyphGroup());
       __publicField(this, "voiceContainer", new MultiVoiceContainerGlyph());
@@ -51313,7 +52126,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     completeBeamingHelper(_helper) {
     }
   };
-  var VibratoGlyphBase = class extends GroupedEffectGlyph {
+  __name(_BarRendererBase, "BarRendererBase");
+  var BarRendererBase = _BarRendererBase;
+  var _VibratoGlyphBase = class _VibratoGlyphBase extends GroupedEffectGlyph {
     constructor(x, y, type, partialWaves = false) {
       super(BeatXPosition.EndBeat);
       __publicField(this, "_type");
@@ -51349,7 +52164,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.fillMusicFontSymbols(cx + this.x, cy + this.y + this._symbolOffsetY, 1, symbols, false);
     }
   };
-  var NoteVibratoGlyph = class extends VibratoGlyphBase {
+  __name(_VibratoGlyphBase, "VibratoGlyphBase");
+  var VibratoGlyphBase = _VibratoGlyphBase;
+  var _NoteVibratoGlyph = class _NoteVibratoGlyph extends VibratoGlyphBase {
     get slightVibratoGlyph() {
       return MusicFontSymbol.GuitarVibratoStroke;
     }
@@ -51357,14 +52174,18 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return MusicFontSymbol.GuitarWideVibratoStroke;
     }
   };
-  var TabBendRenderPoint = class extends BendPoint {
+  __name(_NoteVibratoGlyph, "NoteVibratoGlyph");
+  var NoteVibratoGlyph = _NoteVibratoGlyph;
+  var _TabBendRenderPoint = class _TabBendRenderPoint extends BendPoint {
     constructor(offset = 0, value = 0) {
       super(offset, value);
       __publicField(this, "lineValue", 0);
       this.lineValue = value;
     }
   };
-  var TabBendGlyph = class _TabBendGlyph extends Glyph {
+  __name(_TabBendRenderPoint, "TabBendRenderPoint");
+  var TabBendRenderPoint = _TabBendRenderPoint;
+  var _TabBendGlyph = class _TabBendGlyph extends Glyph {
     constructor() {
       super(0, 0);
       __publicField(this, "_notes", []);
@@ -51703,7 +52524,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TabWhammyBarGlyph = class extends EffectGlyph {
+  __name(_TabBendGlyph, "TabBendGlyph");
+  var TabBendGlyph = _TabBendGlyph;
+  var _TabWhammyBarGlyph = class _TabWhammyBarGlyph extends EffectGlyph {
     constructor(beat) {
       super(0, 0);
       __publicField(this, "_beat");
@@ -51885,7 +52708,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var SimpleDipWhammyBarEffectInfo = class extends EffectInfo {
+  __name(_TabWhammyBarGlyph, "TabWhammyBarGlyph");
+  var TabWhammyBarGlyph = _TabWhammyBarGlyph;
+  var _SimpleDipWhammyBarEffectInfo = class _SimpleDipWhammyBarEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectWhammyBar;
     }
@@ -51911,7 +52736,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var BeatVibratoGlyph = class extends VibratoGlyphBase {
+  __name(_SimpleDipWhammyBarEffectInfo, "SimpleDipWhammyBarEffectInfo");
+  var SimpleDipWhammyBarEffectInfo = _SimpleDipWhammyBarEffectInfo;
+  var _BeatVibratoGlyph = class _BeatVibratoGlyph extends VibratoGlyphBase {
     get slightVibratoGlyph() {
       return MusicFontSymbol.WiggleSawtoothNarrow;
     }
@@ -51919,7 +52746,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return MusicFontSymbol.WiggleSawtooth;
     }
   };
-  var SlightBeatVibratoEffectInfo = class extends EffectInfo {
+  __name(_BeatVibratoGlyph, "BeatVibratoGlyph");
+  var BeatVibratoGlyph = _BeatVibratoGlyph;
+  var _SlightBeatVibratoEffectInfo = class _SlightBeatVibratoEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectSlightBeatVibrato;
     }
@@ -51942,7 +52771,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var SlightNoteVibratoEffectInfo = class extends NoteEffectInfoBase {
+  __name(_SlightBeatVibratoEffectInfo, "SlightBeatVibratoEffectInfo");
+  var SlightBeatVibratoEffectInfo = _SlightBeatVibratoEffectInfo;
+  var _SlightNoteVibratoEffectInfo = class _SlightNoteVibratoEffectInfo extends NoteEffectInfoBase {
     constructor(hideOnTiedBend) {
       super();
       __publicField(this, "_hideOnTiedBend");
@@ -51963,7 +52794,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new NoteVibratoGlyph(0, 0, VibratoType.Slight);
     }
   };
-  var SustainPedalGlyph = class extends EffectGlyph {
+  __name(_SlightNoteVibratoEffectInfo, "SlightNoteVibratoEffectInfo");
+  var SlightNoteVibratoEffectInfo = _SlightNoteVibratoEffectInfo;
+  var _SustainPedalGlyph = class _SustainPedalGlyph extends EffectGlyph {
     constructor() {
       super(0, 0);
     }
@@ -52024,7 +52857,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var SustainPedalEffectInfo = class extends EffectInfo {
+  __name(_SustainPedalGlyph, "SustainPedalGlyph");
+  var SustainPedalGlyph = _SustainPedalGlyph;
+  var _SustainPedalEffectInfo = class _SustainPedalEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectSustainPedal;
     }
@@ -52047,6 +52882,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
+  __name(_SustainPedalEffectInfo, "SustainPedalEffectInfo");
+  var SustainPedalEffectInfo = _SustainPedalEffectInfo;
   var _TabWhammyEffectInfo = class _TabWhammyEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectWhammyBarLine;
@@ -52092,9 +52929,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       band.height = top + bottom;
     }
   };
+  __name(_TabWhammyEffectInfo, "TabWhammyEffectInfo");
   __publicField(_TabWhammyEffectInfo, "offsetSharedDataKey", "tab.whammy.offset");
   var TabWhammyEffectInfo = _TabWhammyEffectInfo;
-  var TapEffectInfo = class extends EffectInfo {
+  var _TapEffectInfo = class _TapEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectTap;
     }
@@ -52120,7 +52958,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var BarTempoGlyph = class extends EffectGlyph {
+  __name(_TapEffectInfo, "TapEffectInfo");
+  var TapEffectInfo = _TapEffectInfo;
+  var _BarTempoGlyph = class _BarTempoGlyph extends EffectGlyph {
     constructor(tempoAutomations) {
       super(0, 0);
       __publicField(this, "_tempoAutomations");
@@ -52153,7 +52993,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TempoEffectInfo = class extends EffectInfo {
+  __name(_BarTempoGlyph, "BarTempoGlyph");
+  var BarTempoGlyph = _BarTempoGlyph;
+  var _TempoEffectInfo = class _TempoEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectTempo;
     }
@@ -52176,7 +53018,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var TextEffectInfo = class extends EffectInfo {
+  __name(_TempoEffectInfo, "TempoEffectInfo");
+  var TempoEffectInfo = _TempoEffectInfo;
+  var _TextEffectInfo = class _TextEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectText;
     }
@@ -52199,7 +53043,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var TrillGlyph = class extends GroupedEffectGlyph {
+  __name(_TextEffectInfo, "TextEffectInfo");
+  var TextEffectInfo = _TextEffectInfo;
+  var _TrillGlyph = class _TrillGlyph extends GroupedEffectGlyph {
     constructor(x, y) {
       super(BeatXPosition.EndBeat);
       this.x = x;
@@ -52219,7 +53065,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.fillMusicFontSymbols(cx + this.x - trillSize / 2, cy + this.y + this.height, 1, symbols, false);
     }
   };
-  var TrillEffectInfo = class extends NoteEffectInfoBase {
+  __name(_TrillGlyph, "TrillGlyph");
+  var TrillGlyph = _TrillGlyph;
+  var _TrillEffectInfo = class _TrillEffectInfo extends NoteEffectInfoBase {
     get notationElement() {
       return NotationElement.EffectTrill;
     }
@@ -52233,7 +53081,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new TrillGlyph(0, 0);
     }
   };
-  var TripletFeelGlyph = class extends EffectGlyph {
+  __name(_TrillEffectInfo, "TrillEffectInfo");
+  var TrillEffectInfo = _TrillEffectInfo;
+  var _TripletFeelGlyph = class _TripletFeelGlyph extends EffectGlyph {
     constructor(tripletFeel) {
       super(0, 0);
       __publicField(this, "_tripletFeel");
@@ -52423,7 +53273,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return cx;
     }
   };
-  var TripletFeelEffectInfo = class extends EffectInfo {
+  __name(_TripletFeelGlyph, "TripletFeelGlyph");
+  var TripletFeelGlyph = _TripletFeelGlyph;
+  var _TripletFeelEffectInfo = class _TripletFeelEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectTripletFeel;
     }
@@ -52446,7 +53298,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var WahPedalGlyph = class _WahPedalGlyph extends MusicFontGlyph {
+  __name(_TripletFeelEffectInfo, "TripletFeelEffectInfo");
+  var TripletFeelEffectInfo = _TripletFeelEffectInfo;
+  var _WahPedalGlyph = class _WahPedalGlyph extends MusicFontGlyph {
     constructor(wahPedal) {
       super(0, 0, 1, _WahPedalGlyph._getSymbol(wahPedal));
       this.center = true;
@@ -52464,7 +53318,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       super.paint(cx, cy + this.height, canvas);
     }
   };
-  var WahPedalEffectInfo = class extends EffectInfo {
+  __name(_WahPedalGlyph, "WahPedalGlyph");
+  var WahPedalGlyph = _WahPedalGlyph;
+  var _WahPedalEffectInfo = class _WahPedalEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectWahPedal;
     }
@@ -52487,7 +53343,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return false;
     }
   };
-  var WhammyBarEffectInfo = class extends EffectInfo {
+  __name(_WahPedalEffectInfo, "WahPedalEffectInfo");
+  var WahPedalEffectInfo = _WahPedalEffectInfo;
+  var _WhammyBarEffectInfo = class _WhammyBarEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectWhammyBar;
     }
@@ -52510,7 +53368,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var WideBeatVibratoEffectInfo = class extends EffectInfo {
+  __name(_WhammyBarEffectInfo, "WhammyBarEffectInfo");
+  var WhammyBarEffectInfo = _WhammyBarEffectInfo;
+  var _WideBeatVibratoEffectInfo = class _WideBeatVibratoEffectInfo extends EffectInfo {
     get notationElement() {
       return NotationElement.EffectWideBeatVibrato;
     }
@@ -52533,7 +53393,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var WideNoteVibratoEffectInfo = class extends NoteEffectInfoBase {
+  __name(_WideBeatVibratoEffectInfo, "WideBeatVibratoEffectInfo");
+  var WideBeatVibratoEffectInfo = _WideBeatVibratoEffectInfo;
+  var _WideNoteVibratoEffectInfo = class _WideNoteVibratoEffectInfo extends NoteEffectInfoBase {
     get notationElement() {
       return NotationElement.EffectWideNoteVibrato;
     }
@@ -52547,7 +53409,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new NoteVibratoGlyph(0, 0, VibratoType.Wide);
     }
   };
-  var RowGlyphContainer = class extends GlyphGroup {
+  __name(_WideNoteVibratoEffectInfo, "WideNoteVibratoEffectInfo");
+  var WideNoteVibratoEffectInfo = _WideNoteVibratoEffectInfo;
+  var _RowGlyphContainer = class _RowGlyphContainer extends GlyphGroup {
     constructor(x, y, align = TextAlign.Center) {
       super(x, y);
       __publicField(this, "_glyphWidth", 0);
@@ -52581,7 +53445,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (glyph.height > this.height) this.height = glyph.height;
     }
   };
-  var RowContainerGlyph = class extends GlyphGroup {
+  __name(_RowGlyphContainer, "RowGlyphContainer");
+  var RowGlyphContainer = _RowGlyphContainer;
+  var _RowContainerGlyph = class _RowContainerGlyph extends GlyphGroup {
     constructor(x, y, align = TextAlign.Center) {
       super(x, y);
       __publicField(this, "_rows", []);
@@ -52628,7 +53494,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (const row of this._rows) row.paint(cx + this.x, cy + this.y, canvas);
     }
   };
-  var ChordDiagramContainerGlyph = class extends RowContainerGlyph {
+  __name(_RowContainerGlyph, "RowContainerGlyph");
+  var RowContainerGlyph = _RowContainerGlyph;
+  var _ChordDiagramContainerGlyph = class _ChordDiagramContainerGlyph extends RowContainerGlyph {
     addChord(chord) {
       if (chord.strings.length > 0) {
         const chordDiagram = new ChordDiagramGlyph(0, 0, chord, NotationElement.ChordDiagrams);
@@ -52648,12 +53516,16 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TuningContainerGlyph = class extends RowContainerGlyph {
+  __name(_ChordDiagramContainerGlyph, "ChordDiagramContainerGlyph");
+  var ChordDiagramContainerGlyph = _ChordDiagramContainerGlyph;
+  var _TuningContainerGlyph = class _TuningContainerGlyph extends RowContainerGlyph {
     constructor(x, y) {
       super(x, y, TextAlign.Left);
     }
   };
-  var TuningGlyph = class extends GlyphGroup {
+  __name(_TuningContainerGlyph, "TuningContainerGlyph");
+  var TuningContainerGlyph = _TuningContainerGlyph;
+  var _TuningGlyph = class _TuningGlyph extends GlyphGroup {
     constructor(x, y, tuning, trackLabel) {
       super(x, y);
       __publicField(this, "_tuning");
@@ -52720,7 +53592,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var SlurRegistry = class _SlurRegistry {
+  __name(_TuningGlyph, "TuningGlyph");
+  var TuningGlyph = _TuningGlyph;
+  var _SlurRegistry = class _SlurRegistry {
     constructor() {
       __publicField(this, "_staffLookup", /* @__PURE__ */ new Map());
     }
@@ -52756,7 +53630,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (const g of container.startedSlurs.values()) if (g.startGlyph.shouldCreateMultiSystemSlur(renderer)) yield g.startGlyph;
     }
   };
-  var RenderStaff = class {
+  __name(_SlurRegistry, "SlurRegistry");
+  var SlurRegistry = _SlurRegistry;
+  var _RenderStaff = class _RenderStaff {
     constructor(system, trackIndex, staff, factory) {
       __publicField(this, "_factory");
       __publicField(this, "_sharedLayoutData", /* @__PURE__ */ new Map());
@@ -52929,7 +53805,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (let i = startIndex, j = Math.min(startIndex + count, this.barRenderers.length); i < j; i++) this.barRenderers[i].paint(cx + this.x, cy + this.y, canvas);
     }
   };
-  var Spring = class {
+  __name(_RenderStaff, "RenderStaff");
+  var RenderStaff = _RenderStaff;
+  var _Spring = class _Spring {
     constructor() {
       __publicField(this, "timePosition", 0);
       __publicField(this, "longestDuration", 0);
@@ -52948,6 +53826,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.preBeatWidth + this.graceBeatWidth;
     }
   };
+  __name(_Spring, "Spring");
+  var Spring = _Spring;
   var _BarLayoutingInfo = class _BarLayoutingInfo {
     constructor() {
       __publicField(this, "_timeSortedSprings", []);
@@ -53185,10 +54065,11 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return positions;
     }
   };
+  __name(_BarLayoutingInfo, "BarLayoutingInfo");
   __publicField(_BarLayoutingInfo, "_defaultMinDuration", 30);
   __publicField(_BarLayoutingInfo, "_defaultMinDurationWidth", 7);
   var BarLayoutingInfo = _BarLayoutingInfo;
-  var MasterBarsRenderers = class {
+  var _MasterBarsRenderers = class _MasterBarsRenderers {
     constructor() {
       __publicField(this, "width", 0);
       __publicField(this, "isLinkedToPrevious", false);
@@ -53215,7 +54096,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.masterBar.index;
     }
   };
-  var StaffTrackGroup = class {
+  __name(_MasterBarsRenderers, "MasterBarsRenderers");
+  var MasterBarsRenderers = _MasterBarsRenderers;
+  var _StaffTrackGroup = class _StaffTrackGroup {
     constructor(staffSystem, track) {
       __publicField(this, "track");
       __publicField(this, "staffSystem");
@@ -53230,7 +54113,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.staves.push(staff);
     }
   };
-  var SystemBracket = class {
+  __name(_StaffTrackGroup, "StaffTrackGroup");
+  var StaffTrackGroup = _StaffTrackGroup;
+  var _SystemBracket = class _SystemBracket {
     constructor(system) {
       __publicField(this, "_system");
       __publicField(this, "firstStaffInBracket");
@@ -53282,7 +54167,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.width = bravuraBraceWidthAtMusicFontSize * this.braceScale;
     }
   };
-  var SingleTrackSystemBracket = class _SingleTrackSystemBracket extends SystemBracket {
+  __name(_SystemBracket, "SystemBracket");
+  var SystemBracket = _SystemBracket;
+  var _SingleTrackSystemBracket = class _SingleTrackSystemBracket extends SystemBracket {
     constructor(system, track) {
       super(system);
       __publicField(this, "track");
@@ -53296,14 +54183,18 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return track.staves.filter((s) => s.showStandardNotation).length > 1;
     }
   };
-  var SimilarInstrumentSystemBracket = class extends SingleTrackSystemBracket {
+  __name(_SingleTrackSystemBracket, "SingleTrackSystemBracket");
+  var SingleTrackSystemBracket = _SingleTrackSystemBracket;
+  var _SimilarInstrumentSystemBracket = class _SimilarInstrumentSystemBracket extends SingleTrackSystemBracket {
     includesStaff(r) {
       if (r.modelStaff.track === this.track) return true;
       if (this.drawAsBrace) return false;
       return this.track.playbackInfo.program === r.modelStaff.track.playbackInfo.program;
     }
   };
-  var StaffSystem = class {
+  __name(_SimilarInstrumentSystemBracket, "SimilarInstrumentSystemBracket");
+  var SimilarInstrumentSystemBracket = _SimilarInstrumentSystemBracket;
+  var _StaffSystem = class _StaffSystem {
     constructor(layout) {
       __publicField(this, "_accoladeSpacingCalculated", false);
       __publicField(this, "_brackets", []);
@@ -53968,6 +54859,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.layout.getRendererForBar(this.allStaves[0].staffId, bar).x;
     }
   };
+  __name(_StaffSystem, "StaffSystem");
+  var StaffSystem = _StaffSystem;
   var _ScoreLayout = class _ScoreLayout {
     constructor(renderer) {
       __publicField(this, "_barRendererLookup", /* @__PURE__ */ new Map());
@@ -54286,6 +55179,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return y + size;
     }
   };
+  __name(_ScoreLayout, "ScoreLayout");
   __publicField(_ScoreLayout, "headerElements", new Lazy(() => /* @__PURE__ */ new Map([
     [ScoreSubElement.Title, NotationElement.ScoreTitle],
     [ScoreSubElement.SubTitle, NotationElement.ScoreSubTitle],
@@ -54298,7 +55192,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   ])));
   __publicField(_ScoreLayout, "footerElements", new Lazy(() => /* @__PURE__ */ new Map([[ScoreSubElement.Copyright, NotationElement.ScoreCopyright], [ScoreSubElement.CopyrightSecondLine, void 0]])));
   var ScoreLayout = _ScoreLayout;
-  var HorizontalScreenLayoutPartialInfo = class {
+  var _HorizontalScreenLayoutPartialInfo = class _HorizontalScreenLayoutPartialInfo {
     constructor() {
       __publicField(this, "x", 0);
       __publicField(this, "width", 0);
@@ -54306,7 +55200,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "results", []);
     }
   };
-  var HorizontalScreenLayout = class extends ScoreLayout {
+  __name(_HorizontalScreenLayoutPartialInfo, "HorizontalScreenLayoutPartialInfo");
+  var HorizontalScreenLayoutPartialInfo = _HorizontalScreenLayoutPartialInfo;
+  var _HorizontalScreenLayout = class _HorizontalScreenLayout extends ScoreLayout {
     constructor() {
       super(...arguments);
       __publicField(this, "_system", null);
@@ -54433,7 +55329,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       system.width += system.accoladeWidth;
     }
   };
-  var VerticalLayoutBase = class extends ScoreLayout {
+  __name(_HorizontalScreenLayout, "HorizontalScreenLayout");
+  var HorizontalScreenLayout = _HorizontalScreenLayout;
+  var _VerticalLayoutBase = class _VerticalLayoutBase extends ScoreLayout {
     constructor() {
       super(...arguments);
       __publicField(this, "_systems", []);
@@ -54764,7 +55662,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.scaledWidth - this.pagePadding[0] - this.pagePadding[2];
     }
   };
-  var PageViewLayout = class extends VerticalLayoutBase {
+  __name(_VerticalLayoutBase, "VerticalLayoutBase");
+  var VerticalLayoutBase = _VerticalLayoutBase;
+  var _PageViewLayout = class _PageViewLayout extends VerticalLayoutBase {
     get name() {
       return "PageView";
     }
@@ -54777,7 +55677,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return this.renderer.settings.display.systemsLayoutMode === SystemsLayoutMode.UseModelLayout;
     }
   };
-  var ParchmentLayout = class extends VerticalLayoutBase {
+  __name(_PageViewLayout, "PageViewLayout");
+  var PageViewLayout = _PageViewLayout;
+  var _ParchmentLayout = class _ParchmentLayout extends VerticalLayoutBase {
     get name() {
       return "Parchment";
     }
@@ -54788,7 +55690,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var BarLineGlyphBase = class extends Glyph {
+  __name(_ParchmentLayout, "ParchmentLayout");
+  var ParchmentLayout = _ParchmentLayout;
+  var _BarLineGlyphBase = class _BarLineGlyphBase extends Glyph {
     doLayout() {
       this.width = this.renderer.smuflMetrics.thinBarlineThickness;
     }
@@ -54796,7 +55700,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.paintExtended(cx, cy, canvas, this.height);
     }
   };
-  var BarLineLightGlyph = class extends BarLineGlyphBase {
+  __name(_BarLineGlyphBase, "BarLineGlyphBase");
+  var BarLineGlyphBase = _BarLineGlyphBase;
+  var _BarLineLightGlyph = class _BarLineLightGlyph extends BarLineGlyphBase {
     constructor(x, y, isRepeat) {
       super(x, y);
       __publicField(this, "_isRepeat");
@@ -54809,7 +55715,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.fillRect(cx + this.x, cy + this.y, this.renderer.smuflMetrics.thinBarlineThickness, newHeight);
     }
   };
-  var BarLineDottedGlyph = class extends BarLineGlyphBase {
+  __name(_BarLineLightGlyph, "BarLineLightGlyph");
+  var BarLineLightGlyph = _BarLineLightGlyph;
+  var _BarLineDottedGlyph = class _BarLineDottedGlyph extends BarLineGlyphBase {
     paintExtended(cx, cy, canvas, newHeight) {
       const circleRadius = this.renderer.smuflMetrics.thinBarlineThickness / 2;
       const lineHeight = this.renderer.getLineHeight(1);
@@ -54821,7 +55729,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var BarLineDashedGlyph = class extends BarLineGlyphBase {
+  __name(_BarLineDottedGlyph, "BarLineDottedGlyph");
+  var BarLineDottedGlyph = _BarLineDottedGlyph;
+  var _BarLineDashedGlyph = class _BarLineDashedGlyph extends BarLineGlyphBase {
     paintExtended(cx, cy, canvas, newHeight) {
       const dashSize = this.renderer.smuflMetrics.dashedBarlineDashLength;
       const x = cx + this.x - this.width / 2;
@@ -54847,7 +55757,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.lineWidth = lw;
     }
   };
-  var BarLineHeavyGlyph = class extends BarLineGlyphBase {
+  __name(_BarLineDashedGlyph, "BarLineDashedGlyph");
+  var BarLineDashedGlyph = _BarLineDashedGlyph;
+  var _BarLineHeavyGlyph = class _BarLineHeavyGlyph extends BarLineGlyphBase {
     doLayout() {
       this.width = this.renderer.smuflMetrics.thickBarlineThickness;
     }
@@ -54855,7 +55767,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.fillRect(cx + this.x, cy + this.y, this.width, newHeight);
     }
   };
-  var BarLineRepeatDotsGlyph = class extends BarLineGlyphBase {
+  __name(_BarLineHeavyGlyph, "BarLineHeavyGlyph");
+  var BarLineHeavyGlyph = _BarLineHeavyGlyph;
+  var _BarLineRepeatDotsGlyph = class _BarLineRepeatDotsGlyph extends BarLineGlyphBase {
     doLayout() {
       this.width = this.renderer.smuflMetrics.glyphWidths.get(MusicFontSymbol.RepeatDot);
     }
@@ -54869,7 +55783,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       CanvasHelper.fillMusicFontSymbolSafe(canvas, cx + this.x, exactCenter + dotOffset + lineHeight, 1, MusicFontSymbol.RepeatDot);
     }
   };
-  var BarLineShortGlyph = class extends BarLineGlyphBase {
+  __name(_BarLineRepeatDotsGlyph, "BarLineRepeatDotsGlyph");
+  var BarLineRepeatDotsGlyph = _BarLineRepeatDotsGlyph;
+  var _BarLineShortGlyph = class _BarLineShortGlyph extends BarLineGlyphBase {
     paintExtended(cx, cy, canvas, _newHeight) {
       const renderer = this.renderer;
       if (renderer.drawnLineCount - 1 <= 2) return;
@@ -54880,14 +55796,18 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.fillRect(cx + this.x, cy + top, renderer.smuflMetrics.thinBarlineThickness, bottom - top);
     }
   };
-  var BarLineTickGlyph = class extends BarLineGlyphBase {
+  __name(_BarLineShortGlyph, "BarLineShortGlyph");
+  var BarLineShortGlyph = _BarLineShortGlyph;
+  var _BarLineTickGlyph = class _BarLineTickGlyph extends BarLineGlyphBase {
     paintExtended(cx, cy, canvas, _newHeight) {
       const lineHeight = this.renderer.getLineHeight(1);
       const lineY = -(lineHeight / 2) + 1;
       canvas.fillRect(cx + this.x, cy + this.y + lineY, 1, lineHeight);
     }
   };
-  var BarLineGlyph = class extends LeftToRightLayoutingGlyphGroup {
+  __name(_BarLineTickGlyph, "BarLineTickGlyph");
+  var BarLineTickGlyph = _BarLineTickGlyph;
+  var _BarLineGlyph = class _BarLineGlyph extends LeftToRightLayoutingGlyphGroup {
     constructor(isRight, extendToNextStaff) {
       super();
       __publicField(this, "_isRight");
@@ -55009,7 +55929,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var BarNumberGlyph = class extends Glyph {
+  __name(_BarLineGlyph, "BarLineGlyph");
+  var BarLineGlyph = _BarLineGlyph;
+  var _BarNumberGlyph = class _BarNumberGlyph extends Glyph {
     constructor(x, y, num) {
       super(x, y);
       __publicField(this, "_number");
@@ -55037,7 +55959,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var NumberedTieGlyph = class extends NoteTieGlyph {
+  __name(_BarNumberGlyph, "BarNumberGlyph");
+  var BarNumberGlyph = _BarNumberGlyph;
+  var _NumberedTieGlyph = class _NumberedTieGlyph extends NoteTieGlyph {
     shouldDrawBendSlur() {
       return this.renderer.settings.notation.extendBendArrowsOnTiedNotes && !!this.startNote.bendOrigin && this.startNote.isTieOrigin;
     }
@@ -55045,14 +55969,18 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return BeamDirection.Up;
     }
   };
-  var AccidentalColumnInfo = class {
+  __name(_NumberedTieGlyph, "NumberedTieGlyph");
+  var NumberedTieGlyph = _NumberedTieGlyph;
+  var _AccidentalColumnInfo = class _AccidentalColumnInfo {
     constructor() {
       __publicField(this, "x", 0);
       __publicField(this, "y", -3e3);
       __publicField(this, "width", 0);
     }
   };
-  var AccidentalGroupGlyph = class extends GlyphGroup {
+  __name(_AccidentalColumnInfo, "AccidentalColumnInfo");
+  var AccidentalColumnInfo = _AccidentalColumnInfo;
+  var _AccidentalGroupGlyph = class _AccidentalGroupGlyph extends GlyphGroup {
     constructor() {
       super(0, 0);
     }
@@ -55094,7 +56022,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var AugmentationDotGlyph = class extends MusicFontGlyph {
+  __name(_AccidentalGroupGlyph, "AccidentalGroupGlyph");
+  var AccidentalGroupGlyph = _AccidentalGroupGlyph;
+  var _AugmentationDotGlyph = class _AugmentationDotGlyph extends MusicFontGlyph {
     constructor(x, y) {
       super(x, y, 1, MusicFontSymbol.AugmentationDot);
     }
@@ -55104,7 +56034,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.width *= 1.5;
     }
   };
-  var BeatGlyphBase = class extends GlyphGroup {
+  __name(_AugmentationDotGlyph, "AugmentationDotGlyph");
+  var AugmentationDotGlyph = _AugmentationDotGlyph;
+  var _BeatGlyphBase = class _BeatGlyphBase extends GlyphGroup {
     constructor() {
       super(0, 0);
       __publicField(this, "_effectGlyphs", []);
@@ -55156,7 +56088,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var BeatOnNoteGlyphBase = class extends BeatGlyphBase {
+  __name(_BeatGlyphBase, "BeatGlyphBase");
+  var BeatGlyphBase = _BeatGlyphBase;
+  var _BeatOnNoteGlyphBase = class _BeatOnNoteGlyphBase extends BeatGlyphBase {
     constructor() {
       super(...arguments);
       __publicField(this, "onTimeX", 0);
@@ -55164,7 +56098,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       __publicField(this, "stemX", 0);
     }
   };
-  var DeadSlappedBeatGlyph = class extends Glyph {
+  __name(_BeatOnNoteGlyphBase, "BeatOnNoteGlyphBase");
+  var BeatOnNoteGlyphBase = _BeatOnNoteGlyphBase;
+  var _DeadSlappedBeatGlyph = class _DeadSlappedBeatGlyph extends Glyph {
     constructor() {
       super(0, 0);
       __publicField(this, "_topY", 0);
@@ -55196,7 +56132,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.lineWidth = lw;
     }
   };
-  var NumberedNoteHeadGlyph = class extends Glyph {
+  __name(_DeadSlappedBeatGlyph, "DeadSlappedBeatGlyph");
+  var DeadSlappedBeatGlyph = _DeadSlappedBeatGlyph;
+  var _NumberedNoteHeadGlyph = class _NumberedNoteHeadGlyph extends Glyph {
     constructor(x, y, number, isGrace, beat, octaveDots) {
       super(x, y);
       __publicField(this, "_isGrace");
@@ -55260,7 +56198,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._octaveDotHeight = dotHeight;
     }
   };
-  var SpacingGlyph = class extends Glyph {
+  __name(_NumberedNoteHeadGlyph, "NumberedNoteHeadGlyph");
+  var NumberedNoteHeadGlyph = _NumberedNoteHeadGlyph;
+  var _SpacingGlyph = class _SpacingGlyph extends Glyph {
     constructor(x, y, width) {
       super(x, y);
       this.width = width;
@@ -55272,7 +56212,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return NaN;
     }
   };
-  var NumberedBeatPreNotesGlyph = class extends BeatGlyphBase {
+  __name(_SpacingGlyph, "SpacingGlyph");
+  var SpacingGlyph = _SpacingGlyph;
+  var _NumberedBeatPreNotesGlyph = class _NumberedBeatPreNotesGlyph extends BeatGlyphBase {
     constructor() {
       super(...arguments);
       __publicField(this, "accidental", AccidentalType.None);
@@ -55314,6 +56256,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       super.doLayout();
     }
   };
+  __name(_NumberedBeatPreNotesGlyph, "NumberedBeatPreNotesGlyph");
+  var NumberedBeatPreNotesGlyph = _NumberedBeatPreNotesGlyph;
   var _NumberedBeatGlyph = class _NumberedBeatGlyph extends BeatOnNoteGlyphBase {
     constructor() {
       super(...arguments);
@@ -55441,6 +56385,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.stemX = this.middleX;
     }
   };
+  __name(_NumberedBeatGlyph, "NumberedBeatGlyph");
   __publicField(_NumberedBeatGlyph, "_majorKeySignatureOneValues", [
     59,
     66,
@@ -55476,7 +56421,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     70
   ]);
   var NumberedBeatGlyph = _NumberedBeatGlyph;
-  var TabTieGlyph = class _TabTieGlyph extends NoteTieGlyph {
+  var _TabTieGlyph = class _TabTieGlyph extends NoteTieGlyph {
     calculateTieDirection() {
       if (this.isLeftHandTap) return BeamDirection.Up;
       return _TabTieGlyph.getBeamDirectionForNote(this.startNote);
@@ -55485,7 +56430,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return note.string > 3 ? BeamDirection.Up : BeamDirection.Down;
     }
   };
-  var TieGlyphLabels = class {
+  __name(_TabTieGlyph, "TabTieGlyph");
+  var TabTieGlyph = _TabTieGlyph;
+  var _TieGlyphLabels = class _TieGlyphLabels {
     /**
     * Builds a `TieGlyphLabel` for one segment of a slur. The
     * `isAscending` flag selects between the H/P glyph for hammer-on
@@ -55507,7 +56454,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       };
     }
   };
-  var TabSlurGlyph = class extends TabTieGlyph {
+  __name(_TieGlyphLabels, "TieGlyphLabels");
+  var TieGlyphLabels = _TieGlyphLabels;
+  var _TabSlurGlyph = class _TabSlurGlyph extends TabTieGlyph {
     constructor(slurEffectId, startNote, endNote, forSlide, forEnd) {
       super(slurEffectId, startNote, endNote, forEnd);
       __publicField(this, "_forSlide");
@@ -55556,12 +56505,16 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return true;
     }
   };
-  var NumberedSlurGlyph = class extends TabSlurGlyph {
+  __name(_TabSlurGlyph, "TabSlurGlyph");
+  var TabSlurGlyph = _TabSlurGlyph;
+  var _NumberedSlurGlyph = class _NumberedSlurGlyph extends TabSlurGlyph {
     calculateTieDirection() {
       return BeamDirection.Up;
     }
   };
-  var NumberedBeatContainerGlyph = class extends BeatContainerGlyph {
+  __name(_NumberedSlurGlyph, "NumberedSlurGlyph");
+  var NumberedSlurGlyph = _NumberedSlurGlyph;
+  var _NumberedBeatContainerGlyph = class _NumberedBeatContainerGlyph extends BeatContainerGlyph {
     constructor(beat) {
       super(beat);
       __publicField(this, "_slurs", /* @__PURE__ */ new Map());
@@ -55656,7 +56609,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var NumberedNoteBeatContainerGlyphBase = class _NumberedNoteBeatContainerGlyphBase extends NumberedBeatContainerGlyph {
+  __name(_NumberedBeatContainerGlyph, "NumberedBeatContainerGlyph");
+  var NumberedBeatContainerGlyph = _NumberedBeatContainerGlyph;
+  var _NumberedNoteBeatContainerGlyphBase = class _NumberedNoteBeatContainerGlyphBase extends NumberedBeatContainerGlyph {
     constructor(beat, absoluteDisplayStart, displayDuration) {
       super(beat);
       __publicField(this, "_absoluteDisplayStart");
@@ -55709,7 +56664,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     buildBoundingsLookup(_barBounds, _cx, _cy) {
     }
   };
-  var NumberedDashBeatContainerGlyph = class extends BeatContainerGlyphBase {
+  __name(_NumberedNoteBeatContainerGlyphBase, "NumberedNoteBeatContainerGlyphBase");
+  var NumberedNoteBeatContainerGlyphBase = _NumberedNoteBeatContainerGlyphBase;
+  var _NumberedDashBeatContainerGlyph = class _NumberedDashBeatContainerGlyph extends BeatContainerGlyphBase {
     constructor(voiceIndex, absoluteDisplayStart) {
       super(0, 0);
       __publicField(this, "_absoluteDisplayStart");
@@ -55789,7 +56746,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.fillRect(cx + this.x, dashY, dashWidth, dashHeight);
     }
   };
-  var GhostParenthesisGlyph = class extends Glyph {
+  __name(_NumberedDashBeatContainerGlyph, "NumberedDashBeatContainerGlyph");
+  var NumberedDashBeatContainerGlyph = _NumberedDashBeatContainerGlyph;
+  var _GhostParenthesisGlyph = class _GhostParenthesisGlyph extends Glyph {
     constructor(isOpen) {
       super(0, 0);
       __publicField(this, "_isOpen");
@@ -55808,7 +56767,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       canvas.color = c;
     }
   };
-  var TimeSignatureGlyph = class extends GlyphGroup {
+  __name(_GhostParenthesisGlyph, "GhostParenthesisGlyph");
+  var GhostParenthesisGlyph = _GhostParenthesisGlyph;
+  var _TimeSignatureGlyph = class _TimeSignatureGlyph extends GlyphGroup {
     constructor(x, y, numerator, denominator, isCommon, isFreeTime) {
       super(x, y);
       __publicField(this, "_numerator", 0);
@@ -55870,7 +56831,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var ScoreTimeSignatureGlyph = class extends TimeSignatureGlyph {
+  __name(_TimeSignatureGlyph, "TimeSignatureGlyph");
+  var TimeSignatureGlyph = _TimeSignatureGlyph;
+  var _ScoreTimeSignatureGlyph = class _ScoreTimeSignatureGlyph extends TimeSignatureGlyph {
     get commonScale() {
       return 1;
     }
@@ -55878,7 +56841,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return 1;
     }
   };
-  var FlagGlyph = class _FlagGlyph extends MusicFontGlyph {
+  __name(_ScoreTimeSignatureGlyph, "ScoreTimeSignatureGlyph");
+  var ScoreTimeSignatureGlyph = _ScoreTimeSignatureGlyph;
+  var _FlagGlyph = class _FlagGlyph extends MusicFontGlyph {
     constructor(x, y, duration, direction, isGrace) {
       super(x, y, isGrace ? EngravingSettings.GraceScale : 1, _FlagGlyph.getSymbol(duration, direction, isGrace));
     }
@@ -55923,7 +56888,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var RepeatCountGlyph = class extends Glyph {
+  __name(_FlagGlyph, "FlagGlyph");
+  var FlagGlyph = _FlagGlyph;
+  var _RepeatCountGlyph = class _RepeatCountGlyph extends Glyph {
     constructor(x, y, count) {
       super(x, y);
       __publicField(this, "_count", 0);
@@ -55953,7 +56920,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var LineBarRenderer = class _LineBarRenderer extends BarRendererBase {
+  __name(_RepeatCountGlyph, "RepeatCountGlyph");
+  var RepeatCountGlyph = _RepeatCountGlyph;
+  var _LineBarRenderer = class _LineBarRenderer extends BarRendererBase {
     constructor() {
       super(...arguments);
       __publicField(this, "firstLineY", 0);
@@ -56563,7 +57532,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return 0;
     }
   };
-  var NumberedBarRenderer = class extends LineBarRenderer {
+  __name(_LineBarRenderer, "LineBarRenderer");
+  var LineBarRenderer = _LineBarRenderer;
+  var _NumberedBarRenderer = class _NumberedBarRenderer extends LineBarRenderer {
     constructor(renderer, bar) {
       super(renderer, bar);
       __publicField(this, "simpleWhammyOverflow", 0);
@@ -56773,8 +57744,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       super.paintTuplets(cx, cy, canvas, beatElement, true);
     }
   };
-  __publicField(NumberedBarRenderer, "StaffId", "numbered");
-  var NumberedBarRendererFactory = class extends BarRendererFactory {
+  __name(_NumberedBarRenderer, "NumberedBarRenderer");
+  __publicField(_NumberedBarRenderer, "StaffId", "numbered");
+  var NumberedBarRenderer = _NumberedBarRenderer;
+  var _NumberedBarRendererFactory = class _NumberedBarRendererFactory extends BarRendererFactory {
     get staffId() {
       return NumberedBarRenderer.StaffId;
     }
@@ -56785,7 +57758,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return super.canCreate(track, staff) && staff.showNumbered;
     }
   };
-  var ClefGlyph = class _ClefGlyph extends MusicFontGlyph {
+  __name(_NumberedBarRendererFactory, "NumberedBarRendererFactory");
+  var NumberedBarRendererFactory = _NumberedBarRendererFactory;
+  var _ClefGlyph = class _ClefGlyph extends MusicFontGlyph {
     constructor(x, y, clef, clefOttava) {
       super(x, y, 1, _ClefGlyph._getSymbol(clef, clefOttava));
       __publicField(this, "_clef");
@@ -56910,7 +57885,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var KeySignatureGlyph = class extends LeftToRightLayoutingGlyphGroup {
+  __name(_ClefGlyph, "ClefGlyph");
+  var ClefGlyph = _ClefGlyph;
+  var _KeySignatureGlyph = class _KeySignatureGlyph extends LeftToRightLayoutingGlyphGroup {
     paint(cx, cy, canvas) {
       const _ = ElementStyleHelper.bar(canvas, BarSubElement.StandardNotationKeySignature, this.renderer.bar);
       try {
@@ -56920,7 +57897,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var AccentuationGlyph = class _AccentuationGlyph extends EffectGlyph {
+  __name(_KeySignatureGlyph, "KeySignatureGlyph");
+  var KeySignatureGlyph = _KeySignatureGlyph;
+  var _AccentuationGlyph = class _AccentuationGlyph extends EffectGlyph {
     constructor(x, y, note) {
       super(x, y);
       __publicField(this, "_note");
@@ -56951,7 +57930,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       CanvasHelper.fillMusicFontSymbolSafe(canvas, cx + this.x, y, 1, symbol, true);
     }
   };
-  var ArticStaccatoAboveGlyph = class extends MusicFontGlyph {
+  __name(_AccentuationGlyph, "AccentuationGlyph");
+  var AccentuationGlyph = _AccentuationGlyph;
+  var _ArticStaccatoAboveGlyph = class _ArticStaccatoAboveGlyph extends MusicFontGlyph {
     constructor(x, y) {
       super(x, y, EngravingSettings.GraceScale, MusicFontSymbol.ArticStaccatoAbove);
       this.center = true;
@@ -56961,7 +57942,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.offsetY = this.height;
     }
   };
-  var NoteHeadGlyphBase = class extends MusicFontGlyph {
+  __name(_ArticStaccatoAboveGlyph, "ArticStaccatoAboveGlyph");
+  var ArticStaccatoAboveGlyph = _ArticStaccatoAboveGlyph;
+  var _NoteHeadGlyphBase = class _NoteHeadGlyphBase extends MusicFontGlyph {
     constructor(x, y, isGrace, symbol) {
       super(x, y, isGrace ? EngravingSettings.GraceScale : 1, symbol);
       __publicField(this, "centerOnStem", false);
@@ -56971,7 +57954,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       super.paint(cx, cy, canvas);
     }
   };
-  var NoteHeadGlyph = class _NoteHeadGlyph extends NoteHeadGlyphBase {
+  __name(_NoteHeadGlyphBase, "NoteHeadGlyphBase");
+  var NoteHeadGlyphBase = _NoteHeadGlyphBase;
+  var _NoteHeadGlyph = class _NoteHeadGlyph extends NoteHeadGlyphBase {
     constructor(x, y, duration, isGrace) {
       super(x, y, isGrace, _NoteHeadGlyph.getSymbol(duration));
     }
@@ -56990,12 +57975,16 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var DeadNoteHeadGlyph = class extends NoteHeadGlyphBase {
+  __name(_NoteHeadGlyph, "NoteHeadGlyph");
+  var NoteHeadGlyph = _NoteHeadGlyph;
+  var _DeadNoteHeadGlyph = class _DeadNoteHeadGlyph extends NoteHeadGlyphBase {
     constructor(x, y, isGrace) {
       super(x, y, isGrace, MusicFontSymbol.NoteheadXOrnate);
     }
   };
-  var DiamondNoteHeadGlyph = class _DiamondNoteHeadGlyph extends NoteHeadGlyphBase {
+  __name(_DeadNoteHeadGlyph, "DeadNoteHeadGlyph");
+  var DeadNoteHeadGlyph = _DeadNoteHeadGlyph;
+  var _DiamondNoteHeadGlyph = class _DiamondNoteHeadGlyph extends NoteHeadGlyphBase {
     constructor(x, y, duration, isGrace) {
       super(x, y, isGrace, _DiamondNoteHeadGlyph._getSymbol(duration));
     }
@@ -57011,7 +58000,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var GhostNoteInfo = class {
+  __name(_DiamondNoteHeadGlyph, "DiamondNoteHeadGlyph");
+  var DiamondNoteHeadGlyph = _DiamondNoteHeadGlyph;
+  var _GhostNoteInfo = class _GhostNoteInfo {
     constructor(line, isGhost, color) {
       __publicField(this, "steps", 0);
       __publicField(this, "isGhost");
@@ -57021,7 +58012,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.color = color;
     }
   };
-  var GhostNoteContainerGlyph = class extends Glyph {
+  __name(_GhostNoteInfo, "GhostNoteInfo");
+  var GhostNoteInfo = _GhostNoteInfo;
+  var _GhostNoteContainerGlyph = class _GhostNoteContainerGlyph extends Glyph {
     constructor(isOpen) {
       super(0, 0);
       __publicField(this, "_isOpen");
@@ -57083,7 +58076,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       for (const g of this._glyphs) g.paint(cx + this.x, cy + this.y, canvas);
     }
   };
-  var PercussionNoteHeadGlyph = class extends NoteHeadGlyphBase {
+  __name(_GhostNoteContainerGlyph, "GhostNoteContainerGlyph");
+  var GhostNoteContainerGlyph = _GhostNoteContainerGlyph;
+  var _PercussionNoteHeadGlyph = class _PercussionNoteHeadGlyph extends NoteHeadGlyphBase {
     constructor(x, y, articulation, duration, isGrace) {
       super(x, y, isGrace, articulation.getSymbol(duration));
       __publicField(this, "_isGrace");
@@ -57105,7 +58100,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (this.height === 0) this.height = this.renderer.smuflMetrics.glyphHeights.get(MusicFontSymbol.NoteheadBlack);
     }
   };
-  var PictEdgeOfCymbalGlyph = class extends MusicFontGlyph {
+  __name(_PercussionNoteHeadGlyph, "PercussionNoteHeadGlyph");
+  var PercussionNoteHeadGlyph = _PercussionNoteHeadGlyph;
+  var _PictEdgeOfCymbalGlyph = class _PictEdgeOfCymbalGlyph extends MusicFontGlyph {
     constructor(x, y) {
       super(x, y, 0.5, MusicFontSymbol.PictEdgeOfCymbal);
       this.center = true;
@@ -57115,7 +58112,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.offsetY = this.height;
     }
   };
-  var ScoreChordNoteHeadInfo = class _ScoreChordNoteHeadInfo {
+  __name(_PictEdgeOfCymbalGlyph, "PictEdgeOfCymbalGlyph");
+  var PictEdgeOfCymbalGlyph = _PictEdgeOfCymbalGlyph;
+  var _ScoreChordNoteHeadInfo = class _ScoreChordNoteHeadInfo {
     constructor(mainVoiceDirection) {
       /**
       * The direction of the main voice.
@@ -57215,7 +58214,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return 0;
     }
   };
-  var ScoreNoteChordGlyphBase = class _ScoreNoteChordGlyphBase extends Glyph {
+  __name(_ScoreChordNoteHeadInfo, "ScoreChordNoteHeadInfo");
+  var ScoreChordNoteHeadInfo = _ScoreChordNoteHeadInfo;
+  var _ScoreNoteChordGlyphBase = class _ScoreNoteChordGlyphBase extends Glyph {
     constructor() {
       super(0, 0);
       __publicField(this, "_infos", []);
@@ -57407,7 +58408,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TremoloPickingGlyph = class _TremoloPickingGlyph extends MusicFontGlyph {
+  __name(_ScoreNoteChordGlyphBase, "ScoreNoteChordGlyphBase");
+  var ScoreNoteChordGlyphBase = _ScoreNoteChordGlyphBase;
+  var _TremoloPickingGlyph = class _TremoloPickingGlyph extends MusicFontGlyph {
     constructor(x, y, effect) {
       super(x, y, 1, _TremoloPickingGlyph._getSymbol(effect));
       __publicField(this, "stemExtensionHeight", 0);
@@ -57466,7 +58469,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.y = tremoloY;
     }
   };
-  var ScoreNoteChordGlyph = class extends ScoreNoteChordGlyphBase {
+  __name(_TremoloPickingGlyph, "TremoloPickingGlyph");
+  var TremoloPickingGlyph = _TremoloPickingGlyph;
+  var _ScoreNoteChordGlyph = class _ScoreNoteChordGlyph extends ScoreNoteChordGlyphBase {
     constructor() {
       super(...arguments);
       __publicField(this, "_noteGlyphLookup", /* @__PURE__ */ new Map());
@@ -57665,7 +58670,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var ScoreRestGlyph = class _ScoreRestGlyph extends MusicFontGlyph {
+  __name(_ScoreNoteChordGlyph, "ScoreNoteChordGlyph");
+  var ScoreNoteChordGlyph = _ScoreNoteChordGlyph;
+  var _ScoreRestGlyph = class _ScoreRestGlyph extends MusicFontGlyph {
     constructor(x, y, duration) {
       super(x, y, 1, _ScoreRestGlyph.getSymbol(duration));
     }
@@ -57709,7 +58716,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var BendNoteHeadGroupGlyph = class extends ScoreNoteChordGlyphBase {
+  __name(_ScoreRestGlyph, "ScoreRestGlyph");
+  var ScoreRestGlyph = _ScoreRestGlyph;
+  var _BendNoteHeadGroupGlyph = class _BendNoteHeadGroupGlyph extends ScoreNoteChordGlyphBase {
     constructor(groupId, beat, showParenthesis = false) {
       super();
       __publicField(this, "_beat");
@@ -57812,7 +58821,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       super.paint(cx, cy, canvas);
     }
   };
-  var ScoreHelperNotesBaseGlyph = class extends GlyphGroup {
+  __name(_BendNoteHeadGroupGlyph, "BendNoteHeadGroupGlyph");
+  var BendNoteHeadGroupGlyph = _BendNoteHeadGroupGlyph;
+  var _ScoreHelperNotesBaseGlyph = class _ScoreHelperNotesBaseGlyph extends GlyphGroup {
     drawBendSlur(canvas, x1, y1, x2, y2, down, slurText) {
       TieGlyph.drawBendSlur(canvas, x1, y1, x2, y2, down, this.renderer.smuflMetrics.tieHeight, slurText);
     }
@@ -57833,7 +58844,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var ScoreWhammyBarGlyph = class extends ScoreHelperNotesBaseGlyph {
+  __name(_ScoreHelperNotesBaseGlyph, "ScoreHelperNotesBaseGlyph");
+  var ScoreHelperNotesBaseGlyph = _ScoreHelperNotesBaseGlyph;
+  var _ScoreWhammyBarGlyph = class _ScoreWhammyBarGlyph extends ScoreHelperNotesBaseGlyph {
     constructor(container) {
       super(0, 0);
       __publicField(this, "_container");
@@ -58028,7 +59041,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return note.displayValueWithoutBend + (bendPoint.value / 2 | 0);
     }
   };
-  var SlashNoteHeadGlyph = class _SlashNoteHeadGlyph extends NoteHeadGlyphBase {
+  __name(_ScoreWhammyBarGlyph, "ScoreWhammyBarGlyph");
+  var ScoreWhammyBarGlyph = _ScoreWhammyBarGlyph;
+  var _SlashNoteHeadGlyph = class _SlashNoteHeadGlyph extends NoteHeadGlyphBase {
     constructor(x, y, beat) {
       super(x, y, beat.graceType !== GraceType.None, _SlashNoteHeadGlyph.getSymbol(beat.duration));
       __publicField(this, "beatEffects", /* @__PURE__ */ new Map());
@@ -58097,7 +59112,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var StringNumberContainerGlyph = class extends EffectGlyph {
+  __name(_SlashNoteHeadGlyph, "SlashNoteHeadGlyph");
+  var SlashNoteHeadGlyph = _SlashNoteHeadGlyph;
+  var _StringNumberContainerGlyph = class _StringNumberContainerGlyph extends EffectGlyph {
     constructor() {
       super(...arguments);
       __publicField(this, "_strings", /* @__PURE__ */ new Set());
@@ -58122,7 +59139,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var ScoreBeatGlyph = class extends BeatOnNoteGlyphBase {
+  __name(_StringNumberContainerGlyph, "StringNumberContainerGlyph");
+  var StringNumberContainerGlyph = _StringNumberContainerGlyph;
+  var _ScoreBeatGlyph = class _ScoreBeatGlyph extends BeatOnNoteGlyphBase {
     constructor() {
       super(...arguments);
       __publicField(this, "_collisionOffset", NaN);
@@ -58398,7 +59417,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var ScoreBrushGlyph = class extends Glyph {
+  __name(_ScoreBeatGlyph, "ScoreBeatGlyph");
+  var ScoreBeatGlyph = _ScoreBeatGlyph;
+  var _ScoreBrushGlyph = class _ScoreBrushGlyph extends Glyph {
     constructor(beat) {
       super(0, 0);
       __publicField(this, "_beat");
@@ -58452,7 +59473,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var ScoreBeatPreNotesGlyph = class extends BeatGlyphBase {
+  __name(_ScoreBrushGlyph, "ScoreBrushGlyph");
+  var ScoreBrushGlyph = _ScoreBrushGlyph;
+  var _ScoreBeatPreNotesGlyph = class _ScoreBeatPreNotesGlyph extends BeatGlyphBase {
     constructor() {
       super(...arguments);
       __publicField(this, "_prebends", null);
@@ -58562,7 +59585,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var ScoreBendGlyph = class extends ScoreHelperNotesBaseGlyph {
+  __name(_ScoreBeatPreNotesGlyph, "ScoreBeatPreNotesGlyph");
+  var ScoreBeatPreNotesGlyph = _ScoreBeatPreNotesGlyph;
+  var _ScoreBendGlyph = class _ScoreBendGlyph extends ScoreHelperNotesBaseGlyph {
     constructor(container) {
       super(0, 0);
       __publicField(this, "_beat");
@@ -58805,7 +59830,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return note.displayValueWithoutBend + (bendPoint.value / 2 | 0);
     }
   };
-  var ScoreLegatoGlyph = class extends TieGlyph {
+  __name(_ScoreBendGlyph, "ScoreBendGlyph");
+  var ScoreBendGlyph = _ScoreBendGlyph;
+  var _ScoreLegatoGlyph = class _ScoreLegatoGlyph extends TieGlyph {
     constructor(slurEffectId, startBeat, endBeat, forEnd) {
       super(slurEffectId, forEnd);
       __publicField(this, "startBeat");
@@ -58896,7 +59923,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var ScoreSlideLineGlyph = class extends Glyph {
+  __name(_ScoreLegatoGlyph, "ScoreLegatoGlyph");
+  var ScoreLegatoGlyph = _ScoreLegatoGlyph;
+  var _ScoreSlideLineGlyph = class _ScoreSlideLineGlyph extends Glyph {
     constructor(inType, outType, startNote, parent) {
       super(0, 0);
       __publicField(this, "_outType");
@@ -59026,7 +60055,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var ScoreTieGlyph = class extends NoteTieGlyph {
+  __name(_ScoreSlideLineGlyph, "ScoreSlideLineGlyph");
+  var ScoreSlideLineGlyph = _ScoreSlideLineGlyph;
+  var _ScoreTieGlyph = class _ScoreTieGlyph extends NoteTieGlyph {
     shouldDrawBendSlur() {
       return this.renderer.settings.notation.extendBendArrowsOnTiedNotes && !!this.startNote.bendOrigin && this.startNote.isTieOrigin;
     }
@@ -59041,7 +60072,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return endNoteRenderer.x + endNoteRenderer.getBeatX(this.endNote.beat, BeatXPosition.PreNotes);
     }
   };
-  var ScoreSlurGlyph = class extends ScoreTieGlyph {
+  __name(_ScoreTieGlyph, "ScoreTieGlyph");
+  var ScoreTieGlyph = _ScoreTieGlyph;
+  var _ScoreSlurGlyph = class _ScoreSlurGlyph extends ScoreTieGlyph {
     constructor() {
       super(...arguments);
       __publicField(this, "_labels", null);
@@ -59115,7 +60148,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return startBeamDirection !== (endBeatRenderer ? endBeatRenderer.getBeatDirection(this.endNote.beat) : startBeamDirection) && this.startNote.beat.graceType === GraceType.None;
     }
   };
-  var ScoreBeatContainerGlyph = class extends BeatContainerGlyph {
+  __name(_ScoreSlurGlyph, "ScoreSlurGlyph");
+  var ScoreSlurGlyph = _ScoreSlurGlyph;
+  var _ScoreBeatContainerGlyph = class _ScoreBeatContainerGlyph extends BeatContainerGlyph {
     constructor(beat) {
       super(beat);
       __publicField(this, "_bend", null);
@@ -59237,6 +60272,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.width += this._flagStretch;
     }
   };
+  __name(_ScoreBeatContainerGlyph, "ScoreBeatContainerGlyph");
+  var ScoreBeatContainerGlyph = _ScoreBeatContainerGlyph;
   var _ScoreBarRenderer = class _ScoreBarRenderer extends LineBarRenderer {
     constructor(renderer, bar) {
       super(renderer, bar);
@@ -59471,6 +60508,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
+  __name(_ScoreBarRenderer, "ScoreBarRenderer");
   __publicField(_ScoreBarRenderer, "StaffId", "score");
   __publicField(_ScoreBarRenderer, "_sharpKsSteps", [
     -1,
@@ -59491,7 +60529,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     6
   ]);
   var ScoreBarRenderer = _ScoreBarRenderer;
-  var ScoreBarRendererFactory = class extends BarRendererFactory {
+  var _ScoreBarRendererFactory = class _ScoreBarRendererFactory extends BarRendererFactory {
     get staffId() {
       return ScoreBarRenderer.StaffId;
     }
@@ -59502,12 +60540,16 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return super.canCreate(track, staff) && staff.showStandardNotation;
     }
   };
-  var SlashRestGlyph = class extends ScoreRestGlyph {
+  __name(_ScoreBarRendererFactory, "ScoreBarRendererFactory");
+  var ScoreBarRendererFactory = _ScoreBarRendererFactory;
+  var _SlashRestGlyph = class _SlashRestGlyph extends ScoreRestGlyph {
     paint(cx, cy, canvas) {
       super.internalPaint(cx, cy, canvas, BeatSubElement.SlashRests);
     }
   };
-  var SlashBeatGlyph = class extends BeatOnNoteGlyphBase {
+  __name(_SlashRestGlyph, "SlashRestGlyph");
+  var SlashRestGlyph = _SlashRestGlyph;
+  var _SlashBeatGlyph = class _SlashBeatGlyph extends BeatOnNoteGlyphBase {
     constructor() {
       super(...arguments);
       __publicField(this, "_tremoloPicking");
@@ -59685,7 +60727,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (tremolo) tremolo.paint(cx + this.x, cy + this.y, canvas);
     }
   };
-  var SlashTieGlyph = class extends NoteTieGlyph {
+  __name(_SlashBeatGlyph, "SlashBeatGlyph");
+  var SlashBeatGlyph = _SlashBeatGlyph;
+  var _SlashTieGlyph = class _SlashTieGlyph extends NoteTieGlyph {
     calculateTieDirection() {
       return BeamDirection.Down;
     }
@@ -59696,7 +60740,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return NoteXPosition.Left;
     }
   };
-  var SlashBeatContainerGlyph = class extends BeatContainerGlyph {
+  __name(_SlashTieGlyph, "SlashTieGlyph");
+  var SlashTieGlyph = _SlashTieGlyph;
+  var _SlashBeatContainerGlyph = class _SlashBeatContainerGlyph extends BeatContainerGlyph {
     constructor(beat) {
       super(beat);
       __publicField(this, "_tiedNoteTie", null);
@@ -59741,7 +60787,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.width += this._flagStretch;
     }
   };
-  var SlashBarRenderer = class extends LineBarRenderer {
+  __name(_SlashBeatContainerGlyph, "SlashBeatContainerGlyph");
+  var SlashBeatContainerGlyph = _SlashBeatContainerGlyph;
+  var _SlashBarRenderer = class _SlashBarRenderer extends LineBarRenderer {
     constructor(renderer, bar) {
       super(renderer, bar);
       __publicField(this, "simpleWhammyOverflow", 0);
@@ -59840,8 +60888,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (h.voice?.index === 0) super.paintBeamHelper(cx, cy, canvas, h, flagsElement, beamsElement);
     }
   };
-  __publicField(SlashBarRenderer, "StaffId", "slash");
-  var SlashBarRendererFactory = class extends BarRendererFactory {
+  __name(_SlashBarRenderer, "SlashBarRenderer");
+  __publicField(_SlashBarRenderer, "StaffId", "slash");
+  var SlashBarRenderer = _SlashBarRenderer;
+  var _SlashBarRendererFactory = class _SlashBarRendererFactory extends BarRendererFactory {
     get staffId() {
       return SlashBarRenderer.StaffId;
     }
@@ -59852,7 +60902,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return super.canCreate(track, staff) && staff.showSlash;
     }
   };
-  var NoteNumberGlyph = class extends Glyph {
+  __name(_SlashBarRendererFactory, "SlashBarRendererFactory");
+  var SlashBarRendererFactory = _SlashBarRendererFactory;
+  var _NoteNumberGlyph = class _NoteNumberGlyph extends Glyph {
     constructor(x, y, note) {
       super(x, y);
       __publicField(this, "_note");
@@ -59952,7 +61004,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       beatBounds.addNote(noteBounds);
     }
   };
-  var TabNoteChordGlyph = class extends Glyph {
+  __name(_NoteNumberGlyph, "NoteNumberGlyph");
+  var NoteNumberGlyph = _NoteNumberGlyph;
+  var _TabNoteChordGlyph = class _TabNoteChordGlyph extends Glyph {
     constructor(x, y, isGrace) {
       super(x, y);
       __publicField(this, "_notes", []);
@@ -60101,7 +61155,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TabRestGlyph = class extends MusicFontGlyph {
+  __name(_TabNoteChordGlyph, "TabNoteChordGlyph");
+  var TabNoteChordGlyph = _TabNoteChordGlyph;
+  var _TabRestGlyph = class _TabRestGlyph extends MusicFontGlyph {
     constructor(x, y, isVisibleRest, duration) {
       super(x, y, 1, ScoreRestGlyph.getSymbol(duration));
       __publicField(this, "_isVisibleRest");
@@ -60121,7 +61177,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TabBeatGlyph = class extends BeatOnNoteGlyphBase {
+  __name(_TabRestGlyph, "TabRestGlyph");
+  var TabRestGlyph = _TabRestGlyph;
+  var _TabBeatGlyph = class _TabBeatGlyph extends BeatOnNoteGlyphBase {
     constructor() {
       super(...arguments);
       __publicField(this, "slash", null);
@@ -60256,7 +61314,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (Number.isNaN(maxString) || maxString > n.string) tr.maxString = l;
     }
   };
-  var TabBrushGlyph = class extends Glyph {
+  __name(_TabBeatGlyph, "TabBeatGlyph");
+  var TabBeatGlyph = _TabBeatGlyph;
+  var _TabBrushGlyph = class _TabBrushGlyph extends Glyph {
     constructor(beat) {
       super(0, 0);
       __publicField(this, "_beat");
@@ -60323,7 +61383,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TabBeatPreNotesGlyph = class extends BeatGlyphBase {
+  __name(_TabBrushGlyph, "TabBrushGlyph");
+  var TabBrushGlyph = _TabBrushGlyph;
+  var _TabBeatPreNotesGlyph = class _TabBeatPreNotesGlyph extends BeatGlyphBase {
     doLayout() {
       if (this.container.beat.brushType !== BrushType.None && !this.container.beat.isRest) {
         this.addEffect(new TabBrushGlyph(this.container.beat));
@@ -60335,7 +61397,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return BeatSubElement.GuitarTabEffects;
     }
   };
-  var TabSlideLineGlyph = class extends Glyph {
+  __name(_TabBeatPreNotesGlyph, "TabBeatPreNotesGlyph");
+  var TabBeatPreNotesGlyph = _TabBeatPreNotesGlyph;
+  var _TabSlideLineGlyph = class _TabSlideLineGlyph extends Glyph {
     constructor(inType, outType, startNote, parent) {
       super(0, 0);
       __publicField(this, "_inType");
@@ -60474,7 +61538,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TabBeatContainerGlyph = class extends BeatContainerGlyph {
+  __name(_TabSlideLineGlyph, "TabSlideLineGlyph");
+  var TabSlideLineGlyph = _TabSlideLineGlyph;
+  var _TabBeatContainerGlyph = class _TabBeatContainerGlyph extends BeatContainerGlyph {
     constructor(beat) {
       super(beat);
       __publicField(this, "_bend", null);
@@ -60548,7 +61614,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   };
-  var TabClefGlyph = class extends MusicFontGlyph {
+  __name(_TabBeatContainerGlyph, "TabBeatContainerGlyph");
+  var TabBeatContainerGlyph = _TabBeatContainerGlyph;
+  var _TabClefGlyph = class _TabClefGlyph extends MusicFontGlyph {
     constructor(x, y) {
       super(x, y, 1, MusicFontSymbol.SixStringTabClef);
     }
@@ -60560,7 +61628,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.offsetX = this.width / 2;
     }
   };
-  var TabTimeSignatureGlyph = class extends TimeSignatureGlyph {
+  __name(_TabClefGlyph, "TabClefGlyph");
+  var TabClefGlyph = _TabClefGlyph;
+  var _TabTimeSignatureGlyph = class _TabTimeSignatureGlyph extends TimeSignatureGlyph {
     doLayout() {
       this.barSubElement = BarSubElement.GuitarTabsTimeSignature;
       super.doLayout();
@@ -60573,7 +61643,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return 1;
     }
   };
-  var TabBarRenderer = class extends LineBarRenderer {
+  __name(_TabTimeSignatureGlyph, "TabTimeSignatureGlyph");
+  var TabTimeSignatureGlyph = _TabTimeSignatureGlyph;
+  var _TabBarRenderer = class _TabBarRenderer extends LineBarRenderer {
     constructor() {
       super(...arguments);
       __publicField(this, "_hasTuplets", false);
@@ -60736,8 +61808,10 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       if (this.rhythmMode !== TabRhythmMode.Hidden) this.calculateBeamingOverflows(rendererTop, rendererBottom);
     }
   };
-  __publicField(TabBarRenderer, "StaffId", "tab");
-  var TabBarRendererFactory = class extends BarRendererFactory {
+  __name(_TabBarRenderer, "TabBarRenderer");
+  __publicField(_TabBarRenderer, "StaffId", "tab");
+  var TabBarRenderer = _TabBarRenderer;
+  var _TabBarRendererFactory = class _TabBarRendererFactory extends BarRendererFactory {
     get staffId() {
       return TabBarRenderer.StaffId;
     }
@@ -60752,7 +61826,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new TabBarRenderer(renderer, bar);
     }
   };
-  var LayoutEngineFactory = class {
+  __name(_TabBarRendererFactory, "TabBarRendererFactory");
+  var TabBarRendererFactory = _TabBarRendererFactory;
+  var _LayoutEngineFactory = class _LayoutEngineFactory {
     constructor(vertical, createLayout) {
       /**
       * Whether the layout is considered "vertical" (affects mainly scrolling behavior).
@@ -60766,7 +61842,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.createLayout = createLayout;
     }
   };
-  var RenderEngineFactory = class {
+  __name(_LayoutEngineFactory, "LayoutEngineFactory");
+  var LayoutEngineFactory = _LayoutEngineFactory;
+  var _RenderEngineFactory = class _RenderEngineFactory {
     constructor(supportsWorkers, canvas) {
       /**
       * Whether the layout supports background workers.
@@ -60777,6 +61855,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.createCanvas = canvas;
     }
   };
+  __name(_RenderEngineFactory, "RenderEngineFactory");
+  var RenderEngineFactory = _RenderEngineFactory;
   var _Environment = class _Environment {
     /**
     * @target web
@@ -61136,6 +62216,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       array.sort((a, b) => b - a);
     }
   };
+  __name(_Environment, "Environment");
   /**
   * The scaling factor to use when rending raster graphics for sharper rendering on high-dpi displays.
   * @internal
@@ -61285,22 +62366,22 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       {
         effect: new FadeEffectInfo(),
         mode: EffectBandMode.OwnedTop,
-        shouldCreate: (staff) => !staff.showTablature
+        shouldCreate: /* @__PURE__ */ __name((staff) => !staff.showTablature, "shouldCreate")
       },
       {
         effect: new LetRingEffectInfo(),
         mode: EffectBandMode.OwnedTop,
-        shouldCreate: (staff) => !staff.showTablature
+        shouldCreate: /* @__PURE__ */ __name((staff) => !staff.showTablature, "shouldCreate")
       },
       {
         effect: new PickStrokeEffectInfo(),
         mode: EffectBandMode.OwnedTop,
-        shouldCreate: (staff) => !staff.showTablature
+        shouldCreate: /* @__PURE__ */ __name((staff) => !staff.showTablature, "shouldCreate")
       },
       {
         effect: new PickSlideEffectInfo(),
         mode: EffectBandMode.OwnedTop,
-        shouldCreate: (staff) => !staff.showTablature
+        shouldCreate: /* @__PURE__ */ __name((staff) => !staff.showTablature, "shouldCreate")
       },
       {
         effect: new GolpeEffectInfo(GolpeType.Finger),
@@ -61416,12 +62497,12 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       {
         effect: new GolpeEffectInfo(GolpeType.Finger),
         mode: EffectBandMode.OwnedTop,
-        shouldCreate: (staff) => !staff.showStandardNotation
+        shouldCreate: /* @__PURE__ */ __name((staff) => !staff.showStandardNotation, "shouldCreate")
       },
       {
         effect: new GolpeEffectInfo(GolpeType.Thumb),
         mode: EffectBandMode.OwnedBottom,
-        shouldCreate: (staff) => !staff.showStandardNotation
+        shouldCreate: /* @__PURE__ */ __name((staff) => !staff.showStandardNotation, "shouldCreate")
       }
     ])
   ]);
@@ -61435,7 +62516,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     FontFileFormat2[FontFileFormat2["Svg"] = 5] = "Svg";
     return FontFileFormat2;
   })({});
-  var CoreSettings = class {
+  var _CoreSettings = class _CoreSettings {
     /**
     * @target web
     */
@@ -61619,28 +62700,30 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return map;
     }
   };
+  __name(_CoreSettings, "CoreSettings");
+  var CoreSettings = _CoreSettings;
   var _barrel_exports$8 = /* @__PURE__ */ __exportAll({
-    AlphaTexAccidentalMode: () => AlphaTexAccidentalMode,
-    AlphaTexDiagnosticBag: () => AlphaTexDiagnosticBag,
-    AlphaTexDiagnosticCode: () => AlphaTexDiagnosticCode,
-    AlphaTexDiagnosticsSeverity: () => AlphaTexDiagnosticsSeverity,
-    AlphaTexLexer: () => AlphaTexLexer,
-    AlphaTexNodeType: () => AlphaTexNodeType,
-    AlphaTexParseMode: () => AlphaTexParseMode,
-    AlphaTexParser: () => AlphaTexParser,
-    AlphaTexStaffNoteKind: () => AlphaTexStaffNoteKind,
-    AlphaTexVoiceMode: () => AlphaTexVoiceMode,
-    ArgumentListParseTypesMode: () => ArgumentListParseTypesMode
+    AlphaTexAccidentalMode: /* @__PURE__ */ __name(() => AlphaTexAccidentalMode, "AlphaTexAccidentalMode"),
+    AlphaTexDiagnosticBag: /* @__PURE__ */ __name(() => AlphaTexDiagnosticBag, "AlphaTexDiagnosticBag"),
+    AlphaTexDiagnosticCode: /* @__PURE__ */ __name(() => AlphaTexDiagnosticCode, "AlphaTexDiagnosticCode"),
+    AlphaTexDiagnosticsSeverity: /* @__PURE__ */ __name(() => AlphaTexDiagnosticsSeverity, "AlphaTexDiagnosticsSeverity"),
+    AlphaTexLexer: /* @__PURE__ */ __name(() => AlphaTexLexer, "AlphaTexLexer"),
+    AlphaTexNodeType: /* @__PURE__ */ __name(() => AlphaTexNodeType, "AlphaTexNodeType"),
+    AlphaTexParseMode: /* @__PURE__ */ __name(() => AlphaTexParseMode, "AlphaTexParseMode"),
+    AlphaTexParser: /* @__PURE__ */ __name(() => AlphaTexParser, "AlphaTexParser"),
+    AlphaTexStaffNoteKind: /* @__PURE__ */ __name(() => AlphaTexStaffNoteKind, "AlphaTexStaffNoteKind"),
+    AlphaTexVoiceMode: /* @__PURE__ */ __name(() => AlphaTexVoiceMode, "AlphaTexVoiceMode"),
+    ArgumentListParseTypesMode: /* @__PURE__ */ __name(() => ArgumentListParseTypesMode, "ArgumentListParseTypesMode")
   });
   var _barrel_exports$1 = /* @__PURE__ */ __exportAll({
-    AlphaTexErrorWithDiagnostics: () => AlphaTexErrorWithDiagnostics,
-    AlphaTexImporter: () => AlphaTexImporter,
-    ScoreImporter: () => ScoreImporter,
-    ScoreLoader: () => ScoreLoader,
-    UnsupportedFormatError: () => UnsupportedFormatError,
-    alphaTex: () => _barrel_exports$8
+    AlphaTexErrorWithDiagnostics: /* @__PURE__ */ __name(() => AlphaTexErrorWithDiagnostics, "AlphaTexErrorWithDiagnostics"),
+    AlphaTexImporter: /* @__PURE__ */ __name(() => AlphaTexImporter, "AlphaTexImporter"),
+    ScoreImporter: /* @__PURE__ */ __name(() => ScoreImporter, "ScoreImporter"),
+    ScoreLoader: /* @__PURE__ */ __name(() => ScoreLoader, "ScoreLoader"),
+    UnsupportedFormatError: /* @__PURE__ */ __name(() => UnsupportedFormatError, "UnsupportedFormatError"),
+    alphaTex: /* @__PURE__ */ __name(() => _barrel_exports$8, "alphaTex")
   });
-  var GpifMidiProgramInfo = class {
+  var _GpifMidiProgramInfo = class _GpifMidiProgramInfo {
     constructor(icon, instrumentSetName, instrumentSetType = null) {
       __publicField(this, "icon", 10);
       __publicField(this, "instrumentSetName");
@@ -61654,7 +62737,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       } else this.instrumentSetType = instrumentSetType;
     }
   };
-  var GpifInstrumentSet = class _GpifInstrumentSet {
+  __name(_GpifMidiProgramInfo, "GpifMidiProgramInfo");
+  var GpifMidiProgramInfo = _GpifMidiProgramInfo;
+  var _GpifInstrumentSet = class _GpifInstrumentSet {
     constructor() {
       __publicField(this, "lineCount", 0);
       __publicField(this, "name", "");
@@ -61670,7 +62755,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return insturmentSet;
     }
   };
-  var GpifInstrumentElement = class {
+  __name(_GpifInstrumentSet, "GpifInstrumentSet");
+  var GpifInstrumentSet = _GpifInstrumentSet;
+  var _GpifInstrumentElement = class _GpifInstrumentElement {
     constructor(name, type, soundbankName, articulations) {
       __publicField(this, "name");
       __publicField(this, "type");
@@ -61682,7 +62769,9 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this.articulations = articulations;
     }
   };
-  var GpifInstrumentArticulation = class _GpifInstrumentArticulation {
+  __name(_GpifInstrumentElement, "GpifInstrumentElement");
+  var GpifInstrumentElement = _GpifInstrumentElement;
+  var _GpifInstrumentArticulation = class _GpifInstrumentArticulation {
     constructor(name, staffLine, noteHeads, techniqueSymbol, techniqueSymbolPlacement, inputMidiNumbers, outputMidiNumber, outputRSESound) {
       __publicField(this, "name");
       __publicField(this, "staffLine");
@@ -61705,6 +62794,8 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return new _GpifInstrumentArticulation(name, 0, [], MusicFontSymbol.None, TechniqueSymbolPlacement.Outside, inputMidiNumbers, 0, outputRSESound);
     }
   };
+  __name(_GpifInstrumentArticulation, "GpifInstrumentArticulation");
+  var GpifInstrumentArticulation = _GpifInstrumentArticulation;
   var _GpifSoundMapper = class _GpifSoundMapper {
     static _initLookups() {
       const set = _GpifSoundMapper._drumInstrumentSet;
@@ -61774,6 +62865,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return instrumentSet;
     }
   };
+  __name(_GpifSoundMapper, "GpifSoundMapper");
   __publicField(_GpifSoundMapper, "_midiProgramInfoLookup", /* @__PURE__ */ new Map([
     [0, new GpifMidiProgramInfo(10, "Acoustic Piano")],
     [1, new GpifMidiProgramInfo(10, "Acoustic Piano")],
@@ -62051,11 +63143,13 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._checkValue = _Crc32._crcInit;
     }
   };
+  __name(_Crc32, "Crc32");
   __publicField(_Crc32, "_crc32Lookup", _Crc32._buildCrc32Lookup());
   __publicField(_Crc32, "_crcInit", 4294967295);
   var Crc32 = _Crc32;
   var _DeflaterConstants = class _DeflaterConstants {
   };
+  __name(_DeflaterConstants, "DeflaterConstants");
   __publicField(_DeflaterConstants, "maxWbits", 15);
   __publicField(_DeflaterConstants, "wsize", 1 << _DeflaterConstants.maxWbits);
   __publicField(_DeflaterConstants, "wmask", _DeflaterConstants.wsize - 1);
@@ -62344,6 +63438,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       this._huffman.pending.writeBits(this._codes[code] & 65535, this.length[code]);
     }
   };
+  __name(_Tree, "Tree");
   __publicField(_Tree, "_repeat3To6", 16);
   __publicField(_Tree, "_repeat3To10", 17);
   __publicField(_Tree, "_repeat11To138", 18);
@@ -62526,6 +63621,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       return code + distance;
     }
   };
+  __name(_DeflaterHuffman, "DeflaterHuffman");
   __publicField(_DeflaterHuffman, "_bufSize", 1 << DeflaterConstants.defaultMemLevel + 6);
   __publicField(_DeflaterHuffman, "_literalNum", 286);
   /**
@@ -62589,97 +63685,97 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
   var DeflaterHuffman = _DeflaterHuffman;
   DeflaterHuffman.staticInit();
   var _barrel_exports$4 = /* @__PURE__ */ __exportAll({
-    AccentuationType: () => AccentuationType,
-    AccidentalType: () => AccidentalType,
-    Automation: () => Automation,
-    AutomationType: () => AutomationType,
-    BackingTrack: () => BackingTrack,
-    Bar: () => Bar,
-    BarLineStyle: () => BarLineStyle,
-    BarNumberDisplay: () => BarNumberDisplay,
-    BarStyle: () => BarStyle,
-    BarSubElement: () => BarSubElement,
-    BarreShape: () => BarreShape,
-    BeamingRules: () => BeamingRules,
-    Beat: () => Beat,
-    BeatBeamingMode: () => BeatBeamingMode,
-    BeatStyle: () => BeatStyle,
-    BeatSubElement: () => BeatSubElement,
-    BendPoint: () => BendPoint,
-    BendStyle: () => BendStyle,
-    BendType: () => BendType,
-    BracketExtendMode: () => BracketExtendMode,
-    BrushType: () => BrushType,
-    Chord: () => Chord,
-    Clef: () => Clef,
-    Color: () => Color,
-    CrescendoType: () => CrescendoType,
-    Direction: () => Direction,
-    Duration: () => Duration,
-    DynamicValue: () => DynamicValue,
-    ElementStyle: () => ElementStyle,
-    FadeType: () => FadeType,
-    Fermata: () => Fermata,
-    FermataType: () => FermataType,
-    Fingers: () => Fingers,
-    Font: () => Font,
-    FontStyle: () => FontStyle,
-    FontWeight: () => FontWeight,
-    GolpeType: () => GolpeType,
-    GraceGroup: () => GraceGroup,
-    GraceType: () => GraceType,
-    HarmonicType: () => HarmonicType,
-    HeaderFooterStyle: () => HeaderFooterStyle,
-    InstrumentArticulation: () => InstrumentArticulation,
-    JsonConverter: () => JsonConverter,
-    KeySignature: () => KeySignature,
-    KeySignatureType: () => KeySignatureType,
-    Lyrics: () => Lyrics,
-    MasterBar: () => MasterBar,
-    MusicFontSymbol: () => MusicFontSymbol,
-    Note: () => Note,
-    NoteAccidentalMode: () => NoteAccidentalMode,
-    NoteOrnament: () => NoteOrnament,
-    NoteStyle: () => NoteStyle,
-    NoteSubElement: () => NoteSubElement,
-    Ottavia: () => Ottavia,
-    PickStroke: () => PickStroke,
-    PlaybackInformation: () => PlaybackInformation,
-    Rasgueado: () => Rasgueado,
-    RenderStylesheet: () => RenderStylesheet,
-    RepeatGroup: () => RepeatGroup,
-    Score: () => Score,
-    ScoreStyle: () => ScoreStyle,
-    ScoreSubElement: () => ScoreSubElement,
-    Section: () => Section,
-    SimileMark: () => SimileMark,
-    SlideInType: () => SlideInType,
-    SlideOutType: () => SlideOutType,
-    Staff: () => Staff,
-    SustainPedalMarker: () => SustainPedalMarker,
-    SustainPedalMarkerType: () => SustainPedalMarkerType,
-    SyncPointData: () => SyncPointData,
-    TechniqueSymbolPlacement: () => TechniqueSymbolPlacement,
-    Track: () => Track,
-    TrackNameMode: () => TrackNameMode,
-    TrackNameOrientation: () => TrackNameOrientation,
-    TrackNamePolicy: () => TrackNamePolicy,
-    TrackStyle: () => TrackStyle,
-    TrackSubElement: () => TrackSubElement,
-    TremoloPickingEffect: () => TremoloPickingEffect,
-    TremoloPickingStyle: () => TremoloPickingStyle,
-    TripletFeel: () => TripletFeel,
-    Tuning: () => Tuning,
-    TupletGroup: () => TupletGroup,
-    VibratoType: () => VibratoType,
-    Voice: () => Voice$1,
-    VoiceStyle: () => VoiceStyle,
-    VoiceSubElement: () => VoiceSubElement,
-    WahPedal: () => WahPedal,
-    WhammyType: () => WhammyType
+    AccentuationType: /* @__PURE__ */ __name(() => AccentuationType, "AccentuationType"),
+    AccidentalType: /* @__PURE__ */ __name(() => AccidentalType, "AccidentalType"),
+    Automation: /* @__PURE__ */ __name(() => Automation, "Automation"),
+    AutomationType: /* @__PURE__ */ __name(() => AutomationType, "AutomationType"),
+    BackingTrack: /* @__PURE__ */ __name(() => BackingTrack, "BackingTrack"),
+    Bar: /* @__PURE__ */ __name(() => Bar, "Bar"),
+    BarLineStyle: /* @__PURE__ */ __name(() => BarLineStyle, "BarLineStyle"),
+    BarNumberDisplay: /* @__PURE__ */ __name(() => BarNumberDisplay, "BarNumberDisplay"),
+    BarStyle: /* @__PURE__ */ __name(() => BarStyle, "BarStyle"),
+    BarSubElement: /* @__PURE__ */ __name(() => BarSubElement, "BarSubElement"),
+    BarreShape: /* @__PURE__ */ __name(() => BarreShape, "BarreShape"),
+    BeamingRules: /* @__PURE__ */ __name(() => BeamingRules, "BeamingRules"),
+    Beat: /* @__PURE__ */ __name(() => Beat, "Beat"),
+    BeatBeamingMode: /* @__PURE__ */ __name(() => BeatBeamingMode, "BeatBeamingMode"),
+    BeatStyle: /* @__PURE__ */ __name(() => BeatStyle, "BeatStyle"),
+    BeatSubElement: /* @__PURE__ */ __name(() => BeatSubElement, "BeatSubElement"),
+    BendPoint: /* @__PURE__ */ __name(() => BendPoint, "BendPoint"),
+    BendStyle: /* @__PURE__ */ __name(() => BendStyle, "BendStyle"),
+    BendType: /* @__PURE__ */ __name(() => BendType, "BendType"),
+    BracketExtendMode: /* @__PURE__ */ __name(() => BracketExtendMode, "BracketExtendMode"),
+    BrushType: /* @__PURE__ */ __name(() => BrushType, "BrushType"),
+    Chord: /* @__PURE__ */ __name(() => Chord, "Chord"),
+    Clef: /* @__PURE__ */ __name(() => Clef, "Clef"),
+    Color: /* @__PURE__ */ __name(() => Color, "Color"),
+    CrescendoType: /* @__PURE__ */ __name(() => CrescendoType, "CrescendoType"),
+    Direction: /* @__PURE__ */ __name(() => Direction, "Direction"),
+    Duration: /* @__PURE__ */ __name(() => Duration, "Duration"),
+    DynamicValue: /* @__PURE__ */ __name(() => DynamicValue, "DynamicValue"),
+    ElementStyle: /* @__PURE__ */ __name(() => ElementStyle, "ElementStyle"),
+    FadeType: /* @__PURE__ */ __name(() => FadeType, "FadeType"),
+    Fermata: /* @__PURE__ */ __name(() => Fermata, "Fermata"),
+    FermataType: /* @__PURE__ */ __name(() => FermataType, "FermataType"),
+    Fingers: /* @__PURE__ */ __name(() => Fingers, "Fingers"),
+    Font: /* @__PURE__ */ __name(() => Font, "Font"),
+    FontStyle: /* @__PURE__ */ __name(() => FontStyle, "FontStyle"),
+    FontWeight: /* @__PURE__ */ __name(() => FontWeight, "FontWeight"),
+    GolpeType: /* @__PURE__ */ __name(() => GolpeType, "GolpeType"),
+    GraceGroup: /* @__PURE__ */ __name(() => GraceGroup, "GraceGroup"),
+    GraceType: /* @__PURE__ */ __name(() => GraceType, "GraceType"),
+    HarmonicType: /* @__PURE__ */ __name(() => HarmonicType, "HarmonicType"),
+    HeaderFooterStyle: /* @__PURE__ */ __name(() => HeaderFooterStyle, "HeaderFooterStyle"),
+    InstrumentArticulation: /* @__PURE__ */ __name(() => InstrumentArticulation, "InstrumentArticulation"),
+    JsonConverter: /* @__PURE__ */ __name(() => JsonConverter, "JsonConverter"),
+    KeySignature: /* @__PURE__ */ __name(() => KeySignature, "KeySignature"),
+    KeySignatureType: /* @__PURE__ */ __name(() => KeySignatureType, "KeySignatureType"),
+    Lyrics: /* @__PURE__ */ __name(() => Lyrics, "Lyrics"),
+    MasterBar: /* @__PURE__ */ __name(() => MasterBar, "MasterBar"),
+    MusicFontSymbol: /* @__PURE__ */ __name(() => MusicFontSymbol, "MusicFontSymbol"),
+    Note: /* @__PURE__ */ __name(() => Note, "Note"),
+    NoteAccidentalMode: /* @__PURE__ */ __name(() => NoteAccidentalMode, "NoteAccidentalMode"),
+    NoteOrnament: /* @__PURE__ */ __name(() => NoteOrnament, "NoteOrnament"),
+    NoteStyle: /* @__PURE__ */ __name(() => NoteStyle, "NoteStyle"),
+    NoteSubElement: /* @__PURE__ */ __name(() => NoteSubElement, "NoteSubElement"),
+    Ottavia: /* @__PURE__ */ __name(() => Ottavia, "Ottavia"),
+    PickStroke: /* @__PURE__ */ __name(() => PickStroke, "PickStroke"),
+    PlaybackInformation: /* @__PURE__ */ __name(() => PlaybackInformation, "PlaybackInformation"),
+    Rasgueado: /* @__PURE__ */ __name(() => Rasgueado, "Rasgueado"),
+    RenderStylesheet: /* @__PURE__ */ __name(() => RenderStylesheet, "RenderStylesheet"),
+    RepeatGroup: /* @__PURE__ */ __name(() => RepeatGroup, "RepeatGroup"),
+    Score: /* @__PURE__ */ __name(() => Score, "Score"),
+    ScoreStyle: /* @__PURE__ */ __name(() => ScoreStyle, "ScoreStyle"),
+    ScoreSubElement: /* @__PURE__ */ __name(() => ScoreSubElement, "ScoreSubElement"),
+    Section: /* @__PURE__ */ __name(() => Section, "Section"),
+    SimileMark: /* @__PURE__ */ __name(() => SimileMark, "SimileMark"),
+    SlideInType: /* @__PURE__ */ __name(() => SlideInType, "SlideInType"),
+    SlideOutType: /* @__PURE__ */ __name(() => SlideOutType, "SlideOutType"),
+    Staff: /* @__PURE__ */ __name(() => Staff, "Staff"),
+    SustainPedalMarker: /* @__PURE__ */ __name(() => SustainPedalMarker, "SustainPedalMarker"),
+    SustainPedalMarkerType: /* @__PURE__ */ __name(() => SustainPedalMarkerType, "SustainPedalMarkerType"),
+    SyncPointData: /* @__PURE__ */ __name(() => SyncPointData, "SyncPointData"),
+    TechniqueSymbolPlacement: /* @__PURE__ */ __name(() => TechniqueSymbolPlacement, "TechniqueSymbolPlacement"),
+    Track: /* @__PURE__ */ __name(() => Track, "Track"),
+    TrackNameMode: /* @__PURE__ */ __name(() => TrackNameMode, "TrackNameMode"),
+    TrackNameOrientation: /* @__PURE__ */ __name(() => TrackNameOrientation, "TrackNameOrientation"),
+    TrackNamePolicy: /* @__PURE__ */ __name(() => TrackNamePolicy, "TrackNamePolicy"),
+    TrackStyle: /* @__PURE__ */ __name(() => TrackStyle, "TrackStyle"),
+    TrackSubElement: /* @__PURE__ */ __name(() => TrackSubElement, "TrackSubElement"),
+    TremoloPickingEffect: /* @__PURE__ */ __name(() => TremoloPickingEffect, "TremoloPickingEffect"),
+    TremoloPickingStyle: /* @__PURE__ */ __name(() => TremoloPickingStyle, "TremoloPickingStyle"),
+    TripletFeel: /* @__PURE__ */ __name(() => TripletFeel, "TripletFeel"),
+    Tuning: /* @__PURE__ */ __name(() => Tuning, "Tuning"),
+    TupletGroup: /* @__PURE__ */ __name(() => TupletGroup, "TupletGroup"),
+    VibratoType: /* @__PURE__ */ __name(() => VibratoType, "VibratoType"),
+    Voice: /* @__PURE__ */ __name(() => Voice$1, "Voice"),
+    VoiceStyle: /* @__PURE__ */ __name(() => VoiceStyle, "VoiceStyle"),
+    VoiceSubElement: /* @__PURE__ */ __name(() => VoiceSubElement, "VoiceSubElement"),
+    WahPedal: /* @__PURE__ */ __name(() => WahPedal, "WahPedal"),
+    WhammyType: /* @__PURE__ */ __name(() => WhammyType, "WhammyType")
   });
 
-  // native-macos/.build/studio-bundle-tooling-20261024-a/node_modules/@coderline/alphatab/dist/alphaTab.mjs
+  // node_modules/@coderline/alphatab/dist/alphaTab.mjs
   var import_meta2 = {};
   /*!
   * alphaTab v1.8.4 (, build 34)
@@ -62799,17 +63895,20 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       });
     });
   }
+  __name(isAlphaTabScore, "isAlphaTabScore");
   function assertAlphaTabScore(value, source) {
     if (!isAlphaTabScore(value)) {
       throw new Error(`${source}\u7F3A\u5C11\u53EF\u8BFB\u53D6\u7684\u5C0F\u8282\u3001\u97F3\u8F68\u6216\u8C31\u8868\u6570\u636E`);
     }
     return value;
   }
+  __name(assertAlphaTabScore, "assertAlphaTabScore");
   function diagnosticLocation(diagnostic) {
     const line = diagnostic?.start?.line;
     const column = diagnostic?.start?.column;
     return typeof line === "number" ? `\u7B2C ${line} \u884C${typeof column === "number" ? `\u7B2C ${column} \u5217` : ""}` : "\u4F4D\u7F6E\u672A\u77E5";
   }
+  __name(diagnosticLocation, "diagnosticLocation");
   function parseAlphaTex(text, settings = new Settings()) {
     const parser = new _barrel_exports$1.AlphaTexImporter();
     parser.logErrors = false;
@@ -62840,6 +63939,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
     return normalizeScoreJson(JSON.parse(_barrel_exports$4.JsonConverter.scoreToJson(score)));
   }
+  __name(parseAlphaTex, "parseAlphaTex");
   function decodeMimiPayload(payload, settings = new Settings()) {
     const normalized = normalizeScoreJson(payload);
     if (isAlphaTabScore(normalized)) return normalized;
@@ -62854,9 +63954,11 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
     return score;
   }
+  __name(decodeMimiPayload, "decodeMimiPayload");
   function validateDecodedScore(payload, source = "\u4E50\u8C31") {
     return assertAlphaTabScore(payload, source);
   }
+  __name(validateDecodedScore, "validateDecodedScore");
 
   // src/lib/ibe.browser.ts
   async function inflateDeflate(bytes) {
@@ -62865,6 +63967,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     const buf = await new Response(stream).arrayBuffer();
     return new Uint8Array(buf);
   }
+  __name(inflateDeflate, "inflateDeflate");
   async function decodeIbeToJsonBrowser(ibe) {
     if (isOurFormat(ibe)) {
       const body = xorBytes(ibe.subarray(4), OUR_KEY);
@@ -62874,6 +63977,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
     return validateDecodedScore(decodeOriginalIbeToJson(ibe), "\u539F\u7AD9 IBE \u4E50\u8C31");
   }
+  __name(decodeIbeToJsonBrowser, "decodeIbeToJsonBrowser");
 
   // src/lib/xhe.ts
   function parseXhe(raw) {
@@ -62888,10 +63992,11 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
     return { kind: "text", text: raw };
   }
+  __name(parseXhe, "parseXhe");
   function buildBlocks(items) {
     const blocks = [];
     let segments = [];
-    const flushLine = () => {
+    const flushLine = /* @__PURE__ */ __name(() => {
       const meaningful = segments.some(
         (s) => s.kind === "text" && s.text.trim() !== "" || s.kind === "chord"
       );
@@ -62901,7 +64006,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
         blocks.push({ kind: "line", segments: cleanSegs, chordOnly });
       }
       segments = [];
-    };
+    }, "flushLine");
     for (const it of items) {
       switch (it.type) {
         case "HEADLINE": {
@@ -62940,6 +64045,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     flushLine();
     return blocks;
   }
+  __name(buildBlocks, "buildBlocks");
 
   // src/lib/chords.ts
   var GUITAR_CHORDS = {
@@ -63025,16 +64131,19 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     if (ALIASES[n] !== void 0) return ALIASES[n];
     return n;
   }
+  __name(normalizeChord, "normalizeChord");
   function lookupChord(name) {
     const n = normalizeChord(name);
     if (!n) return null;
     return GUITAR_CHORDS[n] ?? null;
   }
+  __name(lookupChord, "lookupChord");
   var STRING_X = [8, 14, 20, 26, 32, 38];
-  var FRET_Y = (fret) => 19.5 + (fret - 1) * 7;
+  var FRET_Y = /* @__PURE__ */ __name((fret) => 19.5 + (fret - 1) * 7, "FRET_Y");
   function esc(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  __name(esc, "esc");
   function chordSvg(chordName, strings) {
     const name = esc(chordName);
     let lines = "";
@@ -63054,6 +64163,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
     return `<svg width="50.4" height="52.8" viewBox="0 0 42 44" stroke="#333" fill="#333"><text x="23" y="11" font-size="8" fill="#E53E3E" font-family="Arial, sans-serif" text-anchor="middle" stroke="none" font-weight="normal" letter-spacing="0px">${name}</text>` + lines + `</svg>`;
   }
+  __name(chordSvg, "chordSvg");
 
   // src/lib/playerSettings.ts
   function installScoreLayoutFixes() {
@@ -63092,6 +64202,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     }
   }
+  __name(installScoreLayoutFixes, "installScoreLayoutFixes");
   var SCORE_FONT = ["Cascadia Code", "Microsoft YaHei", "\u5FAE\u8F6F\u96C5\u9ED1", "sans-serif"];
   var CJK_FONT = ["\u65B9\u6B63\u5C0F\u6807\u5B8B\u7B80\u4F53", "Cascadia Code", "Microsoft YaHei", "\u5FAE\u8F6F\u96C5\u9ED1", "sans-serif"];
   function alignRenderingResources(s) {
@@ -63192,6 +64303,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       res.engravingSettings.tabLineSpacing = 17;
     }
   }
+  __name(alignRenderingResources, "alignRenderingResources");
   function createScoreSettings() {
     const s = new Settings();
     s.core.scriptFile = "/alphaTab.js";
@@ -63248,6 +64360,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     s.player.scrollElement = "#score-scroll";
     return s;
   }
+  __name(createScoreSettings, "createScoreSettings");
 
   // src/lib/printScore.ts
   function createPrintSettings() {
@@ -63262,6 +64375,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     s.core.useWorkers = false;
     return s;
   }
+  __name(createPrintSettings, "createPrintSettings");
   var PRINT_ID = "mimi-print-sheet";
   var printFontCss = null;
   function loadPrintFontCss() {
@@ -63285,6 +64399,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }));
     return printFontCss;
   }
+  __name(loadPrintFontCss, "loadPrintFontCss");
   function releasePrintResources(api) {
     try {
       api?.destroy();
@@ -63292,6 +64407,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
     document.getElementById(PRINT_ID)?.remove();
   }
+  __name(releasePrintResources, "releasePrintResources");
   function getPrintRoot() {
     let root = document.getElementById(PRINT_ID);
     if (root) throw new Error("\u53E6\u4E00\u4EFD\u6253\u5370\u6216\u5BFC\u51FA\u6B63\u5728\u751F\u6210\uFF0C\u8BF7\u7B49\u5F85\u5B8C\u6210\u540E\u91CD\u8BD5\u3002");
@@ -63309,6 +64425,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     root.innerHTML = "";
     return root;
   }
+  __name(getPrintRoot, "getPrintRoot");
   function watermarkSvg(text, width = 794, height = 1123) {
     const safeText = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
     const cols = Math.ceil(width / 300) + 2;
@@ -63323,9 +64440,11 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" class="print-watermark-svg" width="${width}" height="${height}" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible">${items}</svg>`;
   }
+  __name(watermarkSvg, "watermarkSvg");
   function svgPage(width, height, inner) {
     return `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${width}" height="${height}">${inner}</svg>`;
   }
+  __name(svgPage, "svgPage");
   function svgToJpeg(svgText, scale = 2, fontCss = "") {
     return new Promise((resolve) => {
       try {
@@ -63365,6 +64484,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       }
     });
   }
+  __name(svgToJpeg, "svgToJpeg");
   function paginateScore(svgs, watermark) {
     const pageW = 794;
     const pageH = 1123;
@@ -63397,6 +64517,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     if (pageItems.length > 0) pages.push(svgPage(pageW, pageH, `<g transform="translate(30, 0) scale(${scale})">${pageItems.join("")}</g>`));
     return pages;
   }
+  __name(paginateScore, "paginateScore");
   async function renderForPrint(score, watermark, trackIndexes, apiConstructor) {
     if (!score || !Array.isArray(score.tracks) || score.tracks.length === 0) {
       throw new Error("\u4E50\u8C31\u5C1A\u672A\u8F7D\u5165\uFF0C\u65E0\u6CD5\u751F\u6210\u6253\u5370\u6587\u4EF6\u3002");
@@ -63419,11 +64540,11 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       const renderer = api;
       await new Promise((resolve, reject) => {
         let settled = false;
-        let offFinished = () => {
-        };
-        let offError = () => {
-        };
-        const finish = (failure) => {
+        let offFinished = /* @__PURE__ */ __name(() => {
+        }, "offFinished");
+        let offError = /* @__PURE__ */ __name(() => {
+        }, "offError");
+        const finish = /* @__PURE__ */ __name((failure) => {
           if (settled) return;
           settled = true;
           clearTimeout(timeout);
@@ -63431,7 +64552,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
           offError();
           if (failure) reject(failure);
           else resolve();
-        };
+        }, "finish");
         const timeout = setTimeout(() => finish(new Error("\u5BFC\u51FA\u6392\u7248\u8D85\u65F6\uFF0C\u672A\u751F\u6210\u6587\u4EF6\uFF0C\u8BF7\u91CD\u8BD5\u3002")), 15e3);
         offFinished = renderer.postRenderFinished.on(() => {
           if (renderer.score === score && [...scoreBox.querySelectorAll("svg")].some((svg) => svg.children.length)) finish();
@@ -63456,6 +64577,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       throw error;
     }
   }
+  __name(renderForPrint, "renderForPrint");
   async function renderScorePdfPageImages(score, author, trackIndexes, apiConstructor) {
     const watermark = author ? `${author}@\u8C31\u5168\u4E86` : "@\u8C31\u5168\u4E86";
     const { pages, api, fontCss } = await renderForPrint(score, watermark, trackIndexes, apiConstructor);
@@ -63474,6 +64596,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       releasePrintResources(api);
     }
   }
+  __name(renderScorePdfPageImages, "renderScorePdfPageImages");
   async function renderLongImageBlob(score, trackIndexes, apiConstructor) {
     if (!score) throw new Error("\u8BF7\u7B49\u5F85\u8C31\u9762\u52A0\u8F7D\u5B8C\u6210\u540E\u518D\u5BFC\u51FA\u3002");
     const { pages, api, fontCss } = await renderForPrint(score, "MIMI Guitar", trackIndexes, apiConstructor);
@@ -63506,6 +64629,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
       releasePrintResources(api);
     }
   }
+  __name(renderLongImageBlob, "renderLongImageBlob");
   async function blobToBase64(blob) {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     let binary = "";
@@ -63514,10 +64638,12 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     }
     return btoa(binary);
   }
+  __name(blobToBase64, "blobToBase64");
   async function renderScorePngData(sourceApi) {
     if (!sourceApi?.score) throw new Error("\u8BF7\u7B49\u5F85\u8C31\u9762\u52A0\u8F7D\u5B8C\u6210\u540E\u518D\u5BFC\u51FA\u3002");
     return blobToBase64(await renderLongImageBlob(sourceApi.score, sourceApi.tracks.map((track) => track.index)));
   }
+  __name(renderScorePngData, "renderScorePngData");
 
   // native-macos/Resources/Player/ibe-entry.ts
   var scope = globalThis;
@@ -63528,7 +64654,7 @@ ${AlphaTex1MetaDataReader.generateSignatures(signatures)}`,
     return scope.ar;
   });
   scope.MimiIbe = {
-    decodeIbe: async (bytes) => decodeIbeToJsonBrowser(bytes),
+    decodeIbe: /* @__PURE__ */ __name(async (bytes) => decodeIbeToJsonBrowser(bytes), "decodeIbe"),
     parseXhe,
     buildXheBlocks: buildBlocks,
     chordSvg,

@@ -651,6 +651,35 @@ export function toggleNoteTechnique(
   return next;
 }
 
+/** 设置或取消 Beat 扫弦方向 */
+export function setBeatBrush(
+  project: StudioProject,
+  trackIndex: number,
+  barIndex: number,
+  beatIndex: number,
+  direction: 'up' | 'down' | null
+): StudioProject {
+  const next = cloneProject(project);
+  const track = next.tracks[trackIndex];
+  if (!track) return project;
+  const bar = next.bars[barIndex];
+  if (!bar) return project;
+  const beats = bar.trackBeats[track.id];
+  const beat = beats?.[beatIndex];
+  if (!beat) return project;
+
+  if (direction === null) {
+    if (beat.brush == null) return project;
+    beat.brush = null;
+  } else {
+    if (beat.isRest || beat.notes.length === 0) return project;
+    beat.brush = beat.brush === direction ? null : direction;
+  }
+
+  next.updatedAt = Date.now();
+  return next;
+}
+
 /** 8. 设置 Beat 和弦名称 */
 export function setBeatChord(
   project: StudioProject,
