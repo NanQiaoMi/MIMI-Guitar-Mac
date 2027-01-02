@@ -14,15 +14,14 @@ struct NativePlayerPillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(MIMITheme.bodyFont(size: 12, weight: prominent ? .semibold : .medium))
-            .foregroundStyle(prominent ? Color.white : MIMITheme.bodyInk)
+            .font(MIMITheme.bodyFont(size: 13, weight: prominent ? .semibold : .medium))
+            .foregroundStyle(prominent ? MIMIPalette.ground : MIMIPalette.ink)
             .padding(.horizontal, 13)
             .frame(minHeight: 34)
-            .background(Capsule(style: .continuous).fill(prominent
-                ? MIMITheme.ink
-                : (configuration.isPressed ? MIMITheme.navigationSegment : MIMITheme.paperWhite)))
-            .overlay(Capsule(style: .continuous).stroke(prominent ? MIMITheme.ink : MIMITheme.softBorder, lineWidth: 1))
-            .shadow(color: Color(nsColor: .dynamic(lightHex: 0x483620, darkHex: 0x000000)).opacity(0.025), radius: 4, x: 0, y: 1)
+            .background(RoundedRectangle(cornerRadius: MIMIRadius.control).fill(prominent
+                ? MIMIPalette.ink
+                : (configuration.isPressed ? MIMIPalette.ground : MIMIPalette.surface)))
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(prominent ? MIMIPalette.ink : MIMIPalette.rule, lineWidth: 1))
             .opacity(isEnabled ? 1 : 0.46)
             .scaleEffect(configuration.isPressed && motionPolicy.allowsSpatialMotion ? 0.98 : 1)
             .animation(motionPolicy.controlAnimation, value: configuration.isPressed)
@@ -41,13 +40,12 @@ struct NativePlayerTogglePillStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             configuration.label
-                .font(MIMITheme.bodyFont(size: 12, weight: configuration.isOn ? .semibold : .medium))
-                .foregroundStyle(configuration.isOn ? Color.white : MIMITheme.bodyInk)
+                .font(MIMITheme.bodyFont(size: 13, weight: configuration.isOn ? .semibold : .medium))
+                .foregroundStyle(configuration.isOn ? MIMIPalette.ground : MIMIPalette.ink)
                 .padding(.horizontal, 13)
                 .frame(minHeight: 34)
-                .background(Capsule(style: .continuous).fill(configuration.isOn ? MIMITheme.ink : MIMITheme.paperWhite))
-                .overlay(Capsule(style: .continuous).stroke(configuration.isOn ? MIMITheme.ink : MIMITheme.softBorder, lineWidth: 1))
-                .shadow(color: Color(nsColor: .dynamic(lightHex: 0x483620, darkHex: 0x000000)).opacity(0.025), radius: 4, x: 0, y: 1)
+                .background(RoundedRectangle(cornerRadius: MIMIRadius.control).fill(configuration.isOn ? MIMIPalette.ink : MIMIPalette.surface))
+                .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(configuration.isOn ? MIMIPalette.ink : MIMIPalette.rule, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
@@ -152,7 +150,7 @@ struct NativePlayerTempoStepper: View {
                 stepTempo(-1)
             } label: {
                 Image(systemName: "minus")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.system(size: 11, weight: .bold))
                     .frame(width: 18, height: 26)
                     .contentShape(Rectangle())
             }
@@ -165,11 +163,11 @@ struct NativePlayerTempoStepper: View {
             } label: {
                 HStack(spacing: 3) {
                     Text("\(Int(model.tempo.rounded()))")
-                        .font(.system(size: 11.5, weight: .bold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(MIMITheme.ink)
+                        .font(.system(size: 11, weight: .bold).monospacedDigit())
+                        .foregroundStyle(MIMIPalette.ink)
                     Text("BPM")
-                        .font(MIMITheme.bodyFont(size: 9.5, weight: .medium))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .font(MIMITheme.bodyFont(size: 11, weight: .medium))
+                        .foregroundStyle(MIMIPalette.muted)
                 }
                 .padding(.horizontal, 4)
                 .frame(height: 26)
@@ -184,7 +182,7 @@ struct NativePlayerTempoStepper: View {
                 stepTempo(1)
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.system(size: 11, weight: .bold))
                     .frame(width: 18, height: 26)
                     .contentShape(Rectangle())
             }
@@ -194,9 +192,8 @@ struct NativePlayerTempoStepper: View {
         }
         .padding(.horizontal, 4)
         .frame(height: 32)
-        .background(MIMITheme.paperWhite, in: Capsule())
-        .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
-        .shadow(color: Color(nsColor: .dynamic(lightHex: 0x483620, darkHex: 0x000000)).opacity(0.02), radius: 4, x: 0, y: 1)
+        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+        .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
         .disabled(!model.canPlay)
         .help(model.canPlay ? "调整播放速度（单击微调，点数字展开倍速面板）" : model.playDisabledReason)
     }
@@ -211,18 +208,18 @@ struct NativePlayerTempoStepper: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("播放速度 (BPM)")
-                    .font(MIMITheme.bodyFont(size: 12, weight: .semibold))
-                    .foregroundStyle(MIMITheme.ink)
+                    .font(MIMITheme.bodyFont(size: 13, weight: .semibold))
+                    .foregroundStyle(MIMIPalette.ink)
                 Spacer()
                 Text("\(Int(model.tempo.rounded()))")
-                    .font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(MIMITheme.darkGold)
+                    .font(.system(size: 13, weight: .bold).monospacedDigit())
+                    .foregroundStyle(MIMIPalette.woundText)
             }
 
             Slider(value: $model.tempo, in: model.tempoRange, step: 1) { editing in
                 model.tempoEditingChanged(editing)
             }
-            .tint(MIMITheme.darkGold)
+            .tint(MIMIPalette.woundText)
 
             HStack(spacing: 6) {
                 speedPresetButton("0.5x", ratio: 0.5)
@@ -240,7 +237,7 @@ struct NativePlayerTempoStepper: View {
                         .font(MIMITheme.bodyFont(size: 11))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(MIMITheme.darkGold)
+                .foregroundStyle(MIMIPalette.woundText)
                 .padding(.top, 2)
             }
         }
@@ -257,10 +254,10 @@ struct NativePlayerTempoStepper: View {
         } label: {
             Text(title)
                 .font(MIMITheme.bodyFont(size: 11, weight: isCurrent ? .bold : .medium))
-                .foregroundStyle(isCurrent ? MIMITheme.darkGold : MIMITheme.bodyInk)
+                .foregroundStyle(isCurrent ? MIMIPalette.woundText : MIMIPalette.ink)
                 .frame(maxWidth: .infinity)
                 .frame(height: 24)
-                .background(isCurrent ? MIMITheme.warmGold.opacity(0.18) : Color(hex: 0xF5F0E6), in: RoundedRectangle(cornerRadius: 6))
+                .background(isCurrent ? MIMIPalette.wound.opacity(0.18) : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
         }
         .buttonStyle(.plain)
     }
@@ -311,8 +308,8 @@ struct NativePlayerPositionBar: View {
         if compact {
             HStack(spacing: 6) {
                 Text(Self.timeLabel(duration * displayedRatio))
-                    .font(.system(size: 11, weight: .medium, design: .monospaced).monospacedDigit())
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .font(.system(size: 11, weight: .medium).monospacedDigit())
+                    .foregroundStyle(MIMIPalette.muted)
                     .frame(width: 38, alignment: .trailing)
 
                 MIMIFluidAudioWaveform(
@@ -346,8 +343,8 @@ struct NativePlayerPositionBar: View {
                 .frame(minHeight: 22)
 
                 Text(Self.timeLabel(duration))
-                    .font(.system(size: 11, weight: .medium, design: .monospaced).monospacedDigit())
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .font(.system(size: 11, weight: .medium).monospacedDigit())
+                    .foregroundStyle(MIMIPalette.muted)
                     .frame(width: 38, alignment: .leading)
 
                 if let bar = sample?.bar, bar > 0 {
@@ -357,51 +354,51 @@ struct NativePlayerPositionBar: View {
                             Text("· \(beat) 拍")
                         }
                     }
-                    .font(MIMITheme.bodyFont(size: 10.5, weight: .medium))
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .font(MIMITheme.bodyFont(size: 11, weight: .medium))
+                    .foregroundStyle(MIMIPalette.muted)
                     .padding(.horizontal, 6)
                     .frame(height: 22)
-                    .background(Color.white.opacity(0.85), in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.softBorder.opacity(0.8), lineWidth: 0.8))
+                    .background(MIMIPalette.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule.opacity(0.8), lineWidth: 0.8))
                     .help("当前演奏位置")
                 }
 
                 if let loop = loopDetails {
                     HStack(spacing: 3) {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 9.5, weight: .bold))
+                            .font(.system(size: 11, weight: .bold))
                         Text("A \(loop.startBar ?? 1) ➔ B \(loop.endBar ?? loop.startBar ?? 1) 节")
-                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .font(.system(size: 11, weight: .semibold))
                         if let onClearLoop {
                             Button {
                                 onClearLoop()
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 10.5))
-                                    .foregroundStyle(Color.white.opacity(0.85))
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(MIMIPalette.onSounding.opacity(0.85))
                             }
                             .buttonStyle(.plain)
                             .help("清除 A–B 循环")
                         }
                     }
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(MIMIPalette.onSounding)
                     .padding(.horizontal, 6)
                     .frame(height: 22)
-                    .background(MIMITheme.terracotta, in: Capsule())
+                    .background(MIMIPalette.sounding, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                     .help("当前 A–B 循环区间：第 \(loop.startBar ?? 1) 至 \(loop.endBar ?? loop.startBar ?? 1) 小节")
                 } else if let ptA = loopPointADetails {
                     HStack(spacing: 3) {
                         Circle()
-                            .fill(MIMITheme.terracotta)
+                            .fill(MIMIPalette.sounding)
                             .frame(width: 5, height: 5)
                         Text("A点: 第 \(ptA.bar ?? 1) 节 · 待设 B")
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
-                            .foregroundStyle(MIMITheme.terracotta)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(MIMIPalette.soundingText)
                     }
                     .padding(.horizontal, 6)
                     .frame(height: 22)
-                    .background(MIMITheme.terracotta.opacity(0.12), in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.terracotta.opacity(0.3), lineWidth: 0.8))
+                    .background(MIMIPalette.sounding.opacity(0.12), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.sounding.opacity(0.3), lineWidth: 0.8))
                     .help("已设置循环起点 A：第 \(ptA.bar ?? 1) 小节，播放或拖动到目标后请点击「设置循环终点 B」")
                 }
             }
@@ -409,8 +406,8 @@ struct NativePlayerPositionBar: View {
         } else {
             HStack(spacing: 8) {
                 Text(Self.timeLabel(duration * displayedRatio))
-                    .font(.system(size: 11.5, weight: .medium, design: .monospaced).monospacedDigit())
-                    .foregroundStyle(MIMITheme.mutedInk).frame(width: 48, alignment: .trailing)
+                    .font(.system(size: 11, weight: .medium).monospacedDigit())
+                    .foregroundStyle(MIMIPalette.muted).frame(width: 48, alignment: .trailing)
 
                 MIMIFluidAudioWaveform(
                     isPlaying: sample?.isPlaying == true,
@@ -442,48 +439,48 @@ struct NativePlayerPositionBar: View {
                 .frame(minHeight: 22)
 
                 Text(Self.timeLabel(duration))
-                    .font(.system(size: 11.5, weight: .medium, design: .monospaced).monospacedDigit())
-                    .foregroundStyle(MIMITheme.mutedInk).frame(width: 48, alignment: .leading)
+                    .font(.system(size: 11, weight: .medium).monospacedDigit())
+                    .foregroundStyle(MIMIPalette.muted).frame(width: 48, alignment: .leading)
 
                 if let loop = loopDetails {
                     HStack(spacing: 3) {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 9.5, weight: .bold))
+                            .font(.system(size: 11, weight: .bold))
                         Text("A \(loop.startBar ?? 1) ➔ B \(loop.endBar ?? loop.startBar ?? 1) 节")
-                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .font(.system(size: 11, weight: .semibold))
                         if let onClearLoop {
                             Button {
                                 onClearLoop()
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 10.5))
-                                    .foregroundStyle(Color.white.opacity(0.85))
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(MIMIPalette.onSounding.opacity(0.85))
                             }
                             .buttonStyle(.plain)
                             .help("清除 A–B 循环")
                         }
                     }
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(MIMIPalette.onSounding)
                     .padding(.horizontal, 6)
                     .frame(height: 22)
-                    .background(MIMITheme.terracotta, in: Capsule())
+                    .background(MIMIPalette.sounding, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 } else if let ptA = loopPointADetails {
                     HStack(spacing: 3) {
                         Circle()
-                            .fill(MIMITheme.terracotta)
+                            .fill(MIMIPalette.sounding)
                             .frame(width: 5, height: 5)
                         Text("A点: 第 \(ptA.bar ?? 1) 节 · 待设 B")
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
-                            .foregroundStyle(MIMITheme.terracotta)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(MIMIPalette.soundingText)
                     }
                     .padding(.horizontal, 6)
                     .frame(height: 22)
-                    .background(MIMITheme.terracotta.opacity(0.12), in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.terracotta.opacity(0.3), lineWidth: 0.8))
+                    .background(MIMIPalette.sounding.opacity(0.12), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.sounding.opacity(0.3), lineWidth: 0.8))
                 }
 
                 Text(Self.positionLabel(bar: sample?.bar, beat: sample?.beat))
-                    .font(MIMITheme.bodyFont(size: 11.5)).foregroundStyle(MIMITheme.mutedInk)
+                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                     .frame(width: 140, alignment: .trailing)
                     .lineLimit(1)
                     .help("拍号未知时显示短横线；首拍从1计数")

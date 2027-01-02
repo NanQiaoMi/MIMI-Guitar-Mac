@@ -46,11 +46,11 @@ struct CommandPaletteView: View {
         VStack(spacing: 0) {
             searchHeader
             domainPicker
-            Divider().overlay(MIMITheme.softBorder)
+            Divider().overlay(MIMIPalette.rule)
             results
             footer
         }
-        .background(MIMITheme.paperWhite)
+        .background(MIMIPalette.surface)
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { searchFocused = true }
             setupKeyMonitor()
@@ -139,10 +139,10 @@ struct CommandPaletteView: View {
     private var searchHeader: some View {
         HStack(spacing: 13) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(MIMITheme.darkGold)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(MIMIPalette.woundText)
             TextField("搜索曲谱、歌手或文章…", text: $model.commandQuery)
-                .font(MIMITheme.displayFont(size: 19, weight: .medium))
+                .font(MIMITheme.displayFont(size: 18, weight: .medium))
                 .textFieldStyle(.plain)
                 .focused($searchFocused)
                 .onChange(of: model.commandQuery) { _ in
@@ -166,7 +166,7 @@ struct CommandPaletteView: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 15))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .foregroundStyle(MIMIPalette.muted)
                 }
                 .buttonStyle(.plain)
                 .help("清除搜索")
@@ -174,9 +174,9 @@ struct CommandPaletteView: View {
             Button(action: close) {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .foregroundStyle(MIMIPalette.muted)
                     .frame(width: 26, height: 26)
-                    .background(MIMITheme.paper, in: Circle())
+                    .background(MIMIPalette.ground, in: Circle())
             }
             .buttonStyle(.plain)
             .help("关闭搜索面板")
@@ -196,18 +196,18 @@ struct CommandPaletteView: View {
                 } label: {
                     Text(domain.title)
                         .font(MIMITheme.bodyFont(size: 11, weight: .semibold))
-                        .foregroundStyle(model.commandDomain == domain ? Color.white : MIMITheme.bodyInk)
+                        .foregroundStyle(model.commandDomain == domain ? MIMIPalette.ground : MIMIPalette.ink)
                         .padding(.horizontal, 13)
                         .frame(height: 30)
-                        .background(model.commandDomain == domain ? MIMITheme.ink : MIMITheme.paper, in: Capsule())
+                        .background(model.commandDomain == domain ? MIMIPalette.ink : MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 }
                 .buttonStyle(.plain)
             }
             Spacer()
             if !queryIsEmpty {
                 Text("按 ↑↓ 选择结果，回车打开")
-                    .font(.system(size: 10))
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .font(.system(size: 11))
+                    .foregroundStyle(MIMIPalette.muted)
             }
         }
         .padding(.horizontal, 23)
@@ -224,21 +224,21 @@ struct CommandPaletteView: View {
                     VStack(spacing: 11) {
                         ProgressView().controlSize(.regular)
                         Text("正在搜索本地曲库与文章…")
-                            .font(MIMITheme.bodyFont(size: 12))
-                            .foregroundStyle(MIMITheme.mutedInk)
+                            .font(MIMITheme.bodyFont(size: 13))
+                            .foregroundStyle(MIMIPalette.muted)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if model.commandItems.isEmpty && model.commandArticles.isEmpty {
                     VStack(spacing: 10) {
                         Image(systemName: model.commandError == nil ? "magnifyingglass" : "exclamationmark.triangle")
                             .font(.system(size: 24, weight: .light))
-                            .foregroundStyle(model.commandError == nil ? MIMITheme.warmGold : MIMITheme.terracotta)
+                            .foregroundStyle(model.commandError == nil ? MIMIPalette.wound : MIMIPalette.soundingText)
                         Text(model.commandError == nil ? "没有找到相关内容" : "搜索暂时失败")
-                            .font(MIMITheme.displayFont(size: 14, weight: .semibold))
-                            .foregroundStyle(MIMITheme.ink)
+                            .font(MIMITheme.displayFont(size: 15, weight: .semibold))
+                            .foregroundStyle(MIMIPalette.ink)
                         Text(model.commandError ?? "换个关键词，或按回车查看完整搜索结果。")
                             .font(MIMITheme.bodyFont(size: 11))
-                            .foregroundStyle(MIMITheme.mutedInk)
+                            .foregroundStyle(MIMIPalette.muted)
                             .multilineTextAlignment(.center)
                             .textSelection(.enabled)
                         if model.commandError != nil {
@@ -282,27 +282,27 @@ struct CommandPaletteView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("最近搜索")
-                    .font(MIMITheme.displayFont(size: 12, weight: .semibold))
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .font(MIMITheme.displayFont(size: 13, weight: .semibold))
+                    .foregroundStyle(MIMIPalette.muted)
                 Spacer()
                 if !model.recentSearches.isEmpty {
                     Button("清除全部") {
                         model.clearRecentSearches()
                         navState.selectedIndex = -1
                     }
-                    .font(MIMITheme.bodyFont(size: 10))
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .font(MIMITheme.bodyFont(size: 11))
+                    .foregroundStyle(MIMIPalette.muted)
                     .buttonStyle(.plain)
                 }
             }
             if model.recentSearches.isEmpty {
                 VStack(spacing: 9) {
                     Image(systemName: "sparkle.magnifyingglass")
-                        .font(.system(size: 25, weight: .light))
-                        .foregroundStyle(MIMITheme.warmGold)
+                        .font(.system(size: 24, weight: .light))
+                        .foregroundStyle(MIMIPalette.wound)
                     Text("搜索曲名、歌手，或查找文章")
-                        .font(MIMITheme.bodyFont(size: 12))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .font(MIMITheme.bodyFont(size: 13))
+                        .foregroundStyle(MIMIPalette.muted)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -314,21 +314,21 @@ struct CommandPaletteView: View {
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "clock.arrow.circlepath")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(isSelected ? MIMITheme.darkGold : MIMITheme.mutedInk)
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(isSelected ? MIMIPalette.woundText : MIMIPalette.muted)
                                 Text(query)
-                                    .font(MIMITheme.bodyFont(size: 12, weight: isSelected ? .medium : .regular))
-                                    .foregroundStyle(isSelected ? MIMITheme.ink : MIMITheme.bodyInk)
+                                    .font(MIMITheme.bodyFont(size: 13, weight: isSelected ? .medium : .regular))
+                                    .foregroundStyle(isSelected ? MIMIPalette.ink : MIMIPalette.ink)
                                 Spacer()
                                 if isSelected {
                                     HStack(spacing: 4) {
                                         Text("↵").font(.system(size: 11, weight: .bold))
-                                        Text("搜索").font(.system(size: 10, weight: .medium))
+                                        Text("搜索").font(.system(size: 11, weight: .medium))
                                     }
-                                    .foregroundStyle(MIMITheme.darkGold)
+                                    .foregroundStyle(MIMIPalette.woundText)
                                     .padding(.horizontal, 7)
                                     .padding(.vertical, 2)
-                                    .background(MIMITheme.paper, in: Capsule())
+                                    .background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -343,8 +343,8 @@ struct CommandPaletteView: View {
                             }
                         } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 9, weight: .medium))
-                                .foregroundStyle(MIMITheme.mutedInk)
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(MIMIPalette.muted)
                                 .frame(width: 24, height: 24)
                         }
                         .buttonStyle(.plain)
@@ -352,10 +352,10 @@ struct CommandPaletteView: View {
                     }
                     .padding(.horizontal, 11)
                     .frame(height: 37)
-                    .background(isSelected ? Color(hex: 0xF2EAE1) : MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 9))
+                    .background(isSelected ? MIMIPalette.surface : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 9)
-                            .stroke(isSelected ? MIMITheme.darkGold.opacity(0.4) : Color.clear, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: MIMIRadius.control)
+                            .stroke(isSelected ? MIMIPalette.woundText.opacity(0.4) : Color.clear, lineWidth: 1)
                     )
                     .id("recent:\(query)")
                 }
@@ -369,8 +369,8 @@ struct CommandPaletteView: View {
     private func resultSection<Content: View>(title: String, count: Int, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack {
-                Text(title).font(MIMITheme.displayFont(size: 12, weight: .semibold)).foregroundStyle(MIMITheme.mutedInk)
-                Text("\(count)").font(.system(size: 10, weight: .medium, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk)
+                Text(title).font(MIMITheme.displayFont(size: 13, weight: .semibold)).foregroundStyle(MIMIPalette.muted)
+                Text("\(count)").font(.system(size: 11, weight: .medium)).foregroundStyle(MIMIPalette.muted)
             }
             content()
         }
@@ -384,42 +384,42 @@ struct CommandPaletteView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "music.note")
-                    .foregroundStyle(isSelected ? MIMITheme.darkGold : MIMITheme.mutedInk)
+                    .foregroundStyle(isSelected ? MIMIPalette.woundText : MIMIPalette.muted)
                     .frame(width: 32, height: 32)
-                    .background(isSelected ? Color(hex: 0xEADCC9) : MIMITheme.paper, in: RoundedRectangle(cornerRadius: 9))
+                    .background(isSelected ? MIMIPalette.rule : MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title).font(MIMITheme.displayFont(size: 13, weight: .semibold)).foregroundStyle(MIMITheme.ink).lineLimit(1)
-                    Text(item.artist ?? "未知歌手").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk).lineLimit(1)
+                    Text(item.title).font(MIMITheme.displayFont(size: 13, weight: .semibold)).foregroundStyle(MIMIPalette.ink).lineLimit(1)
+                    Text(item.artist ?? "未知歌手").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).lineLimit(1)
                 }
                 Spacer()
                 Text(item.category == "ukulele" ? "尤克里里" : "吉他谱")
-                    .font(MIMITheme.bodyFont(size: 9, weight: .medium))
-                    .foregroundStyle(MIMITheme.bodyInk)
+                    .font(MIMITheme.bodyFont(size: 11, weight: .medium))
+                    .foregroundStyle(MIMIPalette.ink)
                     .padding(.horizontal, 8)
                     .frame(height: 22)
-                    .background(MIMITheme.paper, in: Capsule())
+                    .background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
 
                 if isSelected {
                     HStack(spacing: 4) {
                         Text("↵").font(.system(size: 11, weight: .bold))
-                        Text("打开").font(.system(size: 10, weight: .medium))
+                        Text("打开").font(.system(size: 11, weight: .medium))
                     }
-                    .foregroundStyle(MIMITheme.darkGold)
+                    .foregroundStyle(MIMIPalette.woundText)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(MIMITheme.paper, in: Capsule())
+                    .background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 } else {
                     Image(systemName: "arrow.up.left")
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(MIMIPalette.muted)
                 }
             }
             .padding(.horizontal, 10)
             .frame(height: 52)
-            .background(isSelected ? Color(hex: 0xF2EAE1) : MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 11))
+            .background(isSelected ? MIMIPalette.surface : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
             .overlay(
-                RoundedRectangle(cornerRadius: 11)
-                    .stroke(isSelected ? MIMITheme.darkGold.opacity(0.4) : Color.clear, lineWidth: 1.2)
+                RoundedRectangle(cornerRadius: MIMIRadius.sheet)
+                    .stroke(isSelected ? MIMIPalette.woundText.opacity(0.4) : Color.clear, lineWidth: 1.2)
             )
             .contentShape(Rectangle())
         }
@@ -435,14 +435,14 @@ struct CommandPaletteView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "text.book.closed")
-                    .foregroundStyle(MIMITheme.terracotta)
+                    .foregroundStyle(MIMIPalette.soundingText)
                     .frame(width: 32, height: 32)
-                    .background(Color(hex: 0xF7E8E0), in: RoundedRectangle(cornerRadius: 9))
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(article.title).font(MIMITheme.displayFont(size: 13, weight: .semibold)).foregroundStyle(MIMITheme.ink).lineLimit(1)
+                    Text(article.title).font(MIMITheme.displayFont(size: 13, weight: .semibold)).foregroundStyle(MIMIPalette.ink).lineLimit(1)
                     Text(article.category ?? "文章")
-                        .font(MIMITheme.bodyFont(size: 10))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .font(MIMITheme.bodyFont(size: 11))
+                        .foregroundStyle(MIMIPalette.muted)
                         .lineLimit(1)
                 }
                 Spacer()
@@ -450,24 +450,24 @@ struct CommandPaletteView: View {
                 if isSelected {
                     HStack(spacing: 4) {
                         Text("↵").font(.system(size: 11, weight: .bold))
-                        Text("阅读").font(.system(size: 10, weight: .medium))
+                        Text("阅读").font(.system(size: 11, weight: .medium))
                     }
-                    .foregroundStyle(MIMITheme.terracotta)
+                    .foregroundStyle(MIMIPalette.soundingText)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Color(hex: 0xF7E8E0), in: Capsule())
+                    .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
                 } else {
                     Image(systemName: "arrow.up.left")
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(MIMIPalette.muted)
                 }
             }
             .padding(.horizontal, 10)
             .frame(height: 52)
-            .background(isSelected ? Color(hex: 0xF2EAE1) : MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 11))
+            .background(isSelected ? MIMIPalette.surface : MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
             .overlay(
-                RoundedRectangle(cornerRadius: 11)
-                    .stroke(isSelected ? MIMITheme.terracotta.opacity(0.4) : Color.clear, lineWidth: 1.2)
+                RoundedRectangle(cornerRadius: MIMIRadius.sheet)
+                    .stroke(isSelected ? MIMIPalette.soundingText.opacity(0.4) : Color.clear, lineWidth: 1.2)
             )
             .contentShape(Rectangle())
         }
@@ -479,32 +479,32 @@ struct CommandPaletteView: View {
         HStack(spacing: 14) {
             if navState.selectedIndex >= 0 && navState.selectedIndex < selectableEntries.count {
                 Label("↵ 立即打开", systemImage: "arrow.turn.down.left")
-                    .foregroundStyle(MIMITheme.darkGold)
+                    .foregroundStyle(MIMIPalette.woundText)
             } else {
                 Label("↵ 查看全部", systemImage: "return")
             }
             Label("↑↓ 切换选择", systemImage: "arrow.up.and.down")
             Spacer()
             Text("⌘ K")
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .font(.system(size: 11, weight: .medium))
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
-                .background(MIMITheme.paper, in: RoundedRectangle(cornerRadius: 5))
+                .background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
             Text("关闭")
-                .font(.system(size: 10))
-                .foregroundStyle(MIMITheme.mutedInk)
+                .font(.system(size: 11))
+                .foregroundStyle(MIMIPalette.muted)
             Text("esc")
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .font(.system(size: 11, weight: .medium))
                 .padding(.horizontal, 6)
                 .padding(.vertical, 3)
-                .background(MIMITheme.paper, in: RoundedRectangle(cornerRadius: 5))
+                .background(MIMIPalette.ground, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
         }
-        .font(.system(size: 10))
-        .foregroundStyle(MIMITheme.mutedInk)
+        .font(.system(size: 11))
+        .foregroundStyle(MIMIPalette.muted)
         .padding(.horizontal, 20)
         .padding(.vertical, 11)
-        .background(MIMITheme.paperWhite)
-        .overlay(alignment: .top) { Rectangle().fill(MIMITheme.softBorder).frame(height: 1) }
+        .background(MIMIPalette.surface)
+        .overlay(alignment: .top) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
     }
 
     private func close() {
@@ -516,7 +516,7 @@ struct CommandPaletteView: View {
 private struct CommandResultButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(configuration.isPressed ? MIMITheme.paper : Color.clear, in: RoundedRectangle(cornerRadius: 11))
+            .background(configuration.isPressed ? MIMIPalette.ground : Color.clear, in: RoundedRectangle(cornerRadius: MIMIRadius.sheet))
             .scaleEffect(configuration.isPressed ? 0.995 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }

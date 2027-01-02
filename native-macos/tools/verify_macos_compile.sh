@@ -68,6 +68,8 @@ while (($# > 0)); do
   shift
 done
 
+python3 -I "$SCRIPT_DIR/check_design_tokens.py"
+
 case "$ARCH_MODE" in
   x86_64) ARCHES=("x86_64") ;;
   arm64) ARCHES=("arm64") ;;

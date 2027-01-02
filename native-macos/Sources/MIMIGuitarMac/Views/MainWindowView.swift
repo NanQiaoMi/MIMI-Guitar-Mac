@@ -31,11 +31,8 @@ struct MainWindowView: View {
                     .accessibilityHidden(true)
             }
 
-            ZStack {
-                MIMITheme.paper
-                StaticPaperAmbience()
-            }
-            .ignoresSafeArea()
+            MIMIPalette.ground
+                .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 navigationChrome
@@ -54,8 +51,8 @@ struct MainWindowView: View {
         }
         .overlay {
             if isDropTargeted {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(MIMITheme.signalBlue, style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
+                RoundedRectangle(cornerRadius: MIMIRadius.sheet)
+                    .stroke(MIMIPalette.ink, lineWidth: 2)
                     .padding(10)
                     .allowsHitTesting(false)
             }
@@ -96,6 +93,7 @@ struct MainWindowView: View {
         }
         .animation(motionPolicy.controlAnimation, value: isDropTargeted)
         .environment(\.mimiFooterNavigate) { route in model.navigate(route) }
+        .tint(MIMIPalette.ink)
         .overlay {
             if showLaunchOverlay, motionPolicy != .off {
                 LaunchOverlayView(motionPolicy: motionPolicy) {
@@ -133,8 +131,7 @@ struct MainWindowView: View {
                     .frame(maxWidth: 1240)
             }
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
+            .overlay(alignment: .bottom) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
             .opacity(model.isScoreFocused ? 0 : 1)
         }
         .frame(height: model.isScoreFocused ? 0 : nil, alignment: .top)
@@ -149,7 +146,8 @@ struct MainWindowView: View {
         switch route {
         case .catalog(_), .catalogQuery(_, _), .search(_, _): return 32
         case .practice, .library, .dataSettings: return 40
-        case .articles, .article(_), .account(_): return 0
+        case .articles, .article(_): return 32
+        case .account(_): return 0
         default: return 24
         }
     }
@@ -175,7 +173,7 @@ struct MainWindowView: View {
         case .home:
             ScrollViewReader { proxy in
                 ScrollView(.vertical) {
-                    pageContentWithSiteFooter(for: route, bottomPadding: 30, includeFooter: false) { HomeView() }
+                    pageContentWithSiteFooter(for: route) { HomeView() }
                         .id("home-scroll-top")
                 }
                     .scrollIndicators(.automatic)
@@ -184,14 +182,9 @@ struct MainWindowView: View {
                             proxy.scrollTo("home-scroll-top", anchor: .top)
                         }
                     }
-                    .onReceive(NotificationCenter.default.publisher(for: .init("MIMI.ScrollToTheory"))) { _ in
-                        withAnimation(reduceMotion || motionPreference == "off" ? nil : .easeOut(duration: 0.2)) {
-                            proxy.scrollTo("home-theory-section", anchor: .top)
-                        }
-                    }
                     .onReceive(NotificationCenter.default.publisher(for: .init("MIMI.ScrollToFooter"))) { _ in
                         withAnimation(reduceMotion || motionPreference == "off" ? nil : .easeOut(duration: 0.2)) {
-                            proxy.scrollTo("home-footer-section", anchor: .bottom)
+                            proxy.scrollTo(MIMISiteFooter.anchor, anchor: .bottom)
                         }
                     }
             }
@@ -281,7 +274,7 @@ struct MainWindowView: View {
         case .dataSettings:
             ScrollView { pageContentWithSiteFooter(for: route) { BackupSettingsView() } }.scrollIndicators(.automatic)
         case .articles:
-            ScrollView { pageContentWithSiteFooter(for: route) { ArticleListView() } }.scrollIndicators(.automatic)
+            ArticlesPage { pageContentWithSiteFooter(for: route) { ArticleListView() } }
         case .article(let id):
             ScrollView { pageContentWithSiteFooter(for: route) { ArticleDetailView(articleID: id) } }.scrollIndicators(.automatic)
         case .publishArticle:
@@ -317,7 +310,7 @@ struct MainWindowView: View {
             if !model.isScoreFocused && includeFooter {
                 Spacer(minLength: 32)
                 MIMISiteFooter()
-                    .frame(maxWidth: .infinity)
+                    .id(MIMISiteFooter.anchor)
             }
         }
         .frame(maxWidth: .infinity)
@@ -337,7 +330,7 @@ struct MainWindowView: View {
         } else if model.contentRoot == nil, model.bootstrapMessage == nil {
             VStack(spacing: 11) {
                 ProgressView()
-                Text("正在准备本地工坊资料…").font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk)
+                Text("正在准备本地工坊资料…").font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if model.bootstrapMessage != nil {
@@ -370,21 +363,21 @@ struct MainWindowView: View {
             if model.studioLoadIsLoading || (model.contentRoot == nil && model.bootstrapMessage == nil) {
                 VStack(spacing: 11) {
                     ProgressView()
-                    Text(loadingMessage).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk)
+                    Text(loadingMessage).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
                 }
             } else {
                 let message = model.studioLoadMessage ?? model.bootstrapMessage ?? missingMessage
                 VStack(spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 30)).foregroundStyle(MIMITheme.terracotta)
-                    Text("工坊内容无法载入").font(MIMITheme.displayFont(size: 22, weight: .semibold)).foregroundStyle(MIMITheme.ink)
-                    Text(message).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk)
+                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 34)).foregroundStyle(MIMIPalette.soundingText)
+                    Text("工坊内容无法载入").font(MIMITheme.displayFont(size: 24, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
+                    Text(message).font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
                         .multilineTextAlignment(.center).textSelection(.enabled).frame(maxWidth: 500)
                     HStack(spacing: 9) {
                         Button("重试") {
                             if model.bootstrapMessage != nil || model.contentRoot == nil { model.retryBootstrap() }
                             else { model.retryStudioRoute() }
                         }
-                        .buttonStyle(.borderedProminent).tint(MIMITheme.darkGold)
+                        .buttonStyle(PaperProminentButtonStyle())
                         Button(model.canNavigateBack ? "返回上一页" : backLabel) {
                             if model.canNavigateBack { model.navigateBack() }
                             else { model.navigate(.studio) }
@@ -417,245 +410,205 @@ struct MainWindowView: View {
     }
 }
 
+/// Scrolls to the score finder on request. The articles above it load asynchronously and push it
+/// down, so a request made during loading is repeated once they are in place.
+private struct ArticlesPage<Content: View>: View {
+    @EnvironmentObject private var model: AppModel
+    @ViewBuilder let content: () -> Content
+    @State private var pendingScroll = false
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView { content() }
+                .scrollIndicators(.automatic)
+                .onReceive(NotificationCenter.default.publisher(for: .init("MIMI.ScrollToTheory"))) { _ in
+                    pendingScroll = model.articleListIsLoading
+                    proxy.scrollTo(ScoreFinderSection.anchor, anchor: .top)
+                }
+                .onChange(of: model.articleListIsLoading) { isLoading in
+                    guard !isLoading, pendingScroll else { return }
+                    pendingScroll = false
+                    DispatchQueue.main.async { proxy.scrollTo(ScoreFinderSection.anchor, anchor: .top) }
+                }
+        }
+    }
+}
+
+/// Passes the navigation content only what it shows, so typing in a search field or other model
+/// changes do not rebuild the bar and its menu.
 private struct NativeNavigationBar: View {
     @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        NavigationBarContent(
+            model: model,
+            route: model.route,
+            canNavigateBack: model.canNavigateBack,
+            canNavigateForward: model.canNavigateForward,
+            isSignedIn: model.remoteUser != nil
+        )
+        .equatable()
+    }
+}
+
+private struct NavigationBarContent: View, Equatable {
+    /// Not observed: used for actions only. Everything displayed is passed in below.
+    let model: AppModel
+    let route: NativeRoute
+    let canNavigateBack: Bool
+    let canNavigateForward: Bool
+    let isSignedIn: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("mimi.motion.preference") private var motionPreference = "system"
-    @Namespace private var selectionNamespace
+    @Namespace private var selection
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.route == rhs.route && lhs.canNavigateBack == rhs.canNavigateBack
+            && lhs.canNavigateForward == rhs.canNavigateForward && lhs.isSignedIn == rhs.isSignedIn
+    }
 
     private var motionPolicy: MIMIMotionPolicy {
         .resolve(preference: motionPreference, reduceMotion: reduceMotion)
     }
 
     private let links: [(String, NativeRoute)] = [
-        ("吉他谱", .catalog(.guitar)),
-        ("尤克里里", .catalog(.ukulele)),
-        ("制谱工坊 PRO", .studio),
-        ("专栏文章", .articles),
-        ("我的练习", .practice(scoreID: nil)),
+        ("曲库", .catalog(.all)),
+        ("练习", .practice(scoreID: nil)),
+        ("工坊", .studio),
+        ("专栏", .articles),
         ("我的谱", .library),
-        ("备份", .dataSettings),
     ]
 
     var body: some View {
-        HStack(spacing: 16) {
-            Button {
-                if model.route == .home {
-                    NotificationCenter.default.post(name: Notification.Name("MIMI.ScrollToTop"), object: nil)
-                } else {
-                    model.navigate(.home)
-                }
-            } label: {
-                HStack(spacing: 9) {
-                    MIMILogoView(size: 34)
+        HStack(spacing: 20) {
+            Button { open(.home, isCurrent: route == .home) } label: {
+                HStack(spacing: 8) {
+                    MIMILogoView(size: 26)
                     Text("MIMI Guitar")
-                        .font(MIMITheme.displayFont(size: 17, weight: .bold))
-                        .tracking(-0.3)
-                        .foregroundStyle(MIMITheme.navigationInk)
-                        .lineLimit(1)
+                        .font(MIMITheme.displayFont(size: MIMITypeSize.subheading, weight: .bold))
+                        .foregroundStyle(MIMIPalette.ink)
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("首页 (⌘0)")
+            .help("首页（⌘0）")
 
-            // Native macOS History Navigation Controls (Back / Forward)
-            HStack(spacing: 4) {
-                Button {
-                    model.navigateBack()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(model.canNavigateBack ? MIMITheme.navigationInk : MIMITheme.navigationMuted.opacity(0.35))
-                        .frame(width: 28, height: 28)
-                        .background(MIMITheme.navigationSegment.opacity(model.canNavigateBack ? 0.85 : 0.35), in: Circle())
-                }
-                .buttonStyle(.plain)
-                .disabled(!model.canNavigateBack)
-                .help("返回上一页 (⌘[)")
-
-                Button {
-                    model.navigateForward()
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(model.canNavigateForward ? MIMITheme.navigationInk : MIMITheme.navigationMuted.opacity(0.35))
-                        .frame(width: 28, height: 28)
-                        .background(MIMITheme.navigationSegment.opacity(model.canNavigateForward ? 0.85 : 0.35), in: Circle())
-                }
-                .buttonStyle(.plain)
-                .disabled(!model.canNavigateForward)
-                .help("前往下一页 (⌘])")
+            HStack(spacing: 2) {
+                historyButton("chevron.left", label: "返回上一页", shortcut: "⌘[", isEnabled: canNavigateBack, action: { model.navigateBack() })
+                historyButton("chevron.right", label: "前往下一页", shortcut: "⌘]", isEnabled: canNavigateForward, action: { model.navigateForward() })
             }
 
-            ViewThatFits(in: .horizontal) {
-                desktopNavigationLinks
-                compactNavigationMenu
+            Spacer(minLength: 12)
+
+            HStack(spacing: 26) {
+                ForEach(links, id: \.0) { title, target in link(title, target) }
             }
 
-            Spacer(minLength: 4)
+            Spacer(minLength: 12)
 
             Button { model.presentCommandPalette() } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .medium))
-                    Text("搜索曲谱…")
-                        .font(.system(size: 13, weight: .medium))
-                        .lineLimit(1)
-                    Text("⌘K")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .padding(.horizontal, 5).padding(.vertical, 2)
-                        .background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 5))
-                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(MIMITheme.navigationBorder, lineWidth: 1))
+                    Image(systemName: "magnifyingglass")
+                    Text("搜索")
+                    Text("⌘K").foregroundStyle(MIMIPalette.muted)
                 }
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(MIMITheme.navigationMuted)
-                .padding(.horizontal, 12)
-                .frame(minWidth: 168, idealWidth: 196, maxWidth: 200, minHeight: 38)
-                .background(MIMITheme.navigationSearch, in: Capsule())
-                .overlay(Capsule().stroke(MIMITheme.navigationBorder, lineWidth: 1))
+                .font(.system(size: MIMITypeSize.body))
+                .foregroundStyle(MIMIPalette.ink)
+                .frame(minHeight: 30)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .keyboardShortcut("k", modifiers: .command)
-            .help("全站搜索（⌘K）")
+            .help("搜索曲谱、歌手和文章（⌘K）")
 
             Menu {
-                Button("吉他谱（GP / MusicXML）") { model.navigate(.upload) }
-                Button("尤克里里谱") { model.navigate(.upload) }
+                Button("上传曲谱") { model.navigate(.upload) }
+                Button("数据与备份") { model.navigate(.dataSettings) }
+                Section("账号") {
+                    ForEach(AccountArea.allCases) { area in
+                        Button(area.title) { model.navigate(.account(area)) }
+                    }
+                    if isSignedIn {
+                        Button("退出登录") { model.logout() }
+                    } else {
+                        Button("登录") { model.navigate(.login) }
+                        Button("注册") { model.navigate(.register) }
+                    }
+                }
             } label: {
-                Label("上传", systemImage: "arrow.up.doc")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(MIMITheme.navigationBrown)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .frame(minHeight: 34)
-                    .background(MIMITheme.paperWhite, in: Capsule())
-                    .overlay(Capsule().stroke(MIMITheme.navigationBorder, lineWidth: 1))
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 15))
+                    .foregroundStyle(MIMIPalette.ink)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
-            .fixedSize(horizontal: true, vertical: false)
+            .fixedSize()
+            .help("上传、备份与账号")
+            .accessibilityLabel("更多")
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 24)
         .frame(maxWidth: .infinity)
-        .frame(height: 62)
-        .background(MIMITheme.navigationPaper, in: Capsule())
-        .overlay(Capsule().stroke(MIMITheme.navigationOutline, lineWidth: 1))
-        .shadow(color: Color(hex: 0x483620).opacity(0.035), radius: 6, x: 0, y: 3)
-        .animation(motionPolicy.navigationAnimation, value: model.route)
+        .frame(height: 48)
+        .animation(motionPolicy.navigationAnimation, value: route)
+    }
+
+    @MainActor private func open(_ target: NativeRoute, isCurrent: Bool) {
+        if isCurrent {
+            NotificationCenter.default.post(name: Notification.Name("MIMI.ScrollToTop"), object: nil)
+        } else {
+            model.navigate(target)
+        }
+    }
+
+    private func historyButton(_ symbol: String, label: String, shortcut: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(MIMIPalette.ink.opacity(isEnabled ? 1 : 0.3))
+                .frame(width: 26, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .help("\(label)（\(shortcut)）")
+        .accessibilityLabel(label)
+    }
+
+    @MainActor private func link(_ title: String, _ target: NativeRoute) -> some View {
+        let isCurrent = isActive(target)
+        return Button { open(target, isCurrent: route == target) } label: {
+            Text(title)
+                .font(.system(size: 15, weight: isCurrent ? .semibold : .regular))
+                .foregroundStyle(MIMIPalette.ink)
+                .frame(minHeight: 48)
+                .overlay(alignment: .bottom) {
+                    if isCurrent {
+                        // A short length of wound string marks the current page.
+                        let mark = Rectangle().fill(MIMIPalette.wound).frame(height: 3).padding(.bottom, 7)
+                        if motionPolicy.allowsSpatialMotion {
+                            mark.matchedGeometryEffect(id: "current", in: selection)
+                        } else {
+                            mark
+                        }
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 
     private func isActive(_ target: NativeRoute) -> Bool {
-        switch (model.route, target) {
-        case (.home, .home): return true
-        case (.catalog(let lhs), .catalog(let rhs)): return lhs == rhs
-        case (.catalogQuery(let lhs, _), .catalog(let rhs)): return lhs == rhs
+        switch (route, target) {
+        case (.catalog, .catalog), (.catalogQuery, .catalog), (.score, .catalog): return true
+        case (.search(_, let domain), .catalog): return domain != .article
+        case (.search(_, let domain), .articles): return domain == .article
         case (.practice, .practice): return true
-        case (.library, .library): return true
-        case (.dataSettings, .dataSettings): return true
-        case (.articles, .articles): return true
-        case (.studio, .studio): return true
-        case (.studioClone, .studio): return true
-        case (.studioScore, .studio): return true
+        case (.library, .library), (.dataSettings, .library): return true
+        case (.articles, .articles), (.article, .articles), (.publishArticle, .articles): return true
+        case (.studio, .studio), (.studioClone, .studio), (.studioScore, .studio), (.studioProject, .studio): return true
         default: return false
         }
-    }
-
-    private var desktopNavigationLinks: some View {
-        HStack(spacing: 3) {
-            ForEach(links, id: \.0) { label, route in
-                Button {
-                    if isActive(route) {
-                        NotificationCenter.default.post(name: Notification.Name("MIMI.ScrollToTop"), object: nil)
-                    } else {
-                        model.navigate(route)
-                    }
-                } label: {
-                    HStack(spacing: 5) {
-                        if label == "制谱工坊 PRO" {
-                            Text("制谱工坊")
-                            Text("PRO")
-                                .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                                .padding(.horizontal, 4.5)
-                                .padding(.vertical, 1.5)
-                                .background(isActive(route) ? MIMITheme.warmGold : MIMITheme.warmGold.opacity(0.18), in: Capsule())
-                        } else {
-                            Text(label)
-                        }
-                    }
-                    .font(.system(size: 13, weight: navigationFontWeight(label, route: route)))
-                    .foregroundStyle(isActive(route) ? Color(hex: 0xFBFAF7) : MIMITheme.navigationBrown)
-                    .padding(.horizontal, ["我的练习", "我的谱", "备份"].contains(label) ? 11 : 14)
-                    .padding(.vertical, 7)
-                    .frame(minHeight: 36)
-                    .background {
-                        if isActive(route) {
-                            if motionPolicy.allowsSpatialMotion {
-                                Capsule()
-                                    .fill(MIMITheme.navigationInk)
-                                    .shadow(color: Color(hex: 0x24201D).opacity(0.15), radius: 3, x: 0, y: 1.5)
-                                    .matchedGeometryEffect(id: "selected-navigation-route", in: selectionNamespace)
-                            } else {
-                                Capsule()
-                                    .fill(MIMITheme.navigationInk)
-                                    .shadow(color: Color(hex: 0x24201D).opacity(0.15), radius: 3, x: 0, y: 1.5)
-                                    .transition(.opacity)
-                            }
-                        }
-                    }
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .help(label)
-            }
-        }
-        .padding(4)
-        .background(MIMITheme.navigationSegment.opacity(0.85), in: Capsule())
-        .overlay(Capsule().stroke(MIMITheme.navigationBorder, lineWidth: 1))
-        .fixedSize(horizontal: true, vertical: false)
-    }
-
-    private var compactNavigationMenu: some View {
-        Menu {
-            ForEach(links, id: \.0) { label, route in
-                Button {
-                    model.navigate(route)
-                } label: {
-                    if isActive(route) {
-                        Label(label, systemImage: "checkmark")
-                    } else {
-                        Text(label)
-                    }
-                }
-            }
-            Section("账号中心") {
-                ForEach(AccountArea.allCases) { area in
-                    Button(area.title) { model.navigate(.account(area)) }
-                }
-                if model.remoteUser != nil {
-                    Button("退出登录") { model.logout() }
-                } else {
-                    Button("登录") { model.navigate(.login) }
-                    Button("注册") { model.navigate(.register) }
-                }
-            }
-        } label: {
-            Label("导航", systemImage: "line.3.horizontal")
-                .font(MIMITheme.bodyFont(size: 12, weight: .semibold))
-                .foregroundStyle(MIMITheme.navigationInk)
-                .padding(.horizontal, 13)
-                .frame(minHeight: 38)
-                .background(MIMITheme.navigationSegment.opacity(0.75), in: Capsule())
-                .overlay(Capsule().stroke(MIMITheme.navigationBorder, lineWidth: 1))
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .frame(width: 44, height: 44)
-        .fixedSize(horizontal: true, vertical: false)
-        .help("打开导航菜单")
-    }
-
-    private func navigationFontWeight(_ label: String, route: NativeRoute) -> Font.Weight {
-        let boldActiveLabels = ["吉他谱", "尤克里里", "制谱工坊 PRO", "专栏文章"]
-        return isActive(route) && boldActiveLabels.contains(label) ? .bold : .medium
     }
 }
 
@@ -695,135 +648,80 @@ private struct AuditionStatusBar: View {
     var body: some View {
         Group {
             if shouldShow, let item = controller.activeItem {
-                HStack(spacing: 11) {
-                    // 1. Play / Pause Circular Button with morphing colors
-                    Button {
-                        controller.toggle(item: item)
-                    } label: {
+                HStack(spacing: 14) {
+                    Button { controller.toggle(item: item) } label: {
                         Group {
                             if playback.isLoading {
                                 ProgressView().controlSize(.small)
                             } else {
                                 Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
-                                    .font(.system(size: 13, weight: .bold))
-                                    .foregroundStyle(.white)
+                                    .font(.system(size: 15))
+                                    .foregroundStyle(playback.isPlaying ? MIMIPalette.soundingText : MIMIPalette.ink)
                             }
                         }
-                        .frame(width: 36, height: 36)
-                        .background(
-                            playback.isPlaying ? MIMITheme.darkGold : MIMITheme.ink,
-                            in: Circle()
-                        )
-                        .shadow(color: (playback.isPlaying ? MIMITheme.darkGold : Color.black).opacity(0.2), radius: 4, x: 0, y: 1.5)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .help(playback.isPlaying ? "暂停试听" : "继续试听")
+                    .accessibilityLabel(playback.isPlaying ? "暂停试听" : "继续试听")
 
-                    // 2. Track & Artist Info
                     Button {
                         model.navigate(.score(id: item.id))
                         model.openCatalogItem(item)
                     } label: {
-                        VStack(alignment: .leading, spacing: 1.5) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(playback.activeItemTitle)
-                                .font(MIMITheme.bodyFont(size: 13, weight: .semibold))
-                                .foregroundStyle(MIMITheme.ink)
-                                .lineLimit(1)
+                                .font(MIMITheme.displayFont(size: MIMITypeSize.lead, weight: .bold))
+                                .foregroundStyle(MIMIPalette.ink)
                             Text(playback.activeItemArtist)
-                                .font(.system(size: 11))
-                                .foregroundStyle(MIMITheme.mutedInk)
-                                .lineLimit(1)
+                                .font(.system(size: MIMITypeSize.body))
+                                .foregroundStyle(MIMIPalette.muted)
                         }
-                        .frame(maxWidth: 130, alignment: .leading)
+                        .lineLimit(1)
+                        .frame(maxWidth: 260, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help("打开曲谱详情")
+                    .help("打开曲谱")
 
-                    // Divider
-                    Rectangle()
-                        .fill(MIMITheme.softBorder)
-                        .frame(width: 1, height: 24)
-
-                    // 3. FluidAudioWaveform Component
-                    MIMIFluidAudioWaveform(
+                    Text(formatMilliseconds(clock.currentTime))
+                        .frame(minWidth: 34, alignment: .trailing)
+                    StringSeekBar(
+                        progress: clock.endTime > 0 ? min(1, max(0, clock.currentTime / clock.endTime)) : 0,
                         isPlaying: playback.isPlaying,
-                        bpm: controller.tempo,
-                        primaryColor: MIMITheme.ink,
-                        secondaryColor: MIMITheme.signalBlue,
-                        width: 100,
-                        height: 26
+                        isEnabled: playback.canPlay && clock.endTime > 0,
+                        allowsMotion: motionPolicy.allowsSpatialMotion,
+                        onSeek: { controller.seek(toRatio: $0) }
                     )
-
-                    // 4. Progress Bar & Time Indicators
-                    HStack(spacing: 6) {
-                        Text(formatMilliseconds(clock.currentTime))
-                            .font(.system(size: 11, weight: .medium, design: .monospaced).monospacedDigit())
-                            .foregroundStyle(MIMITheme.mutedInk)
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
-                            .frame(minWidth: 36, alignment: .trailing)
-
-                        Slider(
-                            value: Binding(
-                                get: {
-                                    clock.endTime > 0 ? min(1, max(0, clock.currentTime / clock.endTime)) : 0
-                                },
-                                set: { controller.seek(toRatio: $0) }
-                            ),
-                            in: 0...1
-                        )
-                        .frame(width: 85)
-                        .tint(playback.isPlaying ? MIMITheme.warmGold : MIMITheme.ink)
-                        .disabled(!playback.canPlay || clock.endTime <= 0)
-
-                        Text(formatMilliseconds(clock.endTime))
-                            .font(.system(size: 11, weight: .medium, design: .monospaced).monospacedDigit())
-                            .foregroundStyle(MIMITheme.mutedInk)
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
-                            .frame(minWidth: 36, alignment: .leading)
-                    }
-
-                    // Divider
-                    Rectangle()
-                        .fill(MIMITheme.softBorder)
-                        .frame(width: 1, height: 24)
-
-                    // 5. Speed Badge
+                    Text(formatMilliseconds(clock.endTime))
+                        .frame(minWidth: 34, alignment: .leading)
                     Text("♩ \(Int(controller.tempo))")
-                        .font(.system(size: 10.5, weight: .medium, design: .monospaced).monospacedDigit())
-                        .foregroundStyle(MIMITheme.bodyInk)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3.5)
-                        .background(Color(hex: 0xF7F2E8), in: Capsule())
-                        .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
+                        .help("当前速度（每分钟拍数）")
 
-                    // 6. Close Button
-                    Button {
-                        controller.pause()
-                    } label: {
+                    Button { controller.pause() } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(MIMITheme.mutedInk)
-                            .frame(width: 26, height: 26)
-                            .background(Color(hex: 0xF2ECE0).opacity(0.8), in: Circle())
+                            .font(.system(size: 13, weight: .medium))
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help("停止并关闭试听")
+                    .help("停止试听")
+                    .accessibilityLabel("停止试听")
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .font(.system(size: MIMITypeSize.body).monospacedDigit())
+                .foregroundStyle(MIMIPalette.muted)
+                .padding(.horizontal, 24)
+                .frame(maxWidth: 1240)
+                .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .mimiCard(radius: 18, fill: MIMITheme.paperWhite, shadowOpacity: 0.12)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+                .background(MIMIPalette.surface)
+                .overlay(alignment: .top) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 84, alignment: .bottom)
+        .frame(height: shouldShow ? 56 : 0, alignment: .bottom)
         .opacity(shouldShow ? 1 : 0)
-        .animation(motionPolicy.panelAnimation, value: shouldShow)
-        .frame(height: shouldShow ? 84 : 0, alignment: .bottom)
         .animation(motionPolicy.allowsSpatialMotion ? motionPolicy.panelAnimation : nil, value: shouldShow)
         .allowsHitTesting(shouldShow)
         .accessibilityHidden(!shouldShow)
@@ -835,11 +733,11 @@ struct WorkspaceUnavailableView: View {
     let message: String
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "externaldrive.badge.exclamationmark").font(.system(size: 30)).foregroundStyle(MIMITheme.warmGold)
-            Text(title).font(MIMITheme.displayFont(size: 22, weight: .semibold)).foregroundStyle(MIMITheme.ink)
-            Text(message).font(MIMITheme.bodyFont(size: 14)).foregroundStyle(MIMITheme.mutedInk).multilineTextAlignment(.center)
+            Image(systemName: "externaldrive.badge.exclamationmark").font(.system(size: 34)).foregroundStyle(MIMIPalette.wound)
+            Text(title).font(MIMITheme.displayFont(size: 24, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
+            Text(message).font(MIMITheme.bodyFont(size: 15)).foregroundStyle(MIMIPalette.muted).multilineTextAlignment(.center)
             Button("重试") { NotificationCenter.default.post(name: .init("MIMI.RetryBootstrap"), object: nil) }
-                .buttonStyle(.borderedProminent).tint(MIMITheme.darkGold)
+                .buttonStyle(PaperProminentButtonStyle())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(32)

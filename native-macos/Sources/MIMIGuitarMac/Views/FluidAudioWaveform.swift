@@ -5,8 +5,8 @@ import SwiftUI
 struct MIMIFluidAudioWaveform: View {
     let isPlaying: Bool
     let bpm: Double
-    var primaryColor: Color = MIMITheme.ink
-    var secondaryColor: Color = MIMITheme.signalBlue
+    var primaryColor: Color = MIMIPalette.ink
+    var secondaryColor: Color = MIMIPalette.muted
     var width: CGFloat = 105
     var height: CGFloat = 26
 

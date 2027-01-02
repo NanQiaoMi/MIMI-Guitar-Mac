@@ -14,13 +14,13 @@ private enum CatalogBrowseMode: String, CaseIterable, Identifiable {
 
 struct CatalogListView: View {
     @EnvironmentObject private var model: AppModel
-    @AppStorage("mimi.catalog.browseMode") private var browseMode = CatalogBrowseMode.gallery.rawValue
+    @AppStorage("mimi.catalog.browseMode") private var browseMode = CatalogBrowseMode.list.rawValue
     @AppStorage("mimi.catalog.previewSeconds") private var previewSeconds = 30
     var isSearchResults = false
 
-    private var mode: CatalogBrowseMode { CatalogBrowseMode(rawValue: browseMode) ?? .gallery }
+    private var mode: CatalogBrowseMode { CatalogBrowseMode(rawValue: browseMode) ?? .list }
     private var categories: [(String, CatalogCategory)] {
-        [("全部典藏", .all), ("吉他谱", .guitar), ("尤克里里", .ukulele)]
+        [("全部", .all), ("吉他谱", .guitar), ("尤克里里", .ukulele)]
     }
 
     var body: some View {
@@ -29,23 +29,13 @@ struct CatalogListView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(model.isLoading && model.totalMatches == 0 ? "正在检索本地曲库…" : "共找到 \(model.totalMatches.formatted()) 份曲谱")
                     .font(MIMITheme.bodyFont(size: 12))
-                    .foregroundStyle(MIMITheme.mutedInk)
+                    .foregroundStyle(MIMIPalette.muted)
                 Spacer()
                 if model.isLoading { ProgressView().controlSize(.small) }
-                Menu {
-                    Button("试听 30 秒") { previewSeconds = 30 }
-                    Button("试听 60 秒") { previewSeconds = 60 }
-                } label: {
-                    Label("试听 \(previewSeconds) 秒", systemImage: "waveform")
-                        .font(MIMITheme.bodyFont(size: 11, weight: .medium))
-                        .foregroundStyle(MIMITheme.bodyInk)
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize(horizontal: true, vertical: false)
-                .help("试听时长从实际播放开始计时")
-                Text("第 \(model.catalogPage) / \(model.catalogPageCount) 页 · 每页 \(model.pageSize) 份")
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .foregroundStyle(MIMITheme.mutedInk)
+                CatalogPreviewLengthMenu()
+                Text("第 \(model.catalogPage) / \(model.catalogPageCount) 页")
+                    .font(.system(size: MIMITypeSize.body).monospacedDigit())
+                    .foregroundStyle(MIMIPalette.muted)
             }
             if let message = model.bootstrapMessage {
                 WorkspaceUnavailableView(title: "本地曲库暂不可用", message: message)
@@ -71,257 +61,71 @@ struct CatalogListView: View {
     }
 
     private var filterPaper: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                categorySelector
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline, spacing: 20) {
+                Text(isSearchResults ? "搜索结果" : "曲库")
+                    .font(MIMITheme.displayFont(size: MIMITypeSize.title, weight: .bold))
+                    .foregroundStyle(MIMIPalette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(categories.enumerated()), id: \.offset) { _, row in
+                    Button(row.0) { model.selectCatalogCategory(row.1) }
+                        .buttonStyle(UnderlineTabStyle(isSelected: isSelected(row.1)))
+                }
                 Spacer(minLength: 8)
                 searchField
-                browseSelector
             }
-
-            Rectangle().fill(MIMITheme.faintBorder).frame(height: 1)
-
-            CatalogFilterFlowLayout(spacing: 8) {
-                difficultyPills
-                formPills
-                filterMenu(title: styleTitle, symbol: "guitars", options: [("全部类型", nil), ("流行", 101), ("摇滚", 102), ("民谣", 103), ("配乐", 105), ("乡村", 107), ("金属", 109)], selection: model.styleFilter) { model.styleFilter = $0 }
-                menuFilter(title: model.keyFilter ?? "全部调性", symbol: "tuningfork", values: ["全部调性", "C", "C#", "D", "Db", "E", "Eb", "F", "F#", "G", "G#", "A", "Ab", "B", "Bb"]) { model.keyFilter = $0 == "全部调性" ? nil : $0 }
-                menuFilter(title: model.tuningFilter ?? "全部调弦", symbol: "waveform", values: ["全部调弦", "Standard", "Half-Step Down", "Drop D", "Open G", "DADGAD", "Open D"]) { model.tuningFilter = $0 == "全部调弦" ? nil : $0 }
-                sortSelector
-                if hasActiveFilters { resetFiltersButton }
+            HStack(spacing: 18) {
+                filterMenu(title: difficultyTitle, options: [("全部难度", nil), ("零基础", 1), ("初级", 2), ("中级", 3), ("高级", 4), ("专业", 5)], selection: model.difficultyFilter) { model.difficultyFilter = $0 }
+                filterMenu(title: formTitle, options: [("全部谱型", nil), ("弹唱谱", 1), ("指弹谱", 2), ("和弦谱", 3), ("六线谱（版式 4）", 4), ("六线谱（版式 7）", 7)], selection: model.sheetFormFilter) { model.sheetFormFilter = $0 }
+                filterMenu(title: styleTitle, options: [("全部类型", nil), ("流行", 101), ("摇滚", 102), ("民谣", 103), ("配乐", 105), ("乡村", 107), ("金属", 109)], selection: model.styleFilter) { model.styleFilter = $0 }
+                filterMenu(title: model.keyFilter.map { "\($0) 调" } ?? "全部调性", options: [("全部调性", nil)] + ["C", "C#", "D", "Db", "E", "Eb", "F", "F#", "G", "G#", "A", "Ab", "B", "Bb"].map { ($0, $0) }, selection: model.keyFilter) { model.keyFilter = $0 }
+                filterMenu(title: model.tuningFilter ?? "全部调弦", options: [("全部调弦", nil)] + ["Standard", "Half-Step Down", "Drop D", "Open G", "DADGAD", "Open D"].map { ($0, $0) }, selection: model.tuningFilter) { model.tuningFilter = $0 }
+                if hasActiveFilters { QuietButton(title: "清除筛选", action: resetFilters) }
+                Spacer(minLength: 8)
+                filterMenu(title: "按\(sortTitle(model.sort))", options: [CatalogSort.popular, .newest, .difficulty, .title, .providedOrder].map { (sortTitle($0), $0) }, selection: model.sort) { if let sort = $0 { model.sort = sort } }
+                CatalogBrowsePicker()
             }
-        }
-        .padding(16)
-        .mimiCard(radius: 20, fill: MIMITheme.paperWhite, border: MIMITheme.softBorder, shadowOpacity: 0.04)
-    }
-
-    private var categorySelector: some View {
-        HStack(spacing: 2) {
-            ForEach(Array(categories.enumerated()), id: \.offset) { _, row in
-                let (label, category) = row
-                Button { model.selectCatalogCategory(category) } label: {
-                    Text(label)
-                        .font(MIMITheme.bodyFont(size: 12, weight: isSelected(category) ? .semibold : .medium))
-                        .foregroundStyle(isSelected(category) ? MIMITheme.ink : MIMITheme.navigationBrown)
-                        .padding(.horizontal, 13)
-                        .frame(minHeight: 34)
-                        .background(isSelected(category) ? Color.white : .clear, in: Capsule())
-                        .overlay(Capsule().stroke(isSelected(category) ? MIMITheme.navigationBorder : .clear, lineWidth: 1))
-                        .shadow(color: isSelected(category) ? Color(hex: 0x483620).opacity(0.04) : .clear, radius: 4, y: 1)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(3)
-        .background(MIMITheme.navigationSegment, in: Capsule())
-        .overlay(Capsule().stroke(MIMITheme.navigationBorder, lineWidth: 1))
-    }
-
-    private var difficultyPills: some View {
-        pillGroup(title: "难度:", options: [("全部难度", nil), ("零基础", 1), ("初级", 2), ("中级", 3), ("高级", 4), ("专业", 5)], selection: model.difficultyFilter) {
-            model.difficultyFilter = $0
         }
     }
 
-    private var formPills: some View {
-        pillGroup(title: "谱型:", options: [("全部谱型", nil), ("弹唱谱", 1), ("指弹谱", 2), ("和弦谱", 3), ("六线谱", 4), ("版式 7", 7)], selection: model.sheetFormFilter) {
-            model.sheetFormFilter = $0
-        }
-    }
-
-    private func pillGroup(title: String, options: [(String, Int?)], selection: Int?, action: @escaping (Int?) -> Void) -> some View {
-        HStack(spacing: 5) {
-            Text(title).font(MIMITheme.bodyFont(size: 11, weight: .medium)).foregroundStyle(MIMITheme.mutedInk)
-            HStack(spacing: 1) {
-                ForEach(Array(options.enumerated()), id: \.offset) { _, option in
-                    let selected = selection == option.1
-                    Button { action(option.1) } label: {
-                        Text(option.0)
-                            .font(MIMITheme.bodyFont(size: 10.5, weight: selected ? .semibold : .regular))
-                            .foregroundStyle(selected ? .white : MIMITheme.bodyInk)
-                            .padding(.horizontal, 9)
-                            .frame(minWidth: 40, minHeight: 32)
-                            .background(selected ? MIMITheme.ink : .clear, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(2)
-            .background(MIMITheme.paperWhite, in: Capsule())
-            .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
-        }
-        .fixedSize(horizontal: true, vertical: false)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(title == "难度:" ? "按难度筛选" : "按谱型筛选")
-    }
-
-    private var sortSelector: some View {
-        HStack(spacing: 1) {
-            ForEach(Array(sortOptions.enumerated()), id: \.offset) { _, option in
-                let (sort, title) = option
-                let selected = model.sort == sort
-                Button { model.sort = sort } label: {
-                    Text(title)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                        .font(MIMITheme.bodyFont(size: 10.5, weight: selected ? .semibold : .regular))
-                        .foregroundStyle(selected ? MIMITheme.ink : MIMITheme.bodyInk)
-                        .padding(.horizontal, 11).frame(minHeight: 32)
-                        .background(selected ? Color.white : .clear, in: Capsule())
-                        .overlay(Capsule().stroke(selected ? MIMITheme.navigationBorder : .clear, lineWidth: 1))
-                        .shadow(color: selected ? Color(hex: 0x483620).opacity(0.04) : .clear, radius: 4, y: 1)
-                }
-                .buttonStyle(.plain)
-            }
-            Menu {
-                sortChoice("曲名排序", sort: .title)
-                sortChoice("默认顺序", sort: .providedOrder)
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(model.sort == .title || model.sort == .providedOrder ? MIMITheme.darkGold : MIMITheme.navigationBrown)
-                    .frame(width: 30, height: 32)
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize(horizontal: true, vertical: false)
-            .help("更多排序方式；当前为\(currentSortTitle)")
-        }
-        .padding(2)
-        .background(MIMITheme.navigationSegment, in: Capsule())
-        .overlay(Capsule().stroke(MIMITheme.navigationBorder, lineWidth: 1))
-        .fixedSize(horizontal: true, vertical: false)
+    private func resetFilters() {
+        model.difficultyFilter = nil
+        model.styleFilter = nil
+        model.sheetFormFilter = nil
+        model.keyFilter = nil
+        model.tuningFilter = nil
+        model.searchText = ""
     }
 
     private var hasActiveFilters: Bool {
         model.difficultyFilter != nil || model.styleFilter != nil || model.sheetFormFilter != nil || model.keyFilter != nil || model.tuningFilter != nil || !model.searchText.isEmpty
     }
 
-    private var resetFiltersButton: some View {
-        Button {
-            model.difficultyFilter = nil
-            model.styleFilter = nil
-            model.sheetFormFilter = nil
-            model.keyFilter = nil
-            model.tuningFilter = nil
-            model.searchText = ""
-        } label: {
-            Text("重置")
-                .font(MIMITheme.bodyFont(size: 10, weight: .medium))
-                .foregroundStyle(MIMITheme.terracotta)
-                .padding(.horizontal, 12).frame(minHeight: 32)
-                .background(MIMITheme.terracotta.opacity(0.08), in: Capsule())
-                .overlay(Capsule().stroke(MIMITheme.terracotta.opacity(0.4), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-    }
-
     private var searchField: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(MIMITheme.mutedInk)
+            Image(systemName: "magnifyingglass").foregroundStyle(MIMIPalette.muted)
             TextField("搜索曲名或歌手", text: $model.searchText)
                 .textFieldStyle(.plain)
                 .font(MIMITheme.bodyFont(size: 13))
                 .frame(minWidth: 190, idealWidth: 240, maxWidth: 280)
-            Menu {
-                Picker("搜索范围", selection: $model.searchField) {
-                    Text("曲名与歌手").tag(CatalogSearchField.all)
-                    Text("只搜曲名").tag(CatalogSearchField.title)
-                    Text("只搜歌手").tag(CatalogSearchField.artist)
-                }
-            } label: {
-                Image(systemName: "slider.horizontal.3").foregroundStyle(MIMITheme.bodyInk)
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize(horizontal: true, vertical: false)
-            .help("选择搜索范围")
+            CatalogSearchScopeMenu(selection: model.searchField) { model.searchField = $0 }.equatable()
         }
-        .padding(.horizontal, 14)
-        .frame(height: 38)
-        .background(MIMITheme.paperWhite, in: Capsule())
-        .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
+        .padding(.horizontal, 10)
+        .frame(height: 32)
+        .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+        .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
     }
 
-    private var browseSelector: some View {
-        HStack(spacing: 2) {
-            ForEach(CatalogBrowseMode.allCases) { candidate in
-                Button { browseMode = candidate.rawValue } label: {
-                    Label(candidate.title, systemImage: candidate.symbol)
-                        .font(MIMITheme.bodyFont(size: 11, weight: .medium))
-                        .labelStyle(.titleAndIcon)
-                        .foregroundStyle(mode == candidate ? MIMITheme.ink : MIMITheme.mutedInk)
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: 34)
-                        .background(mode == candidate ? Color.white : .clear, in: Capsule())
-                        .overlay(Capsule().stroke(mode == candidate ? MIMITheme.navigationBorder : .clear, lineWidth: 1))
-                        .shadow(color: mode == candidate ? Color(hex: 0x483620).opacity(0.04) : .clear, radius: 4, y: 1)
-                }
-                .buttonStyle(.plain)
-                .help("\(candidate.title)视图")
-            }
-        }
-        .padding(3)
-        .background(MIMITheme.navigationSegment, in: Capsule())
-        .overlay(Capsule().stroke(MIMITheme.navigationBorder, lineWidth: 1))
+    private func filterMenu<Value: Equatable>(title: String, options: [(String, Value?)], selection: Value?, action: @escaping (Value?) -> Void) -> some View {
+        CatalogFilterMenu(title: title, options: options, selection: selection, action: action).equatable()
     }
 
-    @ViewBuilder
-    private func sortChoice(_ title: String, sort: CatalogSort) -> some View {
-        Button {
-            model.sort = sort
-        } label: {
-            if model.sort == sort { Label(title, systemImage: "checkmark") } else { Text(title) }
-        }
-    }
-
-    private func filterMenu(title: String, symbol: String, options: [(String, Int?)], selection: Int?, action: @escaping (Int?) -> Void) -> some View {
-        Menu {
-            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
-                Button {
-                    action(option.1)
-                } label: {
-                    if selection == option.1 { Label(option.0, systemImage: "checkmark") } else { Text(option.0) }
-                }
-            }
-        } label: { filterLabel(title: title, symbol: symbol, active: selection != nil) }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize(horizontal: true, vertical: false)
-    }
-
-    private func menuFilter(title: String, symbol: String, values: [String], action: @escaping (String) -> Void) -> some View {
-        Menu {
-            ForEach(values, id: \.self) { value in Button(value) { action(value) } }
-        } label: { filterLabel(title: title, symbol: symbol, active: !title.hasPrefix("全部")) }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize(horizontal: true, vertical: false)
-    }
-
-    private func filterLabel(title: String, symbol: String, active: Bool) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 10))
-            Text(title).font(MIMITheme.bodyFont(size: 10.5, weight: active ? .semibold : .regular)).lineLimit(1)
-            Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold))
-        }
-        .foregroundStyle(active ? MIMITheme.ink : MIMITheme.bodyInk)
-        .padding(.horizontal, 11).frame(minHeight: 32)
-        .background(active ? MIMITheme.warmGold.opacity(0.12) : MIMITheme.paperWhite, in: Capsule())
-        .overlay(Capsule().stroke(active ? MIMITheme.warmGold.opacity(0.48) : MIMITheme.softBorder, lineWidth: 1))
-        .fixedSize(horizontal: true, vertical: false)
-    }
-
-    private var sortOptions: [(CatalogSort, String)] {
-        [(.popular, "热度"), (.newest, "最新"), (.difficulty, "难度")]
-    }
-
-    private var currentSortTitle: String {
-        switch model.sort {
-        case .popular: return "研习热度"
-        case .newest: return "最新上传"
-        case .difficulty: return "演奏难度"
-        case .title: return "曲名排序"
+    private func sortTitle(_ sort: CatalogSort) -> String {
+        switch sort {
+        case .popular: return "热度"
+        case .newest: return "最新"
+        case .difficulty: return "难度"
+        case .title: return "曲名"
         case .providedOrder: return "默认顺序"
         }
     }
@@ -354,7 +158,6 @@ struct CatalogListView: View {
             ForEach(itemPairs, id: \.0.id) { pair in
                 HStack(alignment: .top, spacing: 16) {
                     GalleryScoreCard(
-                        previewSeconds: previewSeconds,
                         item: pair.0,
                         contentRoot: contentRoot,
                         isFavorite: favoriteIDs.contains(pair.0.id),
@@ -367,7 +170,6 @@ struct CatalogListView: View {
 
                     if let second = pair.1 {
                         GalleryScoreCard(
-                            previewSeconds: previewSeconds,
                             item: second,
                             contentRoot: contentRoot,
                             isFavorite: favoriteIDs.contains(second.id),
@@ -384,19 +186,22 @@ struct CatalogListView: View {
             }
         case .list:
             LazyVStack(spacing: 0) {
-                CatalogTableHeader()
-                ForEach(model.items) { item in
+                // Rows are identified by position, so new results update the rows on screen
+                // instead of tearing them all down and building them again.
+                ForEach(Array(model.items.enumerated()), id: \.offset) { _, item in
                     CatalogTableRow(
+                        previewSeconds: previewSeconds,
                         item: item,
+                        contentRoot: contentRoot,
                         isFavorite: favoriteIDs.contains(item.id),
                         isAuditioning: playingItemID == item.id,
                         onOpen: { model.openCatalogItem(item) },
                         onToggleFavorite: { model.toggleFavorite(for: item) },
                         onAudition: { model.auditionController.toggle(item: item, previewDuration: TimeInterval(previewSeconds)) }
                     )
+                    .equatable()
                 }
             }
-            .mimiCard(radius: 18, fill: MIMITheme.paperWhite)
         case .folio:
             ForEach(itemTriplets, id: \.0.id) { triplet in
                 HStack(alignment: .top, spacing: 16) {
@@ -451,7 +256,7 @@ struct CatalogListView: View {
             .buttonStyle(PageButtonStyle())
             ForEach(pageNumbers, id: \.self) { page in
                 if page == -1 {
-                    Text("…").foregroundStyle(MIMITheme.mutedInk).frame(width: 30)
+                    Text("…").foregroundStyle(MIMIPalette.muted).frame(width: 30)
                 } else {
                     Button("\(page)") { model.setCatalogPage(page) }
                         .buttonStyle(PageNumberStyle(selected: page == model.catalogPage))
@@ -481,32 +286,28 @@ struct CatalogListView: View {
     private var emptyState: some View {
         VStack(spacing: 13) {
             Image(systemName: model.searchText.isEmpty ? "music.note.list" : "magnifyingglass")
-                .font(.system(size: 30, weight: .light)).foregroundStyle(MIMITheme.warmGold)
+                .font(.system(size: 30, weight: .light)).foregroundStyle(MIMIPalette.wound)
             Text(model.searchText.isEmpty ? "这里暂时没有曲谱" : "没有找到匹配的曲谱")
-                .font(MIMITheme.displayFont(size: 21, weight: .semibold)).foregroundStyle(MIMITheme.ink)
+                .font(MIMITheme.displayFont(size: 21, weight: .semibold)).foregroundStyle(MIMIPalette.ink)
             Text(model.searchText.isEmpty ? "试试清除筛选，或浏览其他分类。" : "试试更短的曲名、歌手或清除部分筛选条件。")
-                .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMITheme.mutedInk)
-            Button("清除筛选") {
-                model.difficultyFilter = nil; model.styleFilter = nil; model.sheetFormFilter = nil
-                model.keyFilter = nil; model.tuningFilter = nil; model.searchText = ""
-            }
-            .buttonStyle(.bordered).tint(MIMITheme.darkGold)
+                .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted)
+            Button("清除筛选", action: resetFilters)
+            .buttonStyle(.bordered).tint(MIMIPalette.woundText)
         }
         .frame(maxWidth: .infinity, minHeight: 270)
-        .mimiCard(fill: MIMITheme.paperWhite)
     }
 
     private var loadError: some View {
         HStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(MIMITheme.terracotta)
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(MIMIPalette.soundingText)
             VStack(alignment: .leading, spacing: 4) {
                 Text("本页曲谱暂时无法载入").font(MIMITheme.bodyFont(size: 14, weight: .semibold))
-                Text(model.loadMessage ?? "请稍后重试。").font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk)
+                Text(model.loadMessage ?? "请稍后重试。").font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMIPalette.muted)
             }
             Spacer()
             Button("重试") { model.updateSearch() }.buttonStyle(.bordered)
         }
-        .padding(20).mimiCard(fill: MIMITheme.paperWhite)
+        .padding(20).mimiCard(fill: MIMIPalette.surface)
     }
 
     private func isSelected(_ category: CatalogCategory) -> Bool {
@@ -524,7 +325,181 @@ struct CatalogListView: View {
     private func styleName(_ value: Int) -> String { [101: "流行", 102: "摇滚", 103: "民谣", 105: "配乐", 107: "乡村", 109: "金属"][value] ?? "全部类型" }
 }
 
+// The catalog page is evaluated again on every typed character. AppKit-backed menus and pickers are
+// the most expensive part of it, so each one compares its own values and is left alone otherwise.
+
+private struct CatalogFilterMenu<Value: Equatable>: View, Equatable {
+    let title: String
+    let options: [(String, Value?)]
+    let selection: Value?
+    let action: (Value?) -> Void
+
+    /// `options` is fixed for each menu.
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.title == rhs.title && lhs.selection == rhs.selection }
+
+    var body: some View {
+        Menu {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                Button { action(option.1) } label: {
+                    if selection == option.1 { Label(option.0, systemImage: "checkmark") } else { Text(option.0) }
+                }
+            }
+        } label: {
+            Text(title)
+                .font(.system(size: MIMITypeSize.body, weight: title.hasPrefix("全部") ? .regular : .semibold))
+                .foregroundStyle(MIMIPalette.ink)
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+    }
+}
+
+private struct CatalogSearchScopeMenu: View, Equatable {
+    let selection: CatalogSearchField
+    let action: (CatalogSearchField) -> Void
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.selection == rhs.selection }
+
+    var body: some View {
+        Menu {
+            Picker("搜索范围", selection: Binding(get: { selection }, set: action)) {
+                Text("曲名与歌手").tag(CatalogSearchField.all)
+                Text("只搜曲名").tag(CatalogSearchField.title)
+                Text("只搜歌手").tag(CatalogSearchField.artist)
+            }
+        } label: {
+            Image(systemName: "slider.horizontal.3").foregroundStyle(MIMIPalette.ink)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize(horizontal: true, vertical: false)
+        .help("选择搜索范围")
+    }
+}
+
+private struct CatalogPreviewLengthMenu: View {
+    @AppStorage("mimi.catalog.previewSeconds") private var previewSeconds = 30
+
+    var body: some View {
+        Menu {
+            Button("试听 30 秒") { previewSeconds = 30 }
+            Button("试听 60 秒") { previewSeconds = 60 }
+        } label: {
+            Label("试听 \(previewSeconds) 秒", systemImage: "waveform")
+                .font(MIMITheme.bodyFont(size: 11, weight: .medium))
+                .foregroundStyle(MIMIPalette.ink)
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize(horizontal: true, vertical: false)
+        .help("试听时长从实际播放开始计时")
+    }
+}
+
+private struct CatalogBrowsePicker: View {
+    @AppStorage("mimi.catalog.browseMode") private var browseMode = CatalogBrowseMode.list.rawValue
+
+    var body: some View {
+        Picker("显示方式", selection: $browseMode) {
+            ForEach(CatalogBrowseMode.allCases) { candidate in
+                Image(systemName: candidate.symbol)
+                    .help("\(candidate.title)视图")
+                    .accessibilityLabel("\(candidate.title)视图")
+                    .tag(candidate.rawValue)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
+    }
+}
+
+private struct AuditionButton: View {
+    let item: CatalogItem
+    let isPlaying: Bool
+    let action: () -> Void
+    private var canPlay: Bool { item.scoreURL?.isEmpty == false }
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                .font(.system(size: 13))
+                .foregroundStyle(isPlaying ? MIMIPalette.soundingText : MIMIPalette.ink)
+                .opacity(canPlay ? 1 : 0.3)
+                .frame(width: 32, height: 32)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!canPlay)
+        .help(isPlaying ? "暂停试听" : "试听")
+        .accessibilityLabel(isPlaying ? "暂停试听《\(item.title)》" : "试听《\(item.title)》")
+    }
+}
+
+private struct FavoriteButton: View {
+    let isFavorite: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                .font(.system(size: 13))
+                .foregroundStyle(MIMIPalette.ink)
+                .frame(width: 32, height: 32)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(isFavorite ? "取消收藏" : "收藏")
+        .accessibilityLabel(isFavorite ? "取消收藏" : "收藏")
+    }
+}
+
+private extension CatalogItem {
+    var facts: String { [key.map { "\($0) 调" }, sheetFormLabel, difficultyLabel].compactMap { $0 }.joined(separator: "  ") }
+}
+
 private struct GalleryScoreCard: View {
+    let item: CatalogItem
+    let contentRoot: URL?
+    let isFavorite: Bool
+    let isAuditioning: Bool
+    let onOpen: () -> Void
+    let onToggleFavorite: () -> Void
+    let onAudition: () -> Void
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 16) {
+            Button(action: onOpen) {
+                HStack(spacing: 16) {
+                    CatalogThumbnail(reference: item.screenshotURL, contentRoot: contentRoot, size: CGSize(width: 112, height: 112))
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(item.title)
+                            .font(MIMITheme.displayFont(size: MIMITypeSize.subheading, weight: .bold))
+                            .foregroundStyle(isAuditioning ? MIMIPalette.soundingText : MIMIPalette.ink)
+                        Text(item.artist ?? "未知歌手")
+                        Text(item.facts)
+                        Text("热度 \(item.displayHeat)").monospacedDigit()
+                    }
+                    .font(.system(size: MIMITypeSize.body))
+                    .foregroundStyle(MIMIPalette.muted)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            VStack(spacing: 4) {
+                AuditionButton(item: item, isPlaying: isAuditioning, action: onAudition)
+                FavoriteButton(isFavorite: isFavorite, action: onToggleFavorite)
+            }
+        }
+        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
+    }
+}
+
+private struct CatalogTableRow: View, Equatable {
+    /// Only captured by `onAudition`; compared so that the closure never goes stale.
     let previewSeconds: Int
     let item: CatalogItem
     let contentRoot: URL?
@@ -533,164 +508,42 @@ private struct GalleryScoreCard: View {
     let onOpen: () -> Void
     let onToggleFavorite: () -> Void
     let onAudition: () -> Void
-    private let chordHints: [String]
 
-    init(
-        previewSeconds: Int,
-        item: CatalogItem,
-        contentRoot: URL?,
-        isFavorite: Bool,
-        isAuditioning: Bool,
-        onOpen: @escaping () -> Void,
-        onToggleFavorite: @escaping () -> Void,
-        onAudition: @escaping () -> Void
-    ) {
-        self.previewSeconds = previewSeconds
-        self.item = item
-        self.contentRoot = contentRoot
-        self.isFavorite = isFavorite
-        self.isAuditioning = isAuditioning
-        self.onOpen = onOpen
-        self.onToggleFavorite = onToggleFavorite
-        self.onAudition = onAudition
-        let tokens = (item.tags ?? "").split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "#" }).map(String.init)
-        self.chordHints = Array(tokens.filter { $0.count <= 5 && $0.first?.isUppercase == true }.prefix(3))
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.item == rhs.item && lhs.isFavorite == rhs.isFavorite && lhs.isAuditioning == rhs.isAuditioning
+            && lhs.previewSeconds == rhs.previewSeconds && lhs.contentRoot == rhs.contentRoot
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            ZStack(alignment: .bottomTrailing) {
-                CatalogThumbnail(reference: item.screenshotURL, contentRoot: contentRoot, size: CGSize(width: 112, height: 112))
-                    .frame(width: 112, height: 112)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(MIMITheme.softBorder, lineWidth: 1))
-                if hasPlayable {
-                    Button(action: onAudition) {
-                        Image(systemName: isAuditioning ? "pause.fill" : "play.fill")
-                            .font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
-                            .frame(width: 34, height: 34).background(MIMITheme.ink.opacity(0.92), in: Circle())
-                            .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 1.5))
+        HStack(spacing: 4) {
+            Button(action: onOpen) {
+                HStack(spacing: 14) {
+                    CatalogThumbnail(reference: item.screenshotURL, contentRoot: contentRoot, size: CGSize(width: 40, height: 40))
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(item.title)
+                            .font(MIMITheme.displayFont(size: MIMITypeSize.lead, weight: .bold))
+                            .foregroundStyle(isAuditioning ? MIMIPalette.soundingText : MIMIPalette.ink)
+                            .layoutPriority(1)
+                        Text(item.artist ?? "未知歌手")
                     }
-                    .buttonStyle(.plain)
-                    .padding(7)
-                    .help("试听原谱（最多 \(previewSeconds) 秒）")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(item.key ?? "").frame(width: 44, alignment: .leading)
+                    Text(item.sheetFormLabel).frame(width: 56, alignment: .leading)
+                    Text(item.difficultyLabel).frame(width: 56, alignment: .leading)
+                    Text(item.displayHeat).monospacedDigit().frame(width: 72, alignment: .trailing)
                 }
+                .font(.system(size: MIMITypeSize.body))
+                .foregroundStyle(MIMIPalette.muted)
+                .lineLimit(1)
+                .frame(minHeight: 56)
+                .contentShape(Rectangle())
             }
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .top, spacing: 8) {
-                    Button(action: onOpen) {
-                        Text(item.title).font(MIMITheme.displayFont(size: 18, weight: .semibold)).foregroundStyle(MIMITheme.ink).lineLimit(1)
-                    }
-                    .buttonStyle(.plain)
-                    Spacer(minLength: 0)
-                    Label(item.displayHeat, systemImage: "flame.fill")
-                        .font(.system(size: 10, weight: .medium, design: .monospaced)).foregroundStyle(MIMITheme.bodyInk)
-                        .labelStyle(.titleAndIcon)
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(MIMITheme.paperWhite, in: Capsule())
-                        .overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
-                }
-                Text(item.artist ?? "未知歌手").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).lineLimit(1)
-                HStack(spacing: 5) {
-                    Text("调性参考:").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(Color(hex: 0xA89B8A))
-                    ForEach(chordHints, id: \.self) { chord in
-                        MIMIPill(title: chord, tint: MIMITheme.bodyInk, fill: Color(hex: 0xFCFAF6))
-                    }
-                    if chordHints.isEmpty { MIMIPill(title: item.key.map { "\($0) 调" } ?? "调性未标注", fill: Color(hex: 0xFCFAF6)) }
-                }
-                Spacer(minLength: 0)
-                Rectangle().fill(MIMITheme.faintBorder).frame(height: 1)
-                HStack(spacing: 6) {
-                    MIMIPill(title: item.key.map { "\($0) 调" } ?? "G 调", fill: Color(hex: 0xFBF9F4))
-                    MIMIPill(title: item.sheetFormLabel, fill: Color(hex: 0xFBF9F4))
-                    DifficultyBadge(difficulty: item.difficulty)
-                    Spacer(minLength: 2)
-                    Button(action: onToggleFavorite) {
-                        Image(systemName: isFavorite ? "heart.fill" : "heart")
-                            .foregroundStyle(isFavorite ? MIMITheme.terracotta : MIMITheme.navigationBrown)
-                            .frame(width: 34, height: 34)
-                            .background(MIMITheme.paperWhite, in: Circle())
-                            .overlay(Circle().stroke(MIMITheme.softBorder, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain).help(isFavorite ? "取消收藏" : "收藏")
-                    Button("研习  →", action: onOpen)
-                        .font(MIMITheme.bodyFont(size: 11, weight: .medium))
-                        .foregroundStyle(MIMITheme.paperWhite)
-                        .padding(.horizontal, 13).frame(minHeight: 34)
-                        .background(MIMITheme.ink, in: Capsule())
-                        .buttonStyle(.plain)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.plain)
+            .padding(.trailing, 12)
+            FavoriteButton(isFavorite: isFavorite, action: onToggleFavorite)
+            AuditionButton(item: item, isPlaying: isAuditioning, action: onAudition)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 144, alignment: .leading)
-        .mimiCard(radius: 20, fill: MIMITheme.paperWhite, border: MIMITheme.softBorder, shadowOpacity: 0.04)
-    }
-
-    private var hasPlayable: Bool { item.scoreURL != nil && !item.scoreURL!.isEmpty }
-}
-
-private struct CatalogTableHeader: View {
-    var body: some View {
-        HStack(spacing: 10) {
-            Text("试听").frame(width: 64)
-            Text("曲目 / 歌手").frame(maxWidth: .infinity, alignment: .leading)
-            Text("调性").frame(width: 75)
-            Text("谱型").frame(width: 80)
-            Text("难度").frame(width: 80)
-            Text("研习热度").frame(width: 95)
-            Text("操作").frame(width: 132)
-        }
-        .font(.system(size: 11, weight: .semibold))
-        .foregroundStyle(MIMITheme.mutedInk)
-        .padding(.horizontal, 15).padding(.vertical, 12)
-        .background(MIMITheme.paper.opacity(0.7))
-    }
-}
-
-private struct CatalogTableRow: View {
-    let item: CatalogItem
-    let isFavorite: Bool
-    let isAuditioning: Bool
-    let onOpen: () -> Void
-    let onToggleFavorite: () -> Void
-    let onAudition: () -> Void
-    @State private var isHovered = false
-    private var hasPlayable: Bool { item.scoreURL?.isEmpty == false }
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Button(action: onAudition) {
-                Image(systemName: isAuditioning ? "pause.fill" : "play.fill")
-                    .font(.system(size: 11, weight: .bold)).foregroundStyle(hasPlayable ? MIMITheme.darkGold : MIMITheme.mutedInk.opacity(0.4))
-                    .frame(width: 38, height: 38).background(MIMITheme.paper, in: Circle())
-            }
-            .buttonStyle(.plain).disabled(!hasPlayable)
-            .frame(width: 64)
-            VStack(alignment: .leading, spacing: 2) {
-                Button(action: onOpen) { Text(item.title).font(MIMITheme.bodyFont(size: 14, weight: .semibold)).foregroundStyle(MIMITheme.ink).lineLimit(1) }.buttonStyle(.plain)
-                Text(item.artist ?? "未知歌手").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(item.key ?? "—").frame(width: 75)
-            Text(item.sheetFormLabel).frame(width: 80)
-            DifficultyBadge(difficulty: item.difficulty).frame(width: 80)
-            Label(item.displayHeat, systemImage: "flame.fill").font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(MIMITheme.terracotta).frame(width: 95)
-            HStack(spacing: 7) {
-                Button(action: onToggleFavorite) { Image(systemName: isFavorite ? "heart.fill" : "heart").foregroundStyle(isFavorite ? MIMITheme.terracotta : MIMITheme.bodyInk) }
-                    .buttonStyle(.plain).help("收藏曲谱")
-                Button("研习", action: onOpen)
-                    .buttonStyle(.borderedProminent).tint(MIMITheme.ink).controlSize(.small)
-            }
-            .frame(width: 132)
-        }
-        .font(MIMITheme.bodyFont(size: 12))
-        .foregroundStyle(MIMITheme.bodyInk)
-        .padding(.horizontal, 15).padding(.vertical, 8)
-        .background(isHovered ? MIMITheme.paper.opacity(0.72) : MIMITheme.paperWhite)
-        .overlay(alignment: .bottom) { Rectangle().fill(MIMITheme.faintBorder).frame(height: 1) }
-        .onHover { isHovered = $0 }
+        .overlay(alignment: .bottom) { Rectangle().fill(MIMIPalette.rule).frame(height: 1) }
     }
 }
 
@@ -703,123 +556,73 @@ private struct FolioScoreCard: View {
     let onAudition: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            VStack(spacing: 8) {
-                Text(String(format: "%03d", index + 1)).font(.system(size: 10, weight: .bold, design: .monospaced))
-                Rectangle().fill(MIMITheme.softBorder).frame(width: 1)
-                Text(item.displayHeat).font(.system(size: 9, weight: .medium, design: .monospaced)).lineLimit(1)
-            }
-            .foregroundStyle(MIMITheme.darkGold)
-            .frame(width: 42)
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(item.title).font(MIMITheme.displayFont(size: 17, weight: .bold)).foregroundStyle(MIMITheme.ink).lineLimit(1)
-                        Text(item.artist ?? "未知歌手").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).lineLimit(1)
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 10) {
+                    GeometryReader { geometry in
+                        CatalogThumbnail(reference: item.screenshotURL, contentRoot: contentRoot, size: CGSize(width: max(1, geometry.size.width), height: 220))
                     }
-                    Spacer(minLength: 0)
-                    Text(item.key.map { "\($0)" } ?? "·")
-                        .font(MIMITheme.displayFont(size: 16, weight: .bold)).foregroundStyle(MIMITheme.darkGold)
+                    .frame(height: 220)
+                    Text(item.title)
+                        .font(MIMITheme.displayFont(size: MIMITypeSize.subheading, weight: .bold))
+                        .foregroundStyle(isAuditioning ? MIMIPalette.soundingText : MIMIPalette.ink)
+                        .lineLimit(1)
                 }
-                ZStack(alignment: .bottomTrailing) {
-                    CatalogThumbnail(reference: item.screenshotURL, contentRoot: contentRoot, size: CGSize(width: 295, height: 128))
-                        .frame(maxWidth: .infinity).frame(height: 128).clipShape(RoundedRectangle(cornerRadius: 12))
-                    if item.scoreURL?.isEmpty == false {
-                        Button(action: onAudition) {
-                            Image(systemName: isAuditioning ? "pause.fill" : "play.fill")
-                                .font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
-                                .frame(width: 38, height: 38).background(MIMITheme.ink, in: Circle())
-                                .overlay(Circle().stroke(.white, lineWidth: 1.5))
-                        }
-                        .buttonStyle(.plain).padding(10)
-                    }
-                }
-                HStack {
-                    DifficultyBadge(difficulty: item.difficulty)
-                    MIMIPill(title: item.sheetFormLabel)
-                    Spacer(minLength: 4)
-                    Button(action: onOpen) {
-                        Label("开启全屏原谱", systemImage: "arrow.up.right.square").font(.system(size: 10, weight: .semibold)).foregroundStyle(MIMITheme.darkGold)
-                    }.buttonStyle(.plain)
-                }
+                .contentShape(Rectangle())
             }
-            .padding(14)
+            .buttonStyle(.plain)
+            HStack(spacing: 10) {
+                Text(item.artist ?? "未知歌手")
+                Text(item.facts)
+                Spacer(minLength: 0)
+                AuditionButton(item: item, isPlaying: isAuditioning, action: onAudition)
+            }
+            .font(.system(size: MIMITypeSize.body))
+            .foregroundStyle(MIMIPalette.muted)
+            .lineLimit(1)
         }
-        .mimiCard(radius: 16, fill: MIMITheme.paperWhite, shadowOpacity: 0.04)
-        .overlay(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 2).fill(LinearGradient(colors: [MIMITheme.warmGold, MIMITheme.warmGold.opacity(0.28)], startPoint: .top, endPoint: .bottom))
-                .frame(width: 4).padding(.vertical, 10)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(.bottom, 12)
     }
 }
 
 private struct PageButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.system(size: 11, weight: .medium)).foregroundStyle(configuration.isPressed ? MIMITheme.darkGold : MIMITheme.bodyInk)
-            .padding(.horizontal, 12).frame(height: 34)
-            .background(MIMITheme.paperWhite, in: Capsule()).overlay(Capsule().stroke(MIMITheme.softBorder, lineWidth: 1))
-            .opacity(configuration.isPressed ? 0.75 : 1)
+        configuration.label
+            .font(.system(size: MIMITypeSize.body))
+            .foregroundStyle(MIMIPalette.ink)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 28)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
-private struct CatalogFilterFlowLayout: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let availableWidth = proposal.width ?? .infinity
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        var usedWidth: CGFloat = 0
-
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x > 0, x + size.width > availableWidth {
-                usedWidth = max(usedWidth, x - spacing)
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-        usedWidth = max(usedWidth, max(0, x - spacing))
-        return CGSize(width: min(availableWidth, usedWidth), height: y + rowHeight)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX
-        var y = bounds.minY
-        var rowHeight: CGFloat = 0
-
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x > bounds.minX, x + size.width > bounds.maxX {
-                x = bounds.minX
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            subview.place(
-                at: CGPoint(x: x, y: y),
-                anchor: .topLeading,
-                proposal: ProposedViewSize(width: size.width, height: size.height)
-            )
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
+/// A text tab; the current one is underlined.
+struct UnderlineTabStyle: ButtonStyle {
+    let isSelected: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: MIMITypeSize.body, weight: isSelected ? .semibold : .regular))
+            .foregroundStyle(isSelected ? MIMIPalette.ink : MIMIPalette.muted)
+            .padding(.vertical, 5)
+            .overlay(alignment: .bottom) { if isSelected { Rectangle().fill(MIMIPalette.ink).frame(height: 2) } }
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
 struct PageNumberStyle: ButtonStyle {
     let selected: Bool
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(MIMITheme.bodyFont(size: 13, weight: .medium))
-            .foregroundStyle(selected ? Color.white : MIMITheme.bodyInk)
-            .padding(.horizontal, 14).padding(.vertical, 6)
-            .background(selected ? MIMITheme.ink : MIMITheme.paperWhite, in: Capsule())
-            .overlay(Capsule().stroke(selected ? MIMITheme.ink : MIMITheme.softBorder, lineWidth: 1))
-            .opacity(configuration.isPressed ? 0.75 : 1)
+        configuration.label
+            .font(.system(size: MIMITypeSize.body, weight: selected ? .semibold : .regular).monospacedDigit())
+            .foregroundStyle(selected ? MIMIPalette.ground : MIMIPalette.ink)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 28)
+            .background(selected ? MIMIPalette.ink : .clear, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

@@ -2,37 +2,58 @@ import AppKit
 import CoreText
 import SwiftUI
 
-enum MIMITheme {
-    static let paper = Color.dynamic(lightHex: 0xFBFAF6, darkHex: 0x1E1B18)
-    static let paperWhite = Color.dynamic(lightHex: 0xFEFFFC, darkHex: 0x282420)
-    static let navigationPaper = Color.dynamic(lightHex: 0xFFFFFF, darkHex: 0x24201C)
-    static let navigationOutline = Color.dynamic(lightHex: 0xE8E0D2, darkHex: 0x3C352E)
-    static let navigationBorder = Color.dynamic(lightHex: 0xE2DACD, darkHex: 0x38322B)
-    static let navigationSegment = Color.dynamic(lightHex: 0xF2ECE0, darkHex: 0x302B25)
-    static let navigationSearch = Color.dynamic(lightHex: 0xF8F5EE, darkHex: 0x28231E)
-    static let navigationInk = Color.dynamic(lightHex: 0x24201D, darkHex: 0xF2EAE1)
-    static let navigationBrown = Color.dynamic(lightHex: 0x6E5D48, darkHex: 0xD4C5B3)
-    static let navigationMuted = Color.dynamic(lightHex: 0x8C7C6B, darkHex: 0x9E9182)
-    static let card = Color.dynamic(lightHex: 0xFFFFFF, darkHex: 0x26221D)
-    static let ink = Color.dynamic(lightHex: 0x24201D, darkHex: 0xF5EFE6)
-    static let bodyInk = Color.dynamic(lightHex: 0x584A3B, darkHex: 0xDCD0BF)
-    static let mutedInk = Color.dynamic(lightHex: 0x8C7C6B, darkHex: 0x9E9182)
-    static let softBorder = Color.dynamic(lightHex: 0xE5DDD0, darkHex: 0x3D362E)
-    static let faintBorder = Color.dynamic(lightHex: 0xF0E9DE, darkHex: 0x2F2A23)
-    static let warmGold = Color.dynamic(lightHex: 0xC49A45, darkHex: 0xE0B65C)
-    static let darkGold = Color.dynamic(lightHex: 0x8F6B28, darkHex: 0xCFA348)
-    static let terracotta = Color.dynamic(lightHex: 0xC84B31, darkHex: 0xE06248)
-    static let signalBlue = Color.dynamic(lightHex: 0x41A1CF, darkHex: 0x56B4E0)
-    static let green = Color.dynamic(lightHex: 0x2E7D32, darkHex: 0x4CAE50)
-    static let cardRadius: CGFloat = 20
-    static let navRadius: CGFloat = 50
+/// Design tokens shared with the web: keep in step with `design/tokens.json`
+/// (`tools/check_design_tokens.py` compares them on every compile check).
+enum MIMIPalette {
+    /// Window background. Cool, so the cream score is the warmest thing on screen.
+    static let ground = Color.dynamic(lightHex: 0xD9E3E1, darkHex: 0x10222A)
+    /// Sheets, menus and fields that sit above the ground.
+    static let surface = Color.dynamic(lightHex: 0xF3F7F5, darkHex: 0x1A303A)
+    static let ink = Color.dynamic(lightHex: 0x17323B, darkHex: 0xE6ECEA)
+    static let muted = Color.dynamic(lightHex: 0x4B6269, darkHex: 0xA9BBBD)
+    static let rule = Color.dynamic(lightHex: 0xB7C6C5, darkHex: 0x2C464F)
+    /// Wound bronze strings. Lines only; use `woundText` for words.
+    static let wound = Color.dynamic(lightHex: 0x9A7033, darkHex: 0xD9B36A)
+    static let woundText = Color.dynamic(lightHex: 0x6B4A17, darkHex: 0xD9B36A)
+    /// Plain steel strings.
+    static let plain = Color.dynamic(lightHex: 0x6F8287, darkHex: 0x8FA3A8)
+    /// Something is sounding right now. Same red as the score cursor.
+    static let sounding = Color.dynamic(lightHex: 0xC84B31, darkHex: 0xE06248)
+    static let soundingText = Color.dynamic(lightHex: 0xA5341F, darkHex: 0xF08A73)
+    /// Text and icons on a `sounding` fill.
+    static let onSounding = Color.dynamic(lightHex: 0xFFFFFF, darkHex: 0x10222A)
+    /// Shown behind the score while its page loads. Matches the score's own paper, which never changes.
+    static let scorePaper = Color.dynamic(lightHex: 0xFBFAF6, darkHex: 0x1E1B18)
+}
 
+enum MIMITypeSize {
+    static let title: CGFloat = 34
+    static let heading: CGFloat = 24
+    static let subheading: CGFloat = 18
+    static let lead: CGFloat = 15
+    static let body: CGFloat = 13
+    static let caption: CGFloat = 11
+}
+
+enum MIMIRadius {
+    static let none: CGFloat = 0
+    static let control: CGFloat = 6
+    static let sheet: CGFloat = 12
+}
+
+/// Fonts, and the two status colours outside the core palette.
+enum MIMITheme {
+    static let green = Color.dynamic(lightHex: 0x2A6434, darkHex: 0x86CB8C)
+
+    /// Songti for titles. Named explicitly: the system serif design picks New York for Latin
+    /// text, which changes the typeface in the middle of a mixed title.
     static func displayFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .serif)
+        let isRegular = weight == .regular || weight == .light
+        return .custom(isRegular ? "STSongti-SC-Regular" : "STSongti-SC-Bold", fixedSize: size)
     }
 
     static func bodyFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight)
+        .system(size: max(MIMITypeSize.caption, size), weight: weight)
     }
 
     static func uiFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
@@ -101,44 +122,22 @@ extension Color {
 }
 
 struct MIMICard: ViewModifier {
-    var radius: CGFloat = MIMITheme.cardRadius
-    var fill: Color = MIMITheme.card
-    var border: Color = MIMITheme.softBorder
-    var shadowOpacity: Double = 0.04
+    var radius: CGFloat = MIMIRadius.sheet
+    var fill: Color = MIMIPalette.surface
+    var border: Color = MIMIPalette.rule
 
     func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: min(radius, MIMIRadius.sheet), style: .continuous)
         content
-            .background {
-                let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-                if shadowOpacity > 0.02 {
-                    shape
-                        .fill(fill)
-                        .shadow(color: Color(nsColor: .dynamic(lightHex: 0x483620, darkHex: 0x000000)).opacity(shadowOpacity * 0.6), radius: 1, x: 0, y: 0.5)
-                } else {
-                    shape
-                        .fill(fill)
-                }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(border, lineWidth: 1)
-            }
+            .background(fill, in: shape)
+            .overlay(shape.stroke(border, lineWidth: 1))
     }
 }
 
 extension View {
-    func mimiCard(radius: CGFloat = MIMITheme.cardRadius, fill: Color = MIMITheme.card, border: Color = MIMITheme.softBorder, shadowOpacity: Double = 0.04) -> some View {
-        modifier(MIMICard(radius: radius, fill: fill, border: border, shadowOpacity: shadowOpacity))
-    }
-
-    func mimiPage() -> some View {
-        background(MIMITheme.paper.ignoresSafeArea())
-    }
-}
-
-struct MIMIPageBackground: View {
-    var body: some View {
-        MIMITheme.paper.ignoresSafeArea()
+    /// `shadowOpacity` is ignored: only sheets and menus cast shadows, and the system draws those.
+    func mimiCard(radius: CGFloat = MIMIRadius.sheet, fill: Color = MIMIPalette.surface, border: Color = MIMIPalette.rule, shadowOpacity: Double = 0) -> some View {
+        modifier(MIMICard(radius: radius, fill: fill, border: border))
     }
 }
 
@@ -300,9 +299,9 @@ struct MIMILogoView: View {
             } else {
                 Text("M")
                     .font(MIMITheme.displayFont(size: size * 0.45, weight: .bold))
-                    .foregroundStyle(MIMITheme.paper)
+                    .foregroundStyle(MIMIPalette.ground)
                     .frame(width: size, height: size)
-                    .background(MIMITheme.ink, in: Circle())
+                    .background(MIMIPalette.ink, in: Circle())
             }
         }
         .frame(width: size, height: size)

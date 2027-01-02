@@ -12,7 +12,7 @@ struct NativeTrackMixerPanel: View {
                 }
                 if model.tracks.isEmpty {
                     Label(model.scoreReady ? "谱面没有可混音音轨" : "等待谱面音轨载入…", systemImage: "slider.horizontal.3")
-                        .font(MIMITheme.bodyFont(size: 12)).foregroundStyle(MIMITheme.mutedInk).frame(maxWidth: .infinity, minHeight: 100)
+                        .font(MIMITheme.bodyFont(size: 13)).foregroundStyle(MIMIPalette.muted).frame(maxWidth: .infinity, minHeight: 100)
                 }
             }
         }
@@ -25,18 +25,18 @@ struct NativeTrackMixerPanel: View {
                 Toggle("", isOn: Binding(get: { track.show }, set: { model.setTrack(track, field: "show", value: $0) }))
                     .labelsHidden().toggleStyle(.checkbox).help("在谱面中显示此轨；隐藏会同时静音，重新显示时恢复原静音设置")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(track.name).font(MIMITheme.bodyFont(size: 12, weight: .semibold)).lineLimit(1)
+                    Text(track.name).font(MIMITheme.bodyFont(size: 13, weight: .semibold)).lineLimit(1)
                     Text(track.percussion ? "打击乐 · 鼓组音色由谱面固定" : tuningName(track.tuning))
-                        .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk).lineLimit(1)
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).lineLimit(1)
                 }.frame(minWidth: 110, alignment: .leading)
                 Button(track.muted ? "已静音" : "静音") { model.setTrack(track, field: "muted", value: !track.muted) }
-                    .buttonStyle(.bordered).tint(track.muted ? MIMITheme.terracotta : MIMITheme.mutedInk)
+                    .buttonStyle(.bordered).tint(track.muted ? MIMIPalette.sounding : MIMIPalette.muted)
                 Button(track.soloed ? "独奏中" : "独奏") { model.setTrack(track, field: "soloed", value: !track.soloed) }
-                    .buttonStyle(.bordered).tint(track.soloed ? MIMITheme.warmGold : MIMITheme.mutedInk)
+                    .buttonStyle(.bordered).tint(track.soloed ? MIMIPalette.wound : MIMIPalette.muted)
                 if track.percussion {
                     Label(track.sourceInstrumentLabel, systemImage: "music.note")
                         .lineLimit(1).frame(maxWidth: 205, alignment: .leading)
-                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                         .help("打击乐轨使用谱面指定的鼓组音色，不能单独替换")
                 } else {
                     Menu {
@@ -60,16 +60,16 @@ struct NativeTrackMixerPanel: View {
                     .menuStyle(.borderlessButton)
                     .help("选择音色会更新当前音轨；尤克里里等原谱音源由曲目类别自动匹配")
                 }
-                Text("音量").font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                Text("音量").font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                 Slider(value: Binding(get: { track.volume }, set: { model.setTrack(track, field: "volume", value: $0) }), in: 0...1)
                     .frame(width: 100).disabled(!model.audioReady)
                 Text("\(Int((track.volume * 100).rounded()))%")
-                    .font(.system(size: 10, design: .rounded).monospacedDigit()).frame(width: 34, alignment: .trailing)
+                    .font(.system(size: 11).monospacedDigit()).frame(width: 34, alignment: .trailing)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10).padding(.vertical, 8)
-            .background(track.show ? MIMITheme.paperWhite : MIMITheme.paper.opacity(0.65), in: RoundedRectangle(cornerRadius: 9))
-            .overlay(RoundedRectangle(cornerRadius: 9).stroke(MIMITheme.softBorder, lineWidth: 1))
+            .background(track.show ? MIMIPalette.surface : MIMIPalette.ground.opacity(0.65), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+            .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
         }
     }
 
@@ -110,7 +110,7 @@ struct NativePracticePanel: View {
                 speedEditor
                 if let saveError = model.saveError ?? model.practiceOperationError {
                     Label(saveError, systemImage: "exclamationmark.triangle.fill")
-                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.terracotta)
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.soundingText)
                         .textSelection(.enabled)
                     Button("重试保存") { model.retryLastSave() }.buttonStyle(.bordered)
                 }
@@ -128,11 +128,11 @@ struct NativePracticePanel: View {
     private var practiceHeader: some View {
         HStack(spacing: 10) {
             Label("个人练习", systemImage: "repeat")
-                .font(MIMITheme.bodyFont(size: 12, weight: .semibold))
+                .font(MIMITheme.bodyFont(size: 13, weight: .semibold))
             if let session = model.activePracticeSession {
-                Text(sessionLabel(session.state)).font(MIMITheme.bodyFont(size: 10, weight: .medium))
-                    .foregroundStyle(MIMITheme.darkGold).padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(MIMITheme.warmGold.opacity(0.13), in: Capsule())
+                Text(sessionLabel(session.state)).font(MIMITheme.bodyFont(size: 11, weight: .medium))
+                    .foregroundStyle(MIMIPalette.woundText).padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(MIMIPalette.wound.opacity(0.13), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
             }
             Spacer()
             if model.practiceJoined {
@@ -153,10 +153,10 @@ struct NativePracticePanel: View {
             Text(model.isTemporaryLocalImport
                  ? "临时打开的本地文件只在当前播放器中可用；请先从我的曲库导入，才能加入待练。"
                  : "将这首谱加入个人待练后，播放时会按实际持有音频焦点的时长记录练习切片。")
-                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
             Spacer()
             Button(model.practiceBusy ? "正在保存…" : "加入待练") { model.joinPractice() }
-                .buttonStyle(.borderedProminent).tint(MIMITheme.terracotta).disabled(model.practiceBusy || !model.canJoinPractice)
+                .buttonStyle(.borderedProminent).tint(MIMIPalette.sounding).disabled(model.practiceBusy || !model.canJoinPractice)
         }
     }
 
@@ -177,27 +177,27 @@ struct NativePracticePanel: View {
             if let loop = model.loopDetails {
                 HStack(spacing: 4) {
                     Text("第 \(loop.startBar ?? 1) ➔ \(loop.endBar ?? loop.startBar ?? 1) 小节")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundStyle(MIMITheme.terracotta)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(MIMIPalette.soundingText)
                     Text("· \(model.loopLapCount) 圈")
-                        .font(.system(size: 10, design: .monospaced))
-                        .foregroundStyle(MIMITheme.mutedInk)
+                        .font(.system(size: 11))
+                        .foregroundStyle(MIMIPalette.muted)
                 }
                 Button("清除") { model.clearLoop() }.buttonStyle(.bordered)
             } else if let range = model.loopRange {
                 Text("\(range.startTick) ≤ tick < \(range.endTick) · \(model.loopLapCount) 圈")
-                    .font(.system(size: 10, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk)
+                    .font(.system(size: 11)).foregroundStyle(MIMIPalette.muted)
                 Button("清除") { model.clearLoop() }.buttonStyle(.bordered)
             } else if let ptA = model.loopPointADetails {
                 Text("已设 A：第 \(ptA.bar ?? 1) 小节 · 待设 B")
-                    .font(.system(size: 10.5, weight: .medium, design: .rounded))
-                    .foregroundStyle(MIMITheme.terracotta)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(MIMIPalette.soundingText)
             } else if let pointA = model.loopPointA {
                 Text("A 点 tick \(pointA.tick) · 待设 B")
-                    .font(.system(size: 10, design: .monospaced)).foregroundStyle(MIMITheme.mutedInk)
+                    .font(.system(size: 11)).foregroundStyle(MIMIPalette.muted)
             } else {
                 Text("播放或定位至目标后依次设置起点 A 与终点 B")
-                    .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                    .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
             }
             Spacer(minLength: 0)
         }
@@ -214,7 +214,7 @@ struct NativePracticePanel: View {
             }
             .buttonStyle(.bordered).disabled(model.loopRange == nil || !model.practiceJoined)
             Text("片段绑定当前谱面摘要；删除会保留墓碑用于备份合并。")
-                .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
             Spacer()
         }
     }
@@ -222,14 +222,14 @@ struct NativePracticePanel: View {
     @ViewBuilder private var fragmentList: some View {
         if activeFragments.isEmpty {
             Text("还没有保存片段。设定 A–B 后可命名并记录备注。")
-                .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
         } else {
             ForEach(activeFragments) { fragment in
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(fragment.name).font(MIMITheme.bodyFont(size: 11, weight: .medium))
                         Text("tick \(fragment.range.startTick)–\(fragment.range.endTick) · \(Int(fragment.speed.startBpm))→\(Int(fragment.speed.targetBpm)) BPM · \(fragment.note)")
-                            .font(MIMITheme.bodyFont(size: 9)).foregroundStyle(MIMITheme.mutedInk).lineLimit(1)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).lineLimit(1)
                     }
                     Spacer()
                     Button("应用") { model.applyPracticeFragment(fragment) }.buttonStyle(.bordered).disabled(fragment.scoreRevision != model.resume?.scoreRevision && model.resume != nil)
@@ -239,7 +239,7 @@ struct NativePracticePanel: View {
                         .buttonStyle(.bordered).help("删除片段（保留删除记录）")
                 }
                 .padding(.horizontal, 9).padding(.vertical, 6)
-                .background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 8))
+                .background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
             }
         }
     }
@@ -252,7 +252,7 @@ struct NativePracticePanel: View {
                 Spacer()
                 if let plan = model.practiceSpeedPlan {
                     Text("当前 \(Int(plan.currentBpm)) BPM · 完成 \(plan.completedLaps)/\(plan.lapsPerLevel) 圈后递增")
-                        .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.darkGold)
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.woundText)
                     Button("取消计划") { model.clearSpeedPlan() }.buttonStyle(.bordered)
                 }
             }
@@ -262,16 +262,16 @@ struct NativePracticePanel: View {
                 labeledNumber("每级 +", value: $stepBpm, range: 1...60, step: 1)
                 Stepper("每级 \(lapsPerLevel) 圈", value: $lapsPerLevel, in: 1...32).frame(width: 120)
                 Button("按 A–B 圈数提速") { model.configureSpeedPlan(start: startBpm, target: targetBpm, step: stepBpm, laps: lapsPerLevel) }
-                    .buttonStyle(.borderedProminent).tint(MIMITheme.darkGold).disabled(model.loopRange == nil || !model.canPlay)
+                    .buttonStyle(PaperProminentButtonStyle()).disabled(model.loopRange == nil || !model.canPlay)
                 Spacer(minLength: 0)
             }
         }
-        .padding(9).background(MIMITheme.warmGold.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+        .padding(9).background(MIMIPalette.wound.opacity(0.08), in: RoundedRectangle(cornerRadius: MIMIRadius.control))
     }
 
     private func labeledNumber(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double) -> some View {
         HStack(spacing: 4) {
-            Text(title).font(MIMITheme.bodyFont(size: 9)).foregroundStyle(MIMITheme.mutedInk)
+            Text(title).font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
             TextField(title, value: value, format: .number.precision(.fractionLength(0)))
                 .frame(width: 48).textFieldStyle(.roundedBorder)
         }
@@ -328,40 +328,40 @@ struct NativePracticeReviewPanel: View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Label("练习回顾", systemImage: "chart.bar.xaxis").font(MIMITheme.bodyFont(size: 12, weight: .semibold))
+                    Label("练习回顾", systemImage: "chart.bar.xaxis").font(MIMITheme.bodyFont(size: 13, weight: .semibold))
                     Spacer()
                     if let resume = model.resume {
                         Text("上次位置 · \(clock(resume.timeMs)) · \(Int(resume.speed)) BPM")
-                            .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.mutedInk)
+                            .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
                         Button("恢复设置") { model.restoreResume(resume) }.buttonStyle(.bordered).disabled(!model.scoreReady)
                     }
                 }
                 if let outdated = model.outdatedResume {
                     Label("保存的断点属于旧版谱面摘要，不能按当前位置自动恢复（\(String(outdated.scoreRevision.prefix(12)))）。", systemImage: "clock.arrow.circlepath")
-                        .font(MIMITheme.bodyFont(size: 10)).foregroundStyle(MIMITheme.terracotta)
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.soundingText)
                 }
                 if model.practiceSessions.isEmpty {
                     Text("这首曲目还没有练习会话。只有播放实际发声且持有音频焦点时才记录时长。")
-                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMITheme.mutedInk).padding(.vertical, 10)
+                        .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted).padding(.vertical, 10)
                 }
                 ForEach(model.practiceSessions) { session in
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(sessionDate(session.startedAt)).font(MIMITheme.bodyFont(size: 11, weight: .medium))
                             Text("\(sessionLabel(session.state)) · \(session.slices.count) 个真实播放切片 · \(session.timezone)")
-                                .font(MIMITheme.bodyFont(size: 9)).foregroundStyle(MIMITheme.mutedInk)
-                            if !session.note.isEmpty { Text(session.note).font(MIMITheme.bodyFont(size: 10)).lineLimit(1) }
+                                .font(MIMITheme.bodyFont(size: 11)).foregroundStyle(MIMIPalette.muted)
+                            if !session.note.isEmpty { Text(session.note).font(MIMITheme.bodyFont(size: 11)).lineLimit(1) }
                         }
                         Spacer()
                         Text(clock(session.slices.reduce(0) { $0 + $1.durationMs }))
-                            .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
+                            .font(.system(size: 13, weight: .semibold).monospacedDigit())
                         if session.scoreRevision == model.resume?.scoreRevision, session.state != "completed" {
                             Button("继续") { if let resume = model.resume { model.restoreResume(resume) } }
                                 .buttonStyle(.bordered).disabled(!model.scoreReady)
                         }
                     }
-                    .padding(9).background(MIMITheme.paperWhite, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(MIMITheme.softBorder, lineWidth: 1))
+                    .padding(9).background(MIMIPalette.surface, in: RoundedRectangle(cornerRadius: MIMIRadius.control))
+                    .overlay(RoundedRectangle(cornerRadius: MIMIRadius.control).stroke(MIMIPalette.rule, lineWidth: 1))
                 }
             }
         }

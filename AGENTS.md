@@ -25,6 +25,7 @@ MIMI-Guitar-Mac/
 ├── public/                      # 静态资源、AlphaTab 脚本、字体、storage（已 gitignore）
 ├── tests/                       # Node 内置测试（node --test tests/*.test.mjs）
 ├── tools/                       # 构建校验、资源检查、本地启动、数据库测试等 CLI
+├── design/                      # 两端共用的设计数值（tokens.json：颜色、字号、圆角）
 ├── docs/                        # 架构计划、恢复文档与验收证据（docs/evidence/）
 ├── .github/workflows/           # CI 工作流（validate.yml：Web 端；validate-macos.yml：macOS 编译）
 ├── native-macos/                # macOS 原生端（SwiftPM / swiftc 构建）
@@ -65,6 +66,14 @@ MIMI-Guitar-Mac/
   ```
   - 支持 `--arch x86_64|arm64|universal`（默认 `universal`），`MIMI_MAC_BUILD_JOBS` 默认为 `4`。
   - `--output <dir>` 把每个架构的 `MIMIGuitarMac` 可执行文件复制到 `<dir>/<arch>/`（性能基线脚本使用）。
+- 设计数值核对（已包含在上面的编译校验中；改 `DesignSystem.swift` 或 `design/tokens.json` 时两边必须一致）：
+  ```sh
+  python3 -I native-macos/tools/check_design_tokens.py
+  ```
+- 主要页面截图（浅色、深色、最小窗口，只启动一次应用）：
+  ```sh
+  bash native-macos/tools/perf/run_perf_baseline.sh --scenarios page-tour --rounds 1 --out <dir>
+  ```
 - 性能基线（合成曲库 + 隔离目录 + 独立 bundle id，约 15 分钟，运行时保持窗口可见；说明见 `native-macos/PERF-BASELINE.zh-CN.md`）：
   ```sh
   bash native-macos/tools/perf/run_perf_baseline.sh

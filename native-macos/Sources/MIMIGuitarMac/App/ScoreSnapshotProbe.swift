@@ -54,6 +54,9 @@ enum ScoreSnapshotProbe {
                 while !player.canExport, Date() < deadline {
                     try await Task.sleep(nanoseconds: 200_000_000)
                 }
+                guard window.occlusionState.contains(.visible) else {
+                    throw Failure(errorDescription: "\(name) 截图时窗口不可见（显示器关闭或被遮挡），本轮无效")
+                }
                 guard player.canExport, let webView = player.webView else {
                     throw Failure(errorDescription: "\(name) 没有渲染完成：\(player.sourceError ?? player.playerError ?? player.statusMessage)")
                 }

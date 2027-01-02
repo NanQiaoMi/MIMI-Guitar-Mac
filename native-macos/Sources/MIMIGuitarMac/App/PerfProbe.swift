@@ -22,12 +22,16 @@ final class PerfProbe: NSObject {
         case launch
         /// Type a query into the catalog search field one character at a time.
         case searchTyping = "search-typing"
+        /// Type a query, wait for its results, clear it: the cost of replacing the visible rows.
+        case searchResults = "search-results"
         /// Cycle through the main routes.
         case routeCycle = "route-cycle"
         /// Enter Home repeatedly and stay until the whole page is built.
         case homeRevisit = "home-revisit"
         /// Not a timing run: record the exact pixels of fixed scores (see `ScoreSnapshotProbe`).
         case scoreSnapshot = "score-snapshot"
+        /// Not a timing run: save pictures of the main pages (see `PageTourProbe`).
+        case pageTour = "page-tour"
     }
 
     static let shared = PerfProbe()
@@ -123,9 +127,10 @@ final class PerfProbe: NSObject {
         guard !didArmTimeout else { return }
         didArmTimeout = true
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(Self.timeout * 1_000_000_000))
+            let limit = self.scenario == .pageTour ? 240 : Self.timeout
+            try? await Task.sleep(nanoseconds: UInt64(limit * 1_000_000_000))
             let stage = self.didStart ? "场景" : "主窗口出现（应用可能未被激活）"
-            self.finish(error: "超时：\(Int(Self.timeout)) 秒内未完成\(stage)")
+            self.finish(error: "超时：\(Int(limit)) 秒内未完成\(stage)")
         }
     }
 
@@ -169,6 +174,32 @@ final class PerfProbe: NSObject {
             }
             beginAction("停顿")
             await sleep(1.0)
+            // Without this, a click that leaves the catalog mid-run would look like a fast search.
+            guard model?.route == .catalog(.all), model?.searchText.isEmpty == true else {
+                finish(error: "测量中途离开了曲库（窗口可能被点到），本轮无效：\(String(describing: model?.route))")
+                return
+            }
+        case .searchResults:
+            model?.navigate(.catalog(.all))
+            _ = await waitUntil(timeout: 15, { !$0.isLoading && !$0.items.isEmpty })
+            await sleep(1.0)
+            let allMatches = model?.totalMatches
+            beginWindow()
+            for query in ["晴", "山", "海", "风"] {
+                beginAction("出结果")
+                model?.searchText = query
+                actionCount += 1
+                await sleep(0.8)
+                let narrowed = model?.totalMatches
+                beginAction("清空")
+                model?.searchText = ""
+                actionCount += 1
+                await sleep(0.8)
+                guard let narrowed, narrowed > 0, narrowed != allMatches, model?.totalMatches == allMatches else {
+                    finish(error: "搜索“\(query)”没有按预期更新：全部 \(allMatches ?? -1)，输入后 \(narrowed ?? -1)，清空后 \(model?.totalMatches ?? -1)")
+                    return
+                }
+            }
         case .homeRevisit:
             beginWindow()
             for _ in 0..<4 {
@@ -180,6 +211,14 @@ final class PerfProbe: NSObject {
                 model?.navigate(.home)
                 actionCount += 1
                 await sleep(4)
+            }
+        case .pageTour:
+            guard let model, let outputURL else { return }
+            do {
+                try await PageTourProbe.run(outputDirectory: outputURL.deletingPathExtension(), model: model)
+            } catch {
+                finish(error: error.localizedDescription)
+                return
             }
         case .scoreSnapshot:
             guard let model, let outputURL,
@@ -346,7 +385,7 @@ final class PerfProbe: NSObject {
 
     /// Appends one progress line to `<output>.trace`, so a run that never writes its result
     /// still shows how far it got.
-    private func trace(_ line: String) {
+    func trace(_ line: String) {
         guard let outputURL else { return }
         let url = outputURL.appendingPathExtension("trace")
         let data = Data((line + "\n").utf8)
