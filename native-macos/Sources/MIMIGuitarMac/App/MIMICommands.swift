@@ -1,4 +1,97 @@
+import AppKit
 import SwiftUI
+import WebKit
+
+@MainActor
+enum MIMISpaceShortcutGuard {
+    private static let editableFocusCheckScript = """
+    (() => {
+        let el = document.activeElement;
+        while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+            el = el.shadowRoot.activeElement;
+        }
+        if (!el) return false;
+        if (el.isContentEditable) return true;
+        const tag = (el.tagName || '').toUpperCase();
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (tag === 'INPUT') {
+            const type = (el.type || 'text').toLowerCase();
+            const nonTextTypes = ['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'color', 'file', 'image'];
+            return !nonTextTypes.includes(type);
+        }
+        return !!(el.getAttribute && el.getAttribute('role') === 'textbox');
+    })()
+    """
+
+    static func isTextInputResponder(_ responder: NSResponder?) -> Bool {
+        guard let responder else { return false }
+        if let textView = responder as? NSTextView {
+            return textView.isEditable
+        }
+        if let searchField = responder as? NSSearchField {
+            return searchField.isEditable && searchField.isEnabled
+        }
+        if let textField = responder as? NSTextField {
+            return textField.isEditable && textField.isEnabled
+        }
+        if responder is NSText {
+            return true
+        }
+        return false
+    }
+
+    static func enclosingWebView(for responder: NSResponder?) -> WKWebView? {
+        if let webView = responder as? WKWebView {
+            return webView
+        }
+        var view = responder as? NSView
+        while let current = view {
+            if let webView = current as? WKWebView {
+                return webView
+            }
+            view = current.superview
+        }
+        return nil
+    }
+
+    static func isEditableElementFocused(in webView: WKWebView, completion: @escaping @MainActor (Bool) -> Void) {
+        webView.evaluateJavaScript(editableFocusCheckScript) { result, _ in
+            let isEditable = (result as? Bool) ?? ((result as? NSNumber)?.boolValue ?? false)
+            DispatchQueue.main.async {
+                completion(isEditable)
+            }
+        }
+    }
+
+    static func handleTogglePlaybackCommand() {
+        let disallowedModifiers: NSEvent.ModifierFlags = [.command, .control, .option]
+        if let event = NSApp.currentEvent,
+           event.type == .keyDown,
+           event.keyCode == 49,
+           event.modifierFlags.intersection(disallowedModifiers).isEmpty {
+            let firstResponder = NSApp.keyWindow?.firstResponder
+            if isTextInputResponder(firstResponder) {
+                firstResponder?.keyDown(with: event)
+                return
+            }
+            if let webView = enclosingWebView(for: firstResponder) {
+                isEditableElementFocused(in: webView) { isEditable in
+                    if isEditable {
+                        if let focusedWebView = webView as? FocusedPlayerWebView {
+                            focusedWebView.forwardKeyDownToSuper(event)
+                        } else {
+                            firstResponder?.keyDown(with: event)
+                        }
+                    } else {
+                        NotificationCenter.default.post(name: Notification.Name("MIMI.TogglePlayback"), object: nil)
+                    }
+                }
+                return
+            }
+        }
+        NotificationCenter.default.post(name: Notification.Name("MIMI.TogglePlayback"), object: nil)
+    }
+}
 
 struct MIMICommands: Commands {
     @ObservedObject var model: AppModel
@@ -50,7 +143,7 @@ struct MIMICommands: Commands {
                 .disabled(!model.canToggleScoreFullscreen)
 
                 Button("播放或暂停") {
-                    NotificationCenter.default.post(name: Notification.Name("MIMI.TogglePlayback"), object: nil)
+                    MIMISpaceShortcutGuard.handleTogglePlaybackCommand()
                 }
                 .keyboardShortcut(.space, modifiers: [])
                 .disabled(!model.canToggleScoreFullscreen && model.auditionController.activeItem == nil)

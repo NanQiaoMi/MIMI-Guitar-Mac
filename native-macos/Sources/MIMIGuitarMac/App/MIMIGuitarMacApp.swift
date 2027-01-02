@@ -26,6 +26,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
     }
+
+    @MainActor
+    func applicationWillTerminate(_ notification: Notification) {
+        NativePlayerTerminationCoordinator.shared.flushAllSynchronously()
+    }
 }
 
 @main

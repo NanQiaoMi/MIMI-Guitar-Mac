@@ -111,6 +111,8 @@ final class NativeStudioModel: ObservableObject {
     var endTick: Double { playbackPosition.endTick }
     @Published var status = "正在打开本地工坊…"
     @Published private(set) var didLoadInitialDataSuccessfully = false
+    @Published private(set) var skippedCorruptDraftFiles: [String] = []
+    @Published private(set) var draftRecoveryWarning: String?
     @Published var engineError: String?
     @Published var conversionWarnings: [String] = []
     @Published var lyricDraft = ""
@@ -289,18 +291,45 @@ final class NativeStudioModel: ObservableObject {
         return true
     }
 
+    func openDraftsDirectoryInFinder() {
+        do {
+            let directory = try draftIO.draftsDirectoryURL()
+            let corruptURLs = skippedCorruptDraftFiles
+                .map { directory.appendingPathComponent($0, isDirectory: false) }
+                .filter { FileManager.default.fileExists(atPath: $0.path) }
+            if !corruptURLs.isEmpty {
+                NSWorkspace.shared.activateFileViewerSelecting(corruptURLs)
+            } else {
+                NSWorkspace.shared.open(directory)
+            }
+        } catch {
+            status = "无法打开工坊草稿目录：\(error.localizedDescription)"
+        }
+    }
+
+    func dismissDraftRecoveryWarning() {
+        draftRecoveryWarning = nil
+    }
+
     func loadInitial() async {
         guard !hasLoaded else { return }
         hasLoaded = true
         didLoadInitialDataSuccessfully = false
         do {
             let snapshot = try await personalStore.snapshot()
-            let savedLyricsDrafts = try await draftIO.loadLyricsDrafts()
-            lyricDrafts = Dictionary(savedLyricsDrafts.map { (lyricsDraftKey(projectID: $0.projectID, trackID: $0.trackID), $0) }, uniquingKeysWith: { _, newer in newer })
+            var skippedDraftFiles: [String] = []
+            do {
+                let savedLyricsDrafts = try await draftIO.loadLyricsDrafts()
+                lyricDrafts = Dictionary(savedLyricsDrafts.map { (lyricsDraftKey(projectID: $0.projectID, trackID: $0.trackID), $0) }, uniquingKeysWith: { _, newer in newer })
+            } catch {
+                NSLog("[MIMIStudio] Skipping corrupt lyrics draft file: %@", error.localizedDescription)
+                lyricDrafts = [:]
+                skippedDraftFiles.append("lyrics-drafts.json")
+            }
             personalRevision = snapshot.revision
             savedProjects = snapshot.projects.sorted { $0.updatedAt > $1.updatedAt }
             projectVersions = Dictionary(snapshot.projects.map { ($0.id, $0.updatedAt) }, uniquingKeysWith: { _, newest in newest })
-            try await reloadDraftIndex()
+            try await reloadDraftIndex(additionalSkippedFiles: skippedDraftFiles)
             didLoadInitialDataSuccessfully = true
             if let pendingImportURL {
                 self.pendingImportURL = nil
@@ -324,7 +353,7 @@ final class NativeStudioModel: ObservableObject {
             } else if let first = savedProjects.first {
                 openSavedProject(first)
             } else {
-                status = "创建工程，或导入 Guitar Pro、MusicXML、AlphaTex、IBE 与工坊 JSON。"
+                status = draftRecoveryWarning ?? "创建工程，或导入 Guitar Pro、MusicXML、AlphaTex、IBE 与工坊 JSON。"
             }
         } catch {
             didLoadInitialDataSuccessfully = false
@@ -343,7 +372,10 @@ final class NativeStudioModel: ObservableObject {
         case "ready", "loaded":
             engineError = nil
             if let tick = message["endTime"] as? NSNumber { playbackPosition.update(endTick: tick.doubleValue) }
-            if let project { status = "\(project.bars.count) 小节 · \(project.tracks.count) 音轨 · \(isDirty ? "未保存草稿" : "已加载")" }
+            if let project {
+                let baseStatus = "\(project.bars.count) 小节 · \(project.tracks.count) 音轨 · \(isDirty ? "未保存草稿" : "已加载")"
+                status = draftRecoveryWarning == nil ? baseStatus : "\(baseStatus) · 已跳过 \(skippedCorruptDraftFiles.count) 个损坏草稿"
+            }
         case "renderError": engineError = message["message"] as? String
         case "cursor":
             if let value = message["cursor"] as? [String: Any], let decoded = decodeCursor(value) {
@@ -627,7 +659,9 @@ final class NativeStudioModel: ObservableObject {
                 install(fresh, sourceBytes: nil, fileName: fresh.source?.fileName ?? "", linkedScoreID: linkedPracticeScoreID, warnings: fresh.importWarnings ?? [])
                 isDirty = false
                 persistedContentRevisions[fresh.id] = contentRevision
-                status = "已载入草稿箱工程：\(fresh.title)"
+                status = draftRecoveryWarning == nil
+                    ? "已载入草稿箱工程：\(fresh.title)"
+                    : "已载入草稿箱工程：\(fresh.title) · 已跳过 \(skippedCorruptDraftFiles.count) 个损坏草稿"
             } catch { status = "载入工程失败：\(error.localizedDescription)" }
         }
     }
@@ -2254,12 +2288,21 @@ final class NativeStudioModel: ObservableObject {
         }
     }
 
-    private func reloadDraftIndex() async throws {
+    private func reloadDraftIndex(additionalSkippedFiles: [String] = []) async throws {
         let requestedGeneration = draftIndexGeneration
-        let loadedDrafts = try await draftIO.loadAllProjectDrafts()
-        let loaded = loadedDrafts.sorted { $0.updatedAt > $1.updatedAt }
+        let loadResult = try await draftIO.loadAllProjectDrafts()
+        let loaded = loadResult.projects.sorted { $0.updatedAt > $1.updatedAt }
+        let skipped = Array(Set(additionalSkippedFiles + loadResult.skippedCorruptFiles)).sorted()
         guard requestedGeneration == draftIndexGeneration else { return }
         if draftProjects != loaded { draftProjects = loaded }
+        if skippedCorruptDraftFiles != skipped { skippedCorruptDraftFiles = skipped }
+        if skipped.isEmpty {
+            draftRecoveryWarning = nil
+        } else {
+            let preview = skipped.prefix(3).joined(separator: "、")
+            let suffix = skipped.count > 3 ? " 等 \(skipped.count) 个文件" : ""
+            draftRecoveryWarning = "已跳过 \(skipped.count) 个损坏的本地草稿（\(preview)\(suffix)），其余工程与草稿已正常恢复。"
+        }
     }
 
     private func nextDraftToken(projectID: String, contentRevision: Int) -> NativeStudioDraftToken {
@@ -2460,40 +2503,66 @@ private final class NativeStudioDraftIO {
         ))
     }
 
-    func loadAllProjectDrafts() async throws -> [StudioProject] {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<[StudioProject], Error>) in
+    fileprivate struct DraftLoadResult {
+        let projects: [StudioProject]
+        let skippedCorruptFiles: [String]
+        let warnings: [String]
+    }
+
+    func draftsDirectoryURL() throws -> URL {
+        if DispatchQueue.getSpecific(key: queueSpecificKey) != nil {
+            return try draftsDirectory()
+        }
+        return try queue.sync { try self.draftsDirectory() }
+    }
+
+    func loadAllProjectDrafts() async throws -> DraftLoadResult {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<DraftLoadResult, Error>) in
             queue.async {
                 do {
                     let directory = try self.draftsDirectory()
                     let urls = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
                     var latestByProjectID: [String: (project: StudioProject, isCanonicalFile: Bool)] = [:]
+                    var skippedCorruptFiles: [String] = []
+                    var warnings: [String] = []
                     for url in urls where url.pathExtension.lowercased() == "json" && url.lastPathComponent != "lyrics-drafts.json" {
-                        let data: Data
                         do {
-                            data = try Data(contentsOf: url)
-                        } catch {
-                            throw NativeStudioDraftIOError.projectDraftReadFailed(url.lastPathComponent, error.localizedDescription)
-                        }
-                        let project: StudioProject
-                        do {
-                            project = try JSONDecoder().decode(StudioProject.self, from: data)
-                        } catch {
-                            throw NativeStudioDraftIOError.projectDraftDecodeFailed(url.lastPathComponent, error.localizedDescription)
-                        }
-                        guard Self.isValidProjectID(project.id) else {
-                            throw NativeStudioDraftIOError.invalidProjectDraftID(url.lastPathComponent)
-                        }
-                        let isCanonicalFile = url.lastPathComponent == Self.projectDraftFileName(id: project.id)
-                        if let existing = latestByProjectID[project.id] {
-                            if project.updatedAt > existing.project.updatedAt ||
-                                (project.updatedAt == existing.project.updatedAt && isCanonicalFile && !existing.isCanonicalFile) {
+                            let data: Data
+                            do {
+                                data = try Data(contentsOf: url)
+                            } catch {
+                                throw NativeStudioDraftIOError.projectDraftReadFailed(url.lastPathComponent, error.localizedDescription)
+                            }
+                            let project: StudioProject
+                            do {
+                                project = try JSONDecoder().decode(StudioProject.self, from: data)
+                            } catch {
+                                throw NativeStudioDraftIOError.projectDraftDecodeFailed(url.lastPathComponent, error.localizedDescription)
+                            }
+                            guard Self.isValidProjectID(project.id) else {
+                                throw NativeStudioDraftIOError.invalidProjectDraftID(url.lastPathComponent)
+                            }
+                            let isCanonicalFile = url.lastPathComponent == Self.projectDraftFileName(id: project.id)
+                            if let existing = latestByProjectID[project.id] {
+                                if project.updatedAt > existing.project.updatedAt ||
+                                    (project.updatedAt == existing.project.updatedAt && isCanonicalFile && !existing.isCanonicalFile) {
+                                    latestByProjectID[project.id] = (project, isCanonicalFile)
+                                }
+                            } else {
                                 latestByProjectID[project.id] = (project, isCanonicalFile)
                             }
-                        } else {
-                            latestByProjectID[project.id] = (project, isCanonicalFile)
+                        } catch {
+                            let fileName = url.lastPathComponent
+                            skippedCorruptFiles.append(fileName)
+                            warnings.append(error.localizedDescription)
+                            NSLog("[MIMIStudio] Skipping corrupt project draft %@: %@", fileName, error.localizedDescription)
                         }
                     }
-                    continuation.resume(returning: latestByProjectID.values.map { $0.project })
+                    continuation.resume(returning: DraftLoadResult(
+                        projects: latestByProjectID.values.map { $0.project },
+                        skippedCorruptFiles: skippedCorruptFiles.sorted(),
+                        warnings: warnings
+                    ))
                 } catch {
                     continuation.resume(throwing: error)
                 }
