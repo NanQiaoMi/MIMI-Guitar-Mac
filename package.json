@@ -22,6 +22,7 @@
         "migrate:run": "node tools/migrate.mjs",
         "test": "node --test tests/*.test.mjs",
         "test:unit": "node --test tests/*.test.mjs",
+        "test:e2e": "node tests/e2e/core-paths.mjs",
         "test:db": "node tools/test-database.mjs",
         "typecheck": "node tools/check-project.mjs",
         "typecheck:ts": "tsc --noEmit --pretty false",

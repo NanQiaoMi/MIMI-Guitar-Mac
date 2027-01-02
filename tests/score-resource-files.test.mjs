@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { realpathSync } from 'node:fs';
 import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -19,8 +20,10 @@ async function makeProject(root) {
   return { root, publicRoot, storageRoot };
 }
 
+const canonicalTmpdir = realpathSync(tmpdir());
+
 async function makeFixture() {
-  const temporaryRoot = await mkdtemp(path.join(tmpdir(), 'score-resource-files-'));
+  const temporaryRoot = await mkdtemp(path.join(canonicalTmpdir, 'score-resource-files-'));
   const source = await makeProject(path.join(temporaryRoot, 'source-project'));
   const target = await makeProject(path.join(temporaryRoot, 'target-project'));
   const values = new Map();
@@ -36,7 +39,7 @@ async function makeFixture() {
 }
 
 async function cleanup(fixture) {
-  assert.ok(path.resolve(fixture.temporaryRoot).startsWith(path.join(tmpdir(), 'score-resource-files-')));
+  assert.ok(path.resolve(fixture.temporaryRoot).startsWith(path.join(canonicalTmpdir, 'score-resource-files-')));
   await rm(fixture.temporaryRoot, { recursive: true, force: true });
 }
 
