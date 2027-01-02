@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { db } from '../../lib/db';
 import { DEMO_ARTICLES } from '../../lib/demoData';
 import { CatalogReadUnavailableError, withCatalogRead } from '../../lib/catalogReadGate';
+import { formatInlineHtml } from '../../lib/articleHtml';
 
 const { id } = Astro.params;
 let article: any = null;
@@ -255,12 +256,6 @@ function parseMarkdown(text: string) {
     }
   }
   return blocks;
-}
-
-function formatInlineHtml(str: string): string {
-  return str
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/`([^`]+)`/g, '<kbd class="inline-block px-1.5 py-0.5 rounded border border-[#D0C8BA] bg-white font-mono text-xs font-bold text-[#332B24] shadow-2xs">$1</kbd>');
 }
 
 const blocks = parseMarkdown(article.content);

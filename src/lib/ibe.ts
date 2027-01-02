@@ -13,6 +13,7 @@ export type ArFn = (data: Int8Array) => Int8Array;
 export const ORIGINAL_KEY = 'guitartabspro';
 export const OUR_KEY = 'mimi-guitar-2026';
 export const OUR_MAGIC = 'MIMI';
+export const MAX_IBE_DECOMPRESSED_BYTES = 32 * 1024 * 1024; // 32 MiB
 
 let _ar: ArFn | null = null;
 let _arLoader: (() => ArFn) | null = null;
@@ -179,9 +180,15 @@ export function isOurFormat(ibe: Uint8Array): boolean {
 }
 
 /** 解析原站 AR 格式 .ibe → 归一化 JSON 对象（同步） */
-export function decodeOriginalIbeToJson(ibe: Uint8Array): Record<string, unknown> {
+export function decodeOriginalIbeToJson(
+  ibe: Uint8Array,
+  maxDecompressedBytes = MAX_IBE_DECOMPRESSED_BYTES,
+): Record<string, unknown> {
   const xored = xorBytes(ibe, ORIGINAL_KEY);
   const arr = getAr()(xored);
+  if (arr.byteLength > maxDecompressedBytes) {
+    throw new Error(`IBE 解压结果超过安全上限 (${maxDecompressedBytes} 字节)`);
+  }
   const json = new TextDecoder().decode(new Uint8Array(arr.buffer, arr.byteOffset, arr.length));
   return normalizeScoreJson(JSON.parse(json) as Record<string, unknown>);
 }

@@ -1,13 +1,19 @@
 import type { APIRoute } from 'astro';
-import { db } from '../../lib/db';
-import { json } from '../../lib/api';
-import type { CatalogSource } from '../../lib/tabQuery';
-import { withCatalogRead } from '../../lib/catalogReadGate';
+import { db } from '../../lib/db.ts';
+import { json, MAX_SEARCH_QUERY_LENGTH } from '../../lib/api.ts';
+import type { CatalogSource } from '../../lib/tabQuery.ts';
+import { withCatalogRead } from '../../lib/catalogReadGate.ts';
 
 /** GET /api/search?q=...&category=...&limit=... */
 export const GET: APIRoute = async ({ request }) => {
   const url = new URL(request.url);
   const q = (url.searchParams.get('q') ?? '').trim();
+  if (q.length > MAX_SEARCH_QUERY_LENGTH) {
+    return json(
+      { ok: false, error: `搜索关键词不能超过 ${MAX_SEARCH_QUERY_LENGTH} 字`, query: q.slice(0, MAX_SEARCH_QUERY_LENGTH) },
+      400,
+    );
+  }
   const requestedCategory = (url.searchParams.get('category') ?? 'all').trim();
   const category = ['all', 'guitar', 'ukulele'].includes(requestedCategory) ? requestedCategory : 'all';
   const rawLimit = url.searchParams.get('limit');

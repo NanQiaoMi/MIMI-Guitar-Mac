@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { currentUser } from '../../lib/api';
+import { currentUser, readJson, PayloadTooLargeError, MAX_SEARCH_QUERY_LENGTH } from '../../lib/api';
 import { ScoreSourceError, searchSongsterr, ingestSongFromSongsterr } from '../../lib/musicResourceCollector.ts';
 
 const JSON_HEADERS = {
@@ -17,6 +17,12 @@ export const GET: APIRoute = async ({ url }) => {
   const query = (url.searchParams.get('q') ?? '').trim();
   if (!query) {
     return new Response(JSON.stringify({ success: false, message: 'Query parameter q is required' }), {
+      status: 400,
+      headers: JSON_HEADERS,
+    });
+  }
+  if (query.length > MAX_SEARCH_QUERY_LENGTH) {
+    return new Response(JSON.stringify({ success: false, message: `Query parameter q must be at most ${MAX_SEARCH_QUERY_LENGTH} characters` }), {
       status: 400,
       headers: JSON_HEADERS,
     });
@@ -41,10 +47,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     });
   }
 
-  let body: any;
+  let body: Record<string, unknown>;
   try {
-    body = await request.json();
-  } catch {
+    body = await readJson(request);
+  } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      return new Response(JSON.stringify({ success: false, message: '请求体过大' }), {
+        status: 413,
+        headers: JSON_HEADERS,
+      });
+    }
     return new Response(JSON.stringify({ success: false, message: '请求体必须是有效 JSON' }), {
       status: 400,
       headers: JSON_HEADERS,
